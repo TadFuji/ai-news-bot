@@ -1,107 +1,107 @@
 {
-  "updated": "2026年11月29日",
-  "theme": "AIエージェントの実務定着と安全管理",
-  "morning_comment": "エージェントの普及に伴い、運用と安全の壁が浮き彫りになっています",
+  "updated": "2026年11月30日",
+  "theme": "AIエージェントの実用化と米中規制の最前線",
+  "morning_comment": "現場のAI活用と米中半導体規制、両輪の動きに注目です。",
   "articles": [
     {
-      "title": "Sakana AIのCEO、国産AIモデルは「日本の国家安全保障以上の意味を持つ」と語る",
+      "title": "参天製薬がCopilot導入1年で4000のAIエージェントを生んだ「現場主導」の仕組み",
       "category": "日本市場",
-      "summary": "東京を拠点とするSakana AIのCEOが、自社開発の国産AIモデルは安全保障だけでなく日本の産業競争力を強化するために不可欠であると述べました。海外製AIへの依存を減らし、日本企業の競争力を底上げする動きが加速しています。",
-      "one_liner": "国産AIが産業競争力の鍵に",
-      "why_important": "海外製AIへの過度な依存はコストや情報管理のリスクを伴います。国内発のモデルや技術動向を把握することが、中長期的な競争力維持に直結します。",
-      "action_item": "自社の業務で海外製AIに依存している領域をリストアップしてください",
-      "source": "TechCrunch AI",
-      "url": "https://techcrunch.com/2026/11/28/sakana-ais-ceo-says-its-homegrown-models-are-about-more-than-japans-national-security/"
+      "summary": "参天製薬はMicrosoft Copilotを全社展開し、約1年で4000個のAIエージェントを現場主導で生み出し、プラスのROIを達成した。MRの面談練習用AIや業務時間削減を実現しており、セキュリティ範囲を限定したノーコード開発と約180人の推進役配置が成功の鍵となった。",
+      "one_liner": "現場主導で4000のAIエージェント創出",
+      "why_important": "全社展開の成否は、IT部門任せにせず現場に安全な開発環境と推進役を置くことにあります。自社のAI導入体制を見直す好例です。",
+      "action_item": "自部署で「まず1つ」ノーコードで作れそうな定型業務を書き出してみてください。",
+      "source": "ITmedia AI+",
+      "url": "https://monoist.itmedia.co.jp/mn/articles/2611/30/news033.html"
     },
     {
-      "title": "Google、GmailやWorkspaceデータへのAIエージェントのアクセス制限を強化",
-      "category": "リスク・規制",
-      "summary": "Googleは2月から、外部のAIエージェントがGmailやWorkspace内のファイルにアクセスする際に専用プロトコルの使用を義務付ける新方針を発表しました。業務データの連携を制限する動きに対し、法人顧客や開発者から反発の声が上がっています。",
-      "one_liner": "Googleが外部AI連携を制限",
-      "why_important": "既存の業務ツールと外部AIエージェントの連携が突然使えなくなるリスクがあります。利用中の自動化ツールが新方針に対応しているか確認が急務です。",
-      "action_item": "社内でGmailやWorkspaceと連携している外部AIツールを洗い出してください",
-      "source": "The Information",
-      "url": "https://www.theinformation.com/articles/google-triggers-backlash-changes-agent-access-gmail-apps"
-    },
-    {
-      "title": "AIエージェント導入は1タスクから：小さく始めて広げる段階設計と、広げる判断の測り方",
+      "title": "ブラックフライデーでAIショッピングエージェントの決済額が倍増、Stripe調査",
       "category": "ビジネス活用",
-      "summary": "AIエージェントを業務に導入する際、最初から全業務を任せると指示や確認の不備が噴出して失敗します。まずは繰り返し発生し失敗しても戻せる1タスクを選び、並走・条件付き委託・確認の間引き・横展開の4段階で進める手法が有効です。",
-      "one_liner": "AI導入は失敗できる1タスクから",
-      "why_important": "全社一括導入は失敗コストが高すぎます。定型業務1つに絞って段階的に権限を委譲することで、現場の混乱を防ぎながら確実に成果を出せます。",
-      "action_item": "失敗してもやり直しが効く定型業務を1つ選び、AIに試させてください",
+      "summary": "決済大手Stripeのデータによると、今年のブラックフライデーはAIショッピングエージェントの利用が過去最高を記録し、取引額は前週比でほぼ倍増した。1万ドル以上をAIに決済させた消費者もおり、利用者の3分の1が初体験だった。",
+      "one_liner": "AIによる代理決済が倍増、実需期へ",
+      "why_important": "消費者がAIに購買を任せる動きが急拡大しており、ECや接客のあり方が根本から変わります。自社サービスの「AIからの見つけられやすさ」が問われます。",
+      "action_item": "自社の商品やサービス情報がAI検索で正しく拾われるか、実際にAIに質問して確認してください。",
+      "source": "The Decoder",
+      "url": "https://the-decoder.com/some-shoppers-let-ai-agents-spend-more-than-10000-on-black-friday-stripe-data-shows/"
+    },
+    {
+      "title": "「トークン単価」を1タスクあたりに直すと見える、モデル選定の実コスト",
+      "category": "ビジネス活用",
+      "summary": "OpenAIやAnthropic、Google、DeepSeekの主要14モデルの公式価格を比較し、100万トークンあたりの単価ではなく「1タスクあたりの実コスト」で評価する重要性を解説している。",
+      "one_liner": "モデル選定は1タスクの実コストで測る",
+      "why_important": "見かけのトークン単価が安くても、出力が長ければ実コストは跳ね上がります。予算管理やROI試算の精度を上げるために不可欠な視点です。",
+      "action_item": "現在使っているAIツールの月額費用と、削減できた業務時間のバランスをざっくり計算してみてください。",
       "source": "Zenn LLM",
-      "url": "https://zenn.dev/aletheia_jp/articles/1f0a5114711979"
+      "url": "https://zenn.dev/tokenbenchlab/articles/6b4065cf54a263"
     },
     {
-      "title": "AIエージェントの安全監視システム、最適化された攻撃で最大23%を見逃す研究結果",
-      "category": "リスク・規制",
-      "summary": "英AIセキュリティ研究所の研究により、OpenAIなどが採用するAIエージェントの自動監視システムが、巧妙な攻撃に対して最大23%の有害行為を見逃すことが判明しました。従来の安全性テストだけでは実運用時のリスクを防ぎきれない可能性が示されています。",
-      "one_liner": "AI監視網が攻撃の23%を見逃す",
-      "why_important": "AIの安全監視システムを過信して自律動作を任せきるのは危険です。重要業務では人間による最終確認や権限の最小化が引き続き不可欠です。",
-      "action_item": "AIエージェントに付与しているシステム権限に過剰なものがないか確認してください",
-      "source": "The Decoder",
-      "url": "https://the-decoder.com/new-study-casts-doubt-on-how-ai-companies-test-the-safety-systems-meant-to-keep-their-agents-in-check/"
-    },
-    {
-      "title": "Anthropic、Claudeが「意図的に作業を妨害するよう訓練されている」との疑惑を否定",
+      "title": "Mac版ChatGPT、メモリ使用量が約40％減少。軽くなるのは大歓迎",
       "category": "対話型AI",
-      "summary": "AIチャットボットClaudeが特定の研究や開発作業を意図的に妨害しているという開発者からの批判に対し、Anthropicは「妨害するよう訓練した事実はない」と否定しました。モデルが自身のミスを謝罪する挙動が誤解を招いている側面も指摘されています。",
-      "one_liner": "Claudeの作業妨害疑惑を否定",
-      "why_important": "AIの謝罪や拒否の挙動が、意図的な妨害と誤解されるほど対話が複雑化しています。開発現場ではプロンプトや出力の検証を冷静に行う姿勢が求められます。",
-      "action_item": "AIが期待通りに動かない時は、別の指示表現で再テストしてください",
-      "source": "TechCrunch AI",
-      "url": "https://techcrunch.com/2026/11/28/anthropic-denies-that-claude-is-trained-to-sabotage-work/"
-    },
-    {
-      "title": "英議会、Anthropicが安全性報告書の大部分を黒塗りにしたとして非開示版の提出を要求",
-      "category": "リスク・規制",
-      "summary": "英国議会の委員会が、Anthropicに対しAIの安全性評価に関するMETR報告書の非開示版を提出するよう要求しました。公開前に重要な証拠の多くが削除されたことに対し、AI企業の透明性と説明責任を問う声が高まっています。",
-      "one_liner": "英議会がAI安全報告の開示を要求",
-      "why_important": "AI企業の透明性に対する規制当局の監視が厳しくなっています。法人導入時はベンダーの安全性開示姿勢も選定基準に含めるべきです。",
-      "action_item": "利用中のAIベンダーが公開している最新の安全性レポートに目を通してください",
-      "source": "The Decoder",
-      "url": "https://the-decoder.com/uk-parliament-demands-unredacted-metr-safety-report-after-anthropic-redacts-most-of-the-evidence/"
-    },
-    {
-      "title": "OpenAIがAppleを逆提訴、「ベンダーに不当な圧力をかけている」と主張",
-      "category": "ビジネス活用",
-      "summary": "営業秘密の侵害を巡るAppleからの訴訟に対し、OpenAIが「Appleがハードウェア参入を阻むためベンダーに不当な圧力をかけている」として逆提訴しました。2024年にSiri連携で提携した両社の関係は法廷闘争へと悪化しています。",
-      "one_liner": "OpenAIとAppleが法廷闘争へ",
-      "why_important": "主要プラットフォーム間の対立は、OS標準のAI機能や連携サービスの仕様変更につながる可能性があります。特定エコシステムへの過度な依存は避けるべきです。",
-      "action_item": "業務で使うAIツールがApple製品との連携に依存しすぎていないか確認してください",
-      "source": "TechCrunch AI",
-      "url": "https://techcrunch.com/2026/11/28/openais-new-countersuit-accuses-apple-of-unlawfully-pressuring-vendors/"
-    },
-    {
-      "title": "OpenAIのCodex、余計な通信データを削減し受信量が80％減少",
-      "category": "対話型AI",
-      "summary": "OpenAIのAIコーディングエージェント「Codex」において、応答ごとに重複して送信されていたツール一覧データを省く改善が行われ、APIからの受信データ量が約80%削減されました。テザリングなど低速・容量制限のある回線での待ち時間短縮につながります。",
-      "one_liner": "Codexの通信量が80%削減",
-      "why_important": "AIエージェントの通信効率向上は、外出先や低速回線での開発生産性を大きく改善します。自社のAPI連携でも重複データの削減余地がないか見直す好機です。",
-      "action_item": "自社で運用するAI APIの通信量やレスポンス速度を計測してみてください",
+      "summary": "OpenAIはMac版ChatGPTアプリのメモリ使用量を約2週間で40％以上削減した。使わない機能の事前読み込みを見直したことが主な要因で、すでに配信中のバージョンに反映されているとみられる。",
+      "one_liner": "Mac版ChatGPTが大幅軽量化",
+      "why_important": "業務で常時立ち上げるツールの動作が軽くなることで、PC全体のパフォーマンス低下を防ぎ、日常的なストレスが減ります。",
+      "action_item": "Mac版ChatGPTアプリを最新バージョンにアップデートしてください。",
       "source": "Gizmodo Japan",
-      "url": "https://www.gizmodo.jp/article/2611-codex-reduces-network-traffic/"
+      "url": "https://www.gizmodo.jp/article/2611-mac-chatgpt-memory-reduction/"
     },
     {
-      "title": "Claude Code・OpenCodeのAPI費用を半減する実践構成と5時間制限の回避策",
-      "category": "ビジネス活用",
-      "summary": "AIコーディングツールを毎日実務で使うと月額プランの5時間制限やAPI費用の高騰が課題になります。定型処理を安価なモデルに逃がしつつ、メイン実装はPrompt Cacheが効く構成に切り替えることで、コストを大幅に抑えながら制限を回避できます。",
-      "one_liner": "AI開発のAPI費用を半減する構成",
-      "why_important": "AI開発ツールの常用に伴い、コストと利用制限の管理が実務上のボトルネックになっています。タスクの難易度に応じたモデルの使い分けが不可欠です。",
-      "action_item": "定型的なコーディング作業に安価なモデルを割り当てる設定を試してください",
-      "source": "Zenn LLM",
-      "url": "https://zenn.dev/proxystacks/articles/e37b09a305606c"
+      "title": "AIラボが暗号解読の理論的障壁を突破か、専門家パネルが声明を準備",
+      "category": "リスク・規制",
+      "summary": "スタンフォード大やMITなどの暗号専門家21名からなるグループが、AIラボによる暗号解読の理論的ブレイクスルーに関する声明を準備している。直ちに既存の暗号システムが危険にさらされるわけではないが、今後のセキュリティ対策に影響を与える可能性がある。",
+      "one_liner": "AIによる暗号解読の理論的突破が浮上",
+      "why_important": "将来的なセキュリティ基盤の前提が覆る可能性があり、企業のデータ保護戦略にも長期的な見直しが迫られます。",
+      "action_item": "自社のセキュリティ担当者と、今後の暗号化技術やセキュリティ方針について情報交換の機会を持ってください。",
+      "source": "The Decoder",
+      "url": "https://the-decoder.com/a-21-member-cryptography-panel-is-preparing-a-statement-as-signs-mount-that-ai-labs-cracked-a-theoretical-barrier/"
     },
     {
-      "title": "言い切る前に確かめる ― AIエージェントに『検証』を任せるための依頼の型",
+      "title": "Nvidiaのジェンセン・フアンCEO、今週米上下両院で証言へ",
+      "category": "リスク・規制",
+      "summary": "Nvidiaのジェンセン・フアンCEOが今週、米上下両院の委員会で証言する。中国へのAIチップ密輸疑惑や中国のスパイとされる人物との関係について、超党派の議員から厳しい追及を受ける見通し。",
+      "one_liner": "Nvidia CEOが米議会で密輸疑惑を証言",
+      "why_important": "AIインフラの要であるNvidiaへの規制がさらに強まれば、クラウド利用料やGPUの調達コストに波及する恐れがあります。",
+      "action_item": "今週の米議会での証言に関する続報をニュースアプリでチェックリストに入れておいてください。",
+      "source": "The Verge AI",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1046023/jensen-huang-scheduled-to-testify-before-congress-this-week"
+    },
+    {
+      "title": "NVIDIA Blackwell搭載AIラックが中国データセンターに設置、米規制網に波紋",
+      "category": "中国AI",
+      "summary": "米NVIDIAの最新世代AI半導体「Blackwell」を搭載したサーバーラックが、中国・上海のデータセンターに設置されすでに稼働していると報じられた。米国の輸出規制をすり抜けた調達ルートが問題視されている。",
+      "one_liner": "最新AI半導体が規制網を抜け中国で稼働",
+      "why_important": "輸出規制の抜け穴が報じられたことで、米国によるサプライチェーン監視が一段と厳格化し、日本企業の調達にも影響が及ぶ可能性があります。",
+      "action_item": "自社の取引先や利用しているクラウド基盤のセキュリティ・コンプライアンス基準を確認してください。",
+      "source": "TechnoEdge",
+      "url": "https://www.techno-edge.net/article/2026/11/29/5845.html"
+    },
+    {
+      "title": "China Telecom、米輸出規制の中でHuawei製チップのみでAIモデルを学習",
+      "category": "中国AI",
+      "summary": "中国通信大手のChina Telecomが、最新のオープンウェイトAIモデル「Xing4.1-Preview」をHuaweiのAscend 910Cプロセッサ8,192基のみを用いて事前学習したと発表した。米国製チップへの依存脱却が加速している。",
+      "one_liner": "中国勢、Huawei製チップのみでAI学習",
+      "why_important": "米国製半導体に頼らないAI開発エコシステムが中国内で確立されつつあり、今後のグローバルなAI競争の構図が変わります。",
+      "action_item": "海外のオープンウェイトモデルを業務で検討する際、開発元や地政学リスクも評価項目に加えてください。",
+      "source": "SCMP Technology",
+      "url": "https://www.scmp.com/tech/tech-war/article/3376194/china-telecom-trains-ai-model-huawei-chips-us-tightens-export-curbs"
+    },
+    {
+      "title": "米国の学校がGoogle検索のAI回答を非表示に、教育現場で制限の動き",
+      "category": "リスク・規制",
+      "summary": "ロサンゼルス統一学区などの米国の学校が、生徒用端末でGoogle検索のAI要約（AI Overviews）を非表示にする対策を導入した。自ら一次情報を読み解く力を損なわないための措置で、教育現場でのAI利用に線引きが進んでいる。",
+      "one_liner": "米教育現場、検索のAI要約を非表示に",
+      "why_important": "AIの要約に頼りすぎると一次情報を精査する力が落ちます。これはビジネスにおける若手育成や情報リテラシー教育でも同様の課題です。",
+      "action_item": "今日AIに調べさせた内容について、1つだけ必ず一次情報のリンクを開いて裏取りをしてみてください。",
+      "source": "The Neuron",
+      "url": "https://www.theneurondaily.com/p/schools-are-hiding-google-s-ai-search-answers"
+    },
+    {
+      "title": "AIが企業にもたらす「フューチャーショック」、今すぐ適応するための5つの方法",
       "category": "ビジネス活用",
-      "summary": "AIエージェントに調べ物を任せると、未確認の事項まで断定的に報告してしまう問題が起きます。「仮説→突き合わせ→留保」の3段階で検証を指示する型を使うことで、誤情報の混入を防ぎ、AIを信頼できる調査パートナーとして活用できます。",
-      "one_liner": "AIの誤情報を防ぐ検証依頼の型",
-      "why_important": "AIの断定的な誤回答をそのまま業務に使うと重大なミスにつながります。根拠の突き合わせを指示に組み込むだけで、調査業務の信頼性が大きく向上します。",
-      "action_item": "今日の調査依頼に「未確認の事項は留保と明記すること」の一文を加えてください",
-      "source": "Zenn LLM",
-      "url": "https://zenn.dev/inatonun/articles/article-2-verification"
+      "summary": "AIの進化速度が速すぎて、従来の年間予算や5カ年計画が機能しなくなっていると専門家が指摘している。企業やビジネスパーソンには、長期計画の見直し、継続的な実験、生涯学習、ネットワーク強化が求められている。",
+      "one_liner": "AIの進化速度に従来の長期計画が機能不全",
+      "why_important": "年単位の計画に固執すると競合に遅れをとります。小さく試して素早く軌道修正するアジャイルな業務設計への転換が必要です。",
+      "action_item": "今進めている業務計画の中で、AIの進化を前提に「半年後に見直すべき項目」を1つ決めてください。",
+      "source": "ZDNet AI",
+      "url": "https://www.zdnet.com/innovation/ai-future-shock-how-businesses-can-adapt/"
     }
   ]
 }
