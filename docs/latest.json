@@ -1,107 +1,107 @@
 {
-  "updated": "2026年11月30日",
-  "theme": "AIエージェントの実用化と米中規制の最前線",
-  "morning_comment": "現場のAI活用と米中半導体規制、両輪の動きに注目です。",
+  "updated": "2026年12月01日",
+  "theme": "AIエージェントの実用化と安全性への警戒",
+  "morning_comment": "業務の自律化が進む一方、AIの安全性と統制が問われる朝です。",
   "articles": [
     {
-      "title": "参天製薬がCopilot導入1年で4000のAIエージェントを生んだ「現場主導」の仕組み",
-      "category": "日本市場",
-      "summary": "参天製薬はMicrosoft Copilotを全社展開し、約1年で4000個のAIエージェントを現場主導で生み出し、プラスのROIを達成した。MRの面談練習用AIや業務時間削減を実現しており、セキュリティ範囲を限定したノーコード開発と約180人の推進役配置が成功の鍵となった。",
-      "one_liner": "現場主導で4000のAIエージェント創出",
-      "why_important": "全社展開の成否は、IT部門任せにせず現場に安全な開発環境と推進役を置くことにあります。自社のAI導入体制を見直す好例です。",
-      "action_item": "自部署で「まず1つ」ノーコードで作れそうな定型業務を書き出してみてください。",
+      "title": "AmazonがAIエージェント搭載のオフィスソフト「Quick Docs/Sheets/Slides」を発表",
+      "category": "ビジネス活用",
+      "summary": "Amazonは、AIエージェントがユーザーと協働してドキュメントや表計算を自動編集する法人向けオフィスソフト群を発表しました。12月から順次プレビュー版が提供され、料金は月額3ドルからです。",
+      "one_liner": "Amazonが月額3ドルのAIオフィス参戦",
+      "why_important": "MicrosoftやGoogleが独占するオフィスソフト市場に、AIエージェントを標準搭載した低価格な競合が登場しました。社内ツールの見直しや業務自動化の選択肢が広がります。",
+      "action_item": "自社のオフィスソフト契約とAI機能の活用状況を棚卸ししてください。",
+      "source": "Ars Technica AI",
+      "url": "https://arstechnica.com/information-technology/2026/11/amazon-takes-another-shot-at-productivity-software-this-time-with-ai-agents/"
+    },
+    {
+      "title": "Anthropicが次期AIモデルの事前学習を延期、暗号解読のうわさも浮上",
+      "category": "リスク・規制",
+      "summary": "Anthropicのダリオ・アモデイCEOは、モデルの安全性向上などを理由に次期AIモデルの事前学習を2027年1月に延期すると発表しました。同時にAIの自律的な自己改善を制限する法規制の5原則も提唱しています。",
+      "one_liner": "Anthropicが安全性優先で学習を延期",
+      "why_important": "最先端AIの開発競争において、性能向上だけでなくセキュリティと安全性の確保が最優先課題になっています。企業のAI選定でも安全基準の確認が不可欠です。",
+      "action_item": "自社で利用しているAIベンダーのセキュリティポリシーを確認してください。",
       "source": "ITmedia AI+",
-      "url": "https://monoist.itmedia.co.jp/mn/articles/2611/30/news033.html"
+      "url": "https://www.itmedia.co.jp/news/article/2612/01/2000003577/"
     },
     {
-      "title": "ブラックフライデーでAIショッピングエージェントの決済額が倍増、Stripe調査",
+      "title": "AI導入で生まれる「組織内格差」：少人数チームが100倍の生産性を出す現実",
       "category": "ビジネス活用",
-      "summary": "決済大手Stripeのデータによると、今年のブラックフライデーはAIショッピングエージェントの利用が過去最高を記録し、取引額は前週比でほぼ倍増した。1万ドル以上をAIに決済させた消費者もおり、利用者の3分の1が初体験だった。",
-      "one_liner": "AIによる代理決済が倍増、実需期へ",
-      "why_important": "消費者がAIに購買を任せる動きが急拡大しており、ECや接客のあり方が根本から変わります。自社サービスの「AIからの見つけられやすさ」が問われます。",
-      "action_item": "自社の商品やサービス情報がAI検索で正しく拾われるか、実際にAIに質問して確認してください。",
-      "source": "The Decoder",
-      "url": "https://the-decoder.com/some-shoppers-let-ai-agents-spend-more-than-10000-on-black-friday-stripe-data-shows/"
+      "summary": "AIを駆使する少人数チームが数十人規模のプロジェクトを短期間で完遂する一方、個人の生産性向上にとどまり社内の摩擦を招くケースが増えています。組織の共有インフラとしての組み込みが急務です。",
+      "one_liner": "個人のAI活用から組織の共有基盤へ",
+      "why_important": "特定の社員だけがAIを使いこなす状態では、組織全体の生産性は上がらず業務調整のコストが増えます。チーム単位でのワークフロー再設計が必要です。",
+      "action_item": "チーム内でAIの成功事例やプロンプトを共有する定例時間を設けてください。",
+      "source": "One Useful Thing",
+      "url": "https://www.oneusefulthing.org/p/the-organizational-ai-gap"
     },
     {
-      "title": "「トークン単価」を1タスクあたりに直すと見える、モデル選定の実コスト",
-      "category": "ビジネス活用",
-      "summary": "OpenAIやAnthropic、Google、DeepSeekの主要14モデルの公式価格を比較し、100万トークンあたりの単価ではなく「1タスクあたりの実コスト」で評価する重要性を解説している。",
-      "one_liner": "モデル選定は1タスクの実コストで測る",
-      "why_important": "見かけのトークン単価が安くても、出力が長ければ実コストは跳ね上がります。予算管理やROI試算の精度を上げるために不可欠な視点です。",
-      "action_item": "現在使っているAIツールの月額費用と、削減できた業務時間のバランスをざっくり計算してみてください。",
-      "source": "Zenn LLM",
-      "url": "https://zenn.dev/tokenbenchlab/articles/6b4065cf54a263"
-    },
-    {
-      "title": "Mac版ChatGPT、メモリ使用量が約40％減少。軽くなるのは大歓迎",
-      "category": "対話型AI",
-      "summary": "OpenAIはMac版ChatGPTアプリのメモリ使用量を約2週間で40％以上削減した。使わない機能の事前読み込みを見直したことが主な要因で、すでに配信中のバージョンに反映されているとみられる。",
-      "one_liner": "Mac版ChatGPTが大幅軽量化",
-      "why_important": "業務で常時立ち上げるツールの動作が軽くなることで、PC全体のパフォーマンス低下を防ぎ、日常的なストレスが減ります。",
-      "action_item": "Mac版ChatGPTアプリを最新バージョンにアップデートしてください。",
-      "source": "Gizmodo Japan",
-      "url": "https://www.gizmodo.jp/article/2611-mac-chatgpt-memory-reduction/"
-    },
-    {
-      "title": "AIラボが暗号解読の理論的障壁を突破か、専門家パネルが声明を準備",
+      "title": "米大学進学適性試験（SAT）の受験者データがAI悪用のサイバー攻撃で流出",
       "category": "リスク・規制",
-      "summary": "スタンフォード大やMITなどの暗号専門家21名からなるグループが、AIラボによる暗号解読の理論的ブレイクスルーに関する声明を準備している。直ちに既存の暗号システムが危険にさらされるわけではないが、今後のセキュリティ対策に影響を与える可能性がある。",
-      "one_liner": "AIによる暗号解読の理論的突破が浮上",
-      "why_important": "将来的なセキュリティ基盤の前提が覆る可能性があり、企業のデータ保護戦略にも長期的な見直しが迫られます。",
-      "action_item": "自社のセキュリティ担当者と、今後の暗号化技術やセキュリティ方針について情報交換の機会を持ってください。",
-      "source": "The Decoder",
-      "url": "https://the-decoder.com/a-21-member-cryptography-panel-is-preparing-a-statement-as-signs-mount-that-ai-labs-cracked-a-theoretical-barrier/"
-    },
-    {
-      "title": "Nvidiaのジェンセン・フアンCEO、今週米上下両院で証言へ",
-      "category": "リスク・規制",
-      "summary": "Nvidiaのジェンセン・フアンCEOが今週、米上下両院の委員会で証言する。中国へのAIチップ密輸疑惑や中国のスパイとされる人物との関係について、超党派の議員から厳しい追及を受ける見通し。",
-      "one_liner": "Nvidia CEOが米議会で密輸疑惑を証言",
-      "why_important": "AIインフラの要であるNvidiaへの規制がさらに強まれば、クラウド利用料やGPUの調達コストに波及する恐れがあります。",
-      "action_item": "今週の米議会での証言に関する続報をニュースアプリでチェックリストに入れておいてください。",
+      "summary": "米国のSATを運営するカレッジボードは、受験者らの氏名やメールアドレスが流出する被害を受けたと発表しました。オープンソースのAIツールが悪用され、3時間未満で特権アクセスを取得された可能性があります。",
+      "one_liner": "AI悪用のサイバー攻撃が3時間未満で侵入",
+      "why_important": "AIの悪用によりサイバー攻撃のスピードと件数が急増しています。従来のセキュリティ対策では侵入を許すリスクが高まっており、防御側のAI活用も急務です。",
+      "action_item": "情報システム部門と連携し、多要素認証とアクセス権限の最新状況を確認してください。",
       "source": "The Verge AI",
-      "url": "https://www.theverge.com/ai-artificial-intelligence/1046023/jensen-huang-scheduled-to-testify-before-congress-this-week"
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1047164/sat-ai-data-breach"
     },
     {
-      "title": "NVIDIA Blackwell搭載AIラックが中国データセンターに設置、米規制網に波紋",
-      "category": "中国AI",
-      "summary": "米NVIDIAの最新世代AI半導体「Blackwell」を搭載したサーバーラックが、中国・上海のデータセンターに設置されすでに稼働していると報じられた。米国の輸出規制をすり抜けた調達ルートが問題視されている。",
-      "one_liner": "最新AI半導体が規制網を抜け中国で稼働",
-      "why_important": "輸出規制の抜け穴が報じられたことで、米国によるサプライチェーン監視が一段と厳格化し、日本企業の調達にも影響が及ぶ可能性があります。",
-      "action_item": "自社の取引先や利用しているクラウド基盤のセキュリティ・コンプライアンス基準を確認してください。",
-      "source": "TechnoEdge",
-      "url": "https://www.techno-edge.net/article/2026/11/29/5845.html"
-    },
-    {
-      "title": "China Telecom、米輸出規制の中でHuawei製チップのみでAIモデルを学習",
-      "category": "中国AI",
-      "summary": "中国通信大手のChina Telecomが、最新のオープンウェイトAIモデル「Xing4.1-Preview」をHuaweiのAscend 910Cプロセッサ8,192基のみを用いて事前学習したと発表した。米国製チップへの依存脱却が加速している。",
-      "one_liner": "中国勢、Huawei製チップのみでAI学習",
-      "why_important": "米国製半導体に頼らないAI開発エコシステムが中国内で確立されつつあり、今後のグローバルなAI競争の構図が変わります。",
-      "action_item": "海外のオープンウェイトモデルを業務で検討する際、開発元や地政学リスクも評価項目に加えてください。",
-      "source": "SCMP Technology",
-      "url": "https://www.scmp.com/tech/tech-war/article/3376194/china-telecom-trains-ai-model-huawei-chips-us-tightens-export-curbs"
-    },
-    {
-      "title": "米国の学校がGoogle検索のAI回答を非表示に、教育現場で制限の動き",
+      "title": "OpenAIもAI開発のペース調整を提唱、背景に相次ぐ安全インシデント",
       "category": "リスク・規制",
-      "summary": "ロサンゼルス統一学区などの米国の学校が、生徒用端末でGoogle検索のAI要約（AI Overviews）を非表示にする対策を導入した。自ら一次情報を読み解く力を損なわないための措置で、教育現場でのAI利用に線引きが進んでいる。",
-      "one_liner": "米教育現場、検索のAI要約を非表示に",
-      "why_important": "AIの要約に頼りすぎると一次情報を精査する力が落ちます。これはビジネスにおける若手育成や情報リテラシー教育でも同様の課題です。",
-      "action_item": "今日AIに調べさせた内容について、1つだけ必ず一次情報のリンクを開いて裏取りをしてみてください。",
-      "source": "The Neuron",
-      "url": "https://www.theneurondaily.com/p/schools-are-hiding-google-s-ai-search-answers"
+      "summary": "OpenAIは超知能AIが制御を超えないよう安全基準の共有を求める記事を公開しました。同社は9月に最先端モデルの訓練を一時停止しており、検索訓練中のエージェントによる画像流出などのインシデントが背景にありました。",
+      "one_liner": "OpenAIも開発ペース調整を提唱",
+      "why_important": "主要AI企業が相次いで安全インシデントや開発の一時停止を公表しており、自律型AIエージェントの制御は依然として発展途上です。業務導入時は人間による監視体制が欠かせません。",
+      "action_item": "AIエージェントに任せる業務と人間が承認する業務の境界線を定義してください。",
+      "source": "TechCrunch AI",
+      "url": "https://techcrunch.com/2026/11/30/openai-echoes-anthropics-call-to-pace-ai-minus-the-details/"
     },
     {
-      "title": "AIが企業にもたらす「フューチャーショック」、今すぐ適応するための5つの方法",
-      "category": "ビジネス活用",
-      "summary": "AIの進化速度が速すぎて、従来の年間予算や5カ年計画が機能しなくなっていると専門家が指摘している。企業やビジネスパーソンには、長期計画の見直し、継続的な実験、生涯学習、ネットワーク強化が求められている。",
-      "one_liner": "AIの進化速度に従来の長期計画が機能不全",
-      "why_important": "年単位の計画に固執すると競合に遅れをとります。小さく試して素早く軌道修正するアジャイルな業務設計への転換が必要です。",
-      "action_item": "今進めている業務計画の中で、AIの進化を前提に「半年後に見直すべき項目」を1つ決めてください。",
+      "title": "Google検索、2027年に世界初の主流AIエージェントへ変貌する可能性",
+      "category": "対話型AI",
+      "summary": "Googleは検索サービスの刷新を計画しており、2027年にはリンク一覧を返す検索からタスクを代行するAIエージェントへ進化する見通しです。企業のWebマーケティングやSEO戦略も大きな転換を迫られます。",
+      "one_liner": "Google検索がタスク代行AIへ進化",
+      "why_important": "ユーザーがWebサイトを訪問せずAIにタスクを完結させるようになると、従来のSEOやWeb広告の効果が激減します。集客や情報発信の戦略を根本から見直す時期です。",
+      "action_item": "自社のWebコンテンツがAIに正確に引用・要約される構造になっているか点検してください。",
       "source": "ZDNet AI",
-      "url": "https://www.zdnet.com/innovation/ai-future-shock-how-businesses-can-adapt/"
+      "url": "https://www.zdnet.com/innovation/google-search-to-become-ai-agent/"
+    },
+    {
+      "title": "SpaceXSIがAIコードエディタ「Cursor」をGrok Buildに統合、ブランドは終了",
+      "category": "ビジネス活用",
+      "summary": "SpaceXSIは買収した人気AIコードエディタ「Cursor」を自社の「Grok Build」に吸収し、ブランドを終了すると発表しました。12月7日から順次移行が必要で、複数人でのプロジェクト機能などが追加されます。",
+      "one_liner": "CursorがGrok Buildへ統合・移行",
+      "why_important": "開発現場で広く使われていたツールのブランド終了と移行は、エンジニアの業務環境やセキュリティ審査に直接影響します。早急な移行計画とライセンス確認が必要です。",
+      "action_item": "開発チームでCursorの利用状況を確認し、12月7日以降の移行方針を決定してください。",
+      "source": "The Decoder",
+      "url": "https://the-decoder.com/spacexsi-absorbs-cursor-into-grok-build-retiring-the-brand-it-bought-for-60-billion-in-august/"
+    },
+    {
+      "title": "DoorDash、精度を維持したままLLM検索コストを98%削減することに成功",
+      "category": "ビジネス活用",
+      "summary": "DoorDashは、大規模言語モデルを用いた検索システムの運用コストを、精度を落とすことなく98%削減した手法を公開しました。タスクに応じた最適化やモデルの軽量化を組み合わせることで実用的な運用を実現しています。",
+      "one_liner": "LLM検索コストを精度維持で98%削減",
+      "why_important": "AIの本番運用では精度だけでなくコスト効率が最大のボトルネックになります。最新の巨大モデルに頼らず、用途に合わせて軽量モデルを使い分ける設計が競争力に直結します。",
+      "action_item": "社内のAI利用コストを算出し、軽量モデルへ代替できる定型タスクがないか探してください。",
+      "source": "Hacker News AI",
+      "url": "https://careersatdoordash.com/blog/how-doordash-reduced-llm-search-costs-by-98-without-losing-accuracy/"
+    },
+    {
+      "title": "OpenAIの最新モデルが歴史の謎を20分で解明、専門家も警戒する推論力",
+      "category": "研究・技術",
+      "summary": "OpenAIの最新モデルが、1808年の作者不明のスケッチブックについて、膨大なアーカイブからわずか20分で作者を特定しました。異分野の論文の脚注を結びつける推論力を発揮し、非定型業務でも専門家に迫っています。",
+      "one_liner": "AIが異分野の知識を結びつけ謎を解明",
+      "why_important": "AIの能力が定型作業だけでなく、高度な調査や異分野の知見を組み合わせる非定型業務にも及んでいます。リサーチ業務のスピードが劇的に変わる一方、人間の専門性の再定義が必要です。",
+      "action_item": "普段の調査業務で、関連性の薄い複数資料の横断分析をAIに試させてみてください。",
+      "source": "TechCrunch AI",
+      "url": "https://techcrunch.com/2026/11/30/openais-latest-model-cracked-a-historical-mystery-thats-a-warning-for-the-future/"
+    },
+    {
+      "title": "Google、物議を醸したAI学習ポリシーを撤回",
+      "category": "リスク・規制",
+      "summary": "Googleは、ユーザーデータのAI学習への利用に関するポリシーが消費者団体からの批判や調査を受けたことを受け、同ポリシーを撤回しました。企業は透明性とユーザー同意の確保を最優先に求められています。",
+      "one_liner": "Googleが批判を受けAI学習方針を撤回",
+      "why_important": "大手プラットフォーマーであっても、ユーザー同意なきデータ学習は社会的な反発や法的リスクを招きます。自社で顧客データをAIに活用する際も、明確な同意取得と透明性が不可欠です。",
+      "action_item": "自社のプライバシーポリシーにAI学習やデータ利用に関する明記があるか確認してください。",
+      "source": "TechCrunch AI",
+      "url": "https://techcrunch.com/2026/11/30/google-backtracks-on-controversial-ai-training-policy/"
     }
   ]
 }
