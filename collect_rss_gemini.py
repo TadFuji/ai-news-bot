@@ -7,7 +7,16 @@ import tempfile
 from rss_client import collect_from_rss_feeds
 from ai_client import process_with_gemini
 from article_extractor import enrich_with_full_text
-from config import NEWS_BOT_OUTPUT_DIR, AI_KEYWORDS, JST
+from config import (
+    NEWS_BOT_OUTPUT_DIR,
+    AI_KEYWORDS,
+    JST,
+    STAGE1_MAX_ARTICLES,
+    STAGE1_OUTPUT_MAX_ARTICLES,
+    TIER_MIN_QUOTAS,
+    MAX_PER_SOURCE_IN_POOL,
+    get_feed_tier,
+)
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -44,25 +53,146 @@ def filter_by_time(articles, hours=24):
     return filtered
 
 
-def score_articles(articles):
-    """キーワードマッチングで関連度スコアを算出する（正規表現で高速化）"""
+_TIER_BONUSES = {1: 3.0, 2: 1.5, 3: 0.0}
+
+
+def _published_utc(article: dict) -> datetime.datetime:
+    """Return aware UTC published datetime, or datetime.min (UTC) when missing."""
+    pub = article.get("published")
+    if isinstance(pub, datetime.datetime):
+        if pub.tzinfo is None:
+            return pub.replace(tzinfo=datetime.timezone.utc)
+        return pub
+    return datetime.datetime.min.replace(tzinfo=datetime.timezone.utc)
+
+
+def score_articles(
+    articles: list[dict],
+    now: datetime.datetime | None = None,
+) -> list[dict]:
+    """キーワード・ソースTier・鮮度で優先度スコアを算出して降順ソートする。"""
+    ref_now = now or datetime.datetime.now(datetime.timezone.utc)
+    if ref_now.tzinfo is None:
+        ref_now = ref_now.replace(tzinfo=datetime.timezone.utc)
+
     scored = []
     for a in articles:
-        text = (a.get('title', '') + " " + a.get('summary', ''))
+        title = a.get('title', '') or ''
+        summary = a.get('summary', '') or ''
+        text = f"{title} {summary}"
         matches = _KEYWORD_PATTERN.findall(text)
-        a['_relevance'] = len(matches)
+        rel = len(matches)
+        a['_relevance'] = rel
+
+        if rel == 0:
+            a['_priority_score'] = 0.0
+        else:
+            tier = get_feed_tier(a.get('source', ''))
+            tier_bonus = _TIER_BONUSES.get(tier, 0.0)
+            rel_score = min(rel, 5) * 0.8
+            title_bonus = 1.5 if _KEYWORD_PATTERN.search(title) else 0.0
+            pub = a.get('published')
+            if isinstance(pub, datetime.datetime):
+                pub_aware = pub if pub.tzinfo is not None else pub.replace(tzinfo=datetime.timezone.utc)
+                age_hours = max(0.0, (ref_now - pub_aware).total_seconds() / 3600.0)
+                freshness = max(0.0, 1.0 - age_hours / 24.0) * 3.0
+            else:
+                freshness = 0.0
+            a['_priority_score'] = tier_bonus + rel_score + title_bonus + freshness
+
         scored.append(a)
 
-    # AI関連度 > 0 を優先、次に公開日時の降順
+    # AI関連度 > 0 を優先、次に _priority_score 降順、公開日時降順
     scored.sort(
         key=lambda x: (
             x['_relevance'] > 0,
-            x.get('published', datetime.datetime.min.replace(tzinfo=datetime.timezone.utc))
-            or datetime.datetime.min.replace(tzinfo=datetime.timezone.utc),
+            x['_priority_score'],
+            _published_utc(x),
         ),
         reverse=True,
     )
     return scored
+
+
+def select_tiered_candidates(
+    scored_articles: list[dict],
+    total: int = STAGE1_MAX_ARTICLES,
+    quotas: dict[int, int] = TIER_MIN_QUOTAS,
+    max_per_source: int = MAX_PER_SOURCE_IN_POOL,
+) -> list[dict]:
+    """Tier別の最低確保枠とソース上限を守りつつ上位候補を選出する。"""
+    if not scored_articles or total <= 0:
+        return []
+
+    ordered = sorted(
+        enumerate(scored_articles),
+        key=lambda item: (
+            item[1].get("_relevance", 0) > 0,
+            item[1].get("_priority_score", 0.0),
+            _published_utc(item[1]),
+        ),
+        reverse=True,
+    )
+    relevant = [(idx, a) for idx, a in ordered if a.get("_relevance", 0) > 0]
+    non_relevant = [(idx, a) for idx, a in ordered if a.get("_relevance", 0) <= 0]
+
+    selected: list[dict] = []
+    selected_set: set[int] = set()
+    source_counts: dict[str, int] = {}
+
+    def _try_select(idx: int, article: dict, enforce_cap: bool) -> bool:
+        if idx in selected_set or len(selected) >= total:
+            return False
+        src = article.get("source", "")
+        if enforce_cap and source_counts.get(src, 0) >= max_per_source:
+            return False
+        selected_set.add(idx)
+        selected.append(article)
+        source_counts[src] = source_counts.get(src, 0) + 1
+        return True
+
+    # 1. AI関連記事から各 Tier の最低枠を確保（ソース上限あり）
+    for tier in sorted(quotas.keys()):
+        quota = max(0, quotas.get(tier, 0))
+        picked = 0
+        for idx, article in relevant:
+            if len(selected) >= total or picked >= quota:
+                break
+            if get_feed_tier(article.get("source", "")) != tier:
+                continue
+            if _try_select(idx, article, enforce_cap=True):
+                picked += 1
+
+    # 2. 残り枠を全体の _priority_score 降順で補充（ソース上限あり）
+    for idx, article in relevant:
+        if len(selected) >= total:
+            break
+        _try_select(idx, article, enforce_cap=True)
+
+    # 3. 枠に満たない場合はソース上限を緩和して AI関連記事から補充
+    for idx, article in relevant:
+        if len(selected) >= total:
+            break
+        _try_select(idx, article, enforce_cap=False)
+
+    # 4. それでも不足する場合のみ非AI記事から補充（上限あり → 緩和の順）
+    for enforce_cap in (True, False):
+        if len(selected) >= total:
+            break
+        for idx, article in non_relevant:
+            if len(selected) >= total:
+                break
+            _try_select(idx, article, enforce_cap=enforce_cap)
+
+    selected.sort(
+        key=lambda x: (
+            x.get("_relevance", 0) > 0,
+            x.get("_priority_score", 0.0),
+            _published_utc(x),
+        ),
+        reverse=True,
+    )
+    return selected
 
 
 def main():
@@ -84,16 +214,16 @@ def main():
     print("3. Prioritizing AI-related articles...")
     scored_articles = score_articles(articles)
 
-    # Take top 30 relevant/newest for Gemini
-    input_articles = scored_articles[:30]
-    print(f"-> Selected {len(input_articles)} articles for Gemini analysis (Priority: AI Relevance).")
+    # Tier別配分プールで Stage 1 候補を選出
+    input_articles = select_tiered_candidates(scored_articles)
+    print(f"-> Selected {len(input_articles)} articles for Gemini analysis (Tiered Priority Pool).")
 
     # 3.5. 上位記事の本文を取得して判断材料を厚くする（失敗時は RSS 要約で代替）
     print("3.5. Fetching full article text for top items...")
-    enrich_with_full_text(input_articles, top_n=15)
+    enrich_with_full_text(input_articles, top_n=30)
 
     print("4. Processing with Gemini (AI Trend Analyst Mode)...")
-    processed = process_with_gemini(input_articles)
+    processed = process_with_gemini(input_articles, max_articles=STAGE1_OUTPUT_MAX_ARTICLES)
 
     # Save as JSON
     timestamp = datetime.datetime.now(JST).strftime("%Y%m%d_%H%M")
@@ -105,7 +235,7 @@ def main():
     output_data = {"articles": processed}
     save_candidates_atomic(filepath, output_data)
 
-    print(f"✅ Saved Top 10 to: {filepath}")
+    print(f"✅ Saved Top {len(processed)} to: {filepath}")
 
     # Also save as Markdown for visibility
     md_filename = f"candidates_{timestamp}.md"
@@ -115,7 +245,7 @@ def main():
     updated_str = now_jst.strftime("%Y年%m月%d日 %H:%M")
 
     with open(md_filepath, 'w', encoding='utf-8') as f:
-        f.write("# AI News Top 10\n\n")
+        f.write(f"# AI News Top {len(processed)}\n\n")
         f.write(f"**更新日時**: {updated_str} (JST)\n\n")
         f.write("Generated by gemini-4-hydrogen (via RSS)\n\n")
         for i, item in enumerate(processed, 1):

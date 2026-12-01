@@ -6,7 +6,7 @@ from pathlib import Path
 from google import genai
 from google.genai import types
 import config
-from config import GEMINI_MODEL, STAGE1_MAX_ARTICLES
+from config import GEMINI_MODEL, STAGE1_MAX_ARTICLES, STAGE1_OUTPUT_MAX_ARTICLES
 from usage_meter import meter  # Gemini の使用量記録（2026-09-10 追加）
 
 # 藤川さんの文章ルール（2026-09-17 追加）。正本は x-morning-brief の
@@ -75,7 +75,10 @@ def is_fatal_key_error(exc: Exception, *, use_flex: bool) -> bool:
     return (not use_flex) and ("INVALID_ARGUMENT" in msg)
 
 
-def process_with_gemini(articles: list[dict], max_articles: int = 10) -> list[dict]:
+def process_with_gemini(
+    articles: list[dict],
+    max_articles: int = STAGE1_OUTPUT_MAX_ARTICLES,
+) -> list[dict]:
     """
     Gemini APIを使用して記事を翻訳・要約し、重要度スコアを付与する
 
@@ -86,6 +89,9 @@ def process_with_gemini(articles: list[dict], max_articles: int = 10) -> list[di
     Returns:
         処理済み記事リスト（日本語タイトル、日本語要約、スコア付き）
     """
+    if not articles or max_articles <= 0:
+        return []
+
     # APIキーを取得 (.envから読み込まれていることを前提)
     api_key = os.environ.get("GOOGLE_API_KEY")
     if not api_key:
@@ -98,26 +104,25 @@ def process_with_gemini(articles: list[dict], max_articles: int = 10) -> list[di
         http_options=types.HttpOptions(timeout=GENAI_TIMEOUT_MS),
     )
 
-    # 記事情報をまとめてプロンプトに含める
+    # 記事情報をまとめてプロンプトに含める（select_tiered_candidates の優先順を保持）
     articles_text = ""
-    # Limit to top N newest items to avoid token limits (config 集約: ソース増対応)
-    articles_sorted = sorted(
-        articles,
-        key=lambda x: x.get('published', datetime.datetime.min.replace(tzinfo=datetime.timezone.utc))
-        or datetime.datetime.min.replace(tzinfo=datetime.timezone.utc),
-        reverse=True,
-    )
+    target_articles = list(articles[:STAGE1_MAX_ARTICLES])
 
-    for i, article in enumerate(articles_sorted[:STAGE1_MAX_ARTICLES]):
-        # 本文があればそれを、なければ RSS 要約を使う（本文は取得時に上限済み）
+    for i, article in enumerate(target_articles):
+        # 本文があればそれを、なければ RSS 要約を使う（トークン・タイムアウト対策で 1500 字上限）
         body = article.get("full_text") or article.get("summary", "")
+        title = article.get("title", "")
+        source = article.get("source", "")
+        region = article.get("region", "")
+        url = article.get("url", "")
+        snippet = body[:1500]
         articles_text += f"""
 ---
 記事{i+1}:
-タイトル: {article['title']}
-ソース: {article['source']} ({article['region']})
-本文/概要: {body[:3000]}
-URL: {article['url']}
+タイトル: {title}
+ソース: {source} ({region})
+本文/概要: {snippet}
+URL: {url}
 """
 
     prompt = f"""# Role Definition
@@ -150,9 +155,8 @@ URL: {article['url']}
 - **action_item**: 読者が今日すぐできる1つの行動（例:「まず社内の定型業務リストを作ってみてください」）
 
 ## Step 4: Output Format
-重要度スコアに基づき、**必ず10件** を以下のJSON配列で出力してください。
-候補が10件以上ある場合は厳選し、10件未満の場合は候補の全件を採用してください。
-**重要: 配列には必ず10件（候補が10件未満なら全件）を含めてください。5件や7件では不十分です。**
+AI関連のみ抽出し、重要度スコアが高い上位 **最大 {max_articles} 件** を以下のJSON配列で出力してください（候補が {max_articles} 件未満の場合は、AI関連の全件を採用）。
+Stage 2 編集用の一次選別のため、`summary_ja` は100〜140字を目安とし、`one_liner` / `why_important` / `action_item` は簡潔な1文ドラフトで構いません。
 
 {writing_rules('日本語で書くすべての値（summary_ja、one_liner、why_important、action_item、reason）')}
 ## 出力ルール（厳守）
@@ -260,10 +264,10 @@ URL: {article['url']}
             processed = []
             for result in results:
                 idx = result.get("index", 1) - 1
-                if 0 <= idx < len(articles_sorted):
-                    article = articles_sorted[idx].copy()
-                    article.pop("full_text", None)  # 本文は保存しない（出力JSON肥大化防止）
-                    article["title_ja"] = result.get("title_ja", article["title"])
+                if 0 <= idx < len(target_articles):
+                    article = target_articles[idx].copy()
+                    article.pop("full_text", None)  # 本文は保存しない（出力JSON肥大化防止・primary_urls は保持）
+                    article["title_ja"] = result.get("title_ja", article.get("title", ""))
                     article["summary_ja"] = result.get("summary_ja", "要約なし")
                     article["one_liner"] = result.get("one_liner", "")
                     article["why_important"] = result.get("why_important", "")
@@ -278,7 +282,7 @@ URL: {article['url']}
 
                     processed.append(article)
                 else:
-                    print(f"   ⚠️ index {idx + 1} が範囲外（記事数: {len(articles_sorted)}）— スキップ")
+                    print(f"   ⚠️ index {idx + 1} が範囲外（記事数: {len(target_articles)}）— スキップ")
 
             # スコアで降順ソート
             processed.sort(key=lambda x: x.get("importance_score", 0), reverse=True)
@@ -299,9 +303,9 @@ URL: {article['url']}
     elapsed = time.time() - start
     print(f"❌ Gemini API エラー（全{max_retries + 1}回, {elapsed:.1f}秒）: {last_error}")
     fallback = []
-    for a in articles_sorted[:max_articles]:
+    for a in target_articles[:max_articles]:
         ac = a.copy()
-        ac.pop("full_text", None)  # 本文は保存しない（出力JSON肥大化防止）
+        ac.pop("full_text", None)  # 本文は保存しない（出力JSON肥大化防止・primary_urls は保持）
         if isinstance(ac.get('published'), datetime.datetime):
             ac['published'] = ac['published'].isoformat()
         # 翻訳済みフィールドが存在する場合はtitle/summaryに転写

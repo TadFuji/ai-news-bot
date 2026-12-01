@@ -203,6 +203,15 @@
             text-decoration: underline;
         }
 
+        .news-primary-link a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .news-primary-link a:hover {
+            text-decoration: underline;
+        }
+
         /* --- 編集長の一言（テーマバナー） --- */
         .today-theme {
             background: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(34, 211, 238, 0.1));
@@ -328,6 +337,55 @@
             background: rgba(34, 211, 238, 0.18);
             color: #67e8f9;
             border-color: rgba(34, 211, 238, 0.4);
+        }
+
+        /* --- 根拠レベルバッジ・続報表示 --- */
+        .news-evidence {
+            display: inline-block;
+            padding: 0.1rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.68rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            background: rgba(148, 163, 184, 0.14);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            letter-spacing: 0.04em;
+        }
+
+        .news-evidence[data-evidence="公式発表"] {
+            background: rgba(52, 211, 153, 0.14);
+            color: #6ee7b7;
+            border-color: rgba(52, 211, 153, 0.35);
+        }
+
+        .news-evidence[data-evidence="実測・論文"] {
+            background: rgba(34, 211, 238, 0.14);
+            color: #67e8f9;
+            border-color: rgba(34, 211, 238, 0.35);
+        }
+
+        .news-evidence[data-evidence="報道"] {
+            background: rgba(148, 163, 184, 0.14);
+            color: #cbd5e1;
+            border-color: rgba(148, 163, 184, 0.32);
+        }
+
+        .news-evidence[data-evidence="未検証の主張"] {
+            background: rgba(251, 191, 36, 0.16);
+            color: #fcd34d;
+            border-color: rgba(251, 191, 36, 0.42);
+        }
+
+        .news-followup {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            background: rgba(148, 163, 184, 0.08);
+            border-left: 2px solid var(--primary);
+            border-radius: 0 0.25rem 0.25rem 0;
+            padding: 0.3rem 0.65rem;
+            margin: 0.25rem 0 0.5rem;
+            line-height: 1.5;
         }
 
         footer {
@@ -459,15 +517,20 @@
                 const container = document.getElementById('news-container');
                 container.innerHTML = data.articles.map((article, i) => {
                     const category = article.category || '未分類';
+                    const evidence = typeof article.evidence_level === 'string' ? article.evidence_level.trim() : '';
+                    const followUp = typeof article.follow_up_of === 'string' ? article.follow_up_of.trim() : '';
+                    const hasPrimaryUrl = typeof article.primary_url === 'string' && /^https?:\/\//i.test(article.primary_url.trim());
 
                     return `
                     <article class="news-card" data-category="${esc(category)}">
                         <div style="display: flex; flex-direction: column;">
-                            <div style="display: flex; align-items: center; margin-bottom: 5px;">
+                            <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 5px;">
                                 <span class="news-rank">${i + 1}</span>
                                 <span class="news-category" data-category="${esc(category)}">${esc(category)}</span>
+                                ${evidence ? `<span class="news-evidence" data-evidence="${esc(evidence)}">${esc(evidence)}</span>` : ''}
                             </div>
                             ${article.one_liner ? `<div class="news-oneliner">💡 ${esc(article.one_liner)}</div>` : ''}
+                            ${followUp ? `<div class="news-followup">🔁 続報：${esc(followUp)}</div>` : ''}
                             <h2 class="news-title">${esc(article.title)}</h2>
                         </div>
                         <p class="news-summary">${esc(article.summary)}</p>
@@ -476,6 +539,7 @@
                         <div class="news-meta">
                             <span class="news-source">📰 ${esc(article.source)}</span>
                             <span class="news-link"><a href="${esc(safeUrl(article.url))}" target="_blank" rel="noopener">→ 元記事を読む</a></span>
+                            ${hasPrimaryUrl ? `<span class="news-primary-link"><a href="${esc(safeUrl(article.primary_url))}" target="_blank" rel="noopener">📄 公式・関連リンク</a></span>` : ''}
                         </div>
                     </article>
                 `}).join('');

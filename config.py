@@ -11,7 +11,10 @@ GEMINI_SERVICE_TIER = os.environ.get("GEMINI_SERVICE_TIER", "flex").strip().lowe
 GEMINI_FLEX_TIMEOUT_MS = int(os.environ.get("GEMINI_FLEX_TIMEOUT_MS", "180000"))
 
 # 1次分析・2次キュレーションに渡す上位記事数（ソース増加に対応・config 集約）
-STAGE1_MAX_ARTICLES = 50
+STAGE1_MAX_ARTICLES = 55
+STAGE1_OUTPUT_MAX_ARTICLES = 35
+TIER_MIN_QUOTAS = {1: 12, 2: 18, 3: 15}
+MAX_PER_SOURCE_IN_POOL = 5
 
 # ===========================
 # 設定
@@ -215,6 +218,76 @@ RSS_FEEDS = [
     {"name": "TechnoEdge", "url": "https://www.techno-edge.net/rss20/index.rdf", "region": "日本"},
     {"name": "Nikkei Asia", "url": "https://asia.nikkei.com/rss/feed/nar", "region": "日本"},
 ]
+
+# ソース別 Tier 分類（1: AIラボ公式・一次研究 / 2: 高信号深掘り・実践・中国AI / 3: 一般テック・まとめ）
+FEED_TIERS: dict[str, int] = {
+    # --- Tier 1: AIラボ公式・一次研究 (15) ---
+    "OpenAI Blog": 1,
+    "Anthropic News": 1,
+    "Google AI Blog": 1,
+    "DeepMind Blog": 1,
+    "Microsoft Blog": 1,
+    "NVIDIA Blog": 1,
+    "Meta Engineering": 1,
+    "Hugging Face Blog": 1,
+    "AWS Machine Learning": 1,
+    "Stability AI Blog": 1,
+    "Mistral AI News": 1,
+    "Together AI Blog": 1,
+    "Qwen Blog (Alibaba)": 1,
+    "ArXiv AI": 1,
+    "ArXiv ML": 1,
+    # --- Tier 2: 高信号深掘り・実践・生産性公式・中国AI (22) ---
+    "MIT Technology Review": 2,
+    "Hacker News AI": 2,
+    "Product Hunt AI": 2,
+    "Import AI": 2,
+    "One Useful Thing": 2,
+    "Latent Space": 2,
+    "Simon Willison's Weblog": 2,
+    "Platformer": 2,
+    "Semafor Technology": 2,
+    "Interconnects AI": 2,
+    "Zenn LLM": 2,
+    "Google Workspace Updates": 2,
+    "Google Workspace Blog": 2,
+    "Microsoft 365 Copilot Blog": 2,
+    "Microsoft 365 Blog": 2,
+    "Figma Blog": 2,
+    "KrASIA (36Kr English)": 2,
+    "TechNode": 2,
+    "Pandaily": 2,
+    "SCMP Technology": 2,
+    "Synced Review": 2,
+    "量子位 QbitAI": 2,
+    # --- Tier 3: 一般テック・まとめ・国内一般 (21) ---
+    "TechCrunch AI": 3,
+    "The Verge AI": 3,
+    "Wired AI": 3,
+    "Ars Technica AI": 3,
+    "ZDNet AI": 3,
+    "The Information": 3,
+    "Decrypt AI": 3,
+    "KDnuggets": 3,
+    "MarkTechPost": 3,
+    "The Decoder": 3,
+    "The Rundown AI": 3,
+    "TLDR AI": 3,
+    "The Neuron": 3,
+    "BBC Technology": 3,
+    "NHK 科学・技術": 3,
+    "ITmedia AI+": 3,
+    "Gizmodo Japan": 3,
+    "PC Watch": 3,
+    "ITmedia ビジネスオンライン": 3,
+    "TechnoEdge": 3,
+    "Nikkei Asia": 3,
+}
+
+
+def get_feed_tier(source_name: str) -> int:
+    """ソース名から Tier (1〜3) を返す。未登録ソースは 3 を返す。"""
+    return FEED_TIERS.get(source_name, 3)
 
 # AI関連キーワード（フィルタリング用）- 拡充版
 AI_KEYWORDS = [

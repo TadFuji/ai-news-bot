@@ -88,7 +88,9 @@ def _safe_http_url(u: str) -> str:
 
     ソースURLは外部RSS/LLM由来で信頼できないため、href に出す前に必ず通す。
     """
-    u = (u or "").strip()
+    if not isinstance(u, str):
+        return ""
+    u = u.strip()
     return u if u.lower().startswith(("http://", "https://")) else ""
 
 
@@ -185,23 +187,32 @@ def inject_ogp_and_prerender(docs_dir: Path):
     cards = []
     for i, x in enumerate(arts, 1):
         cat = x.get("category", "未分類")
+        ev = str(x.get("evidence_level") or "").strip()
+        fu = str(x.get("follow_up_of") or "").strip()
         ol = x.get("one_liner", "")
         why = x.get("why_important", "")
         act = x.get("action_item", "")
+        pu = _safe_http_url(x.get("primary_url", ""))
         card = (
             f'<article class="news-card" data-category="{attr(cat)}">'
-            f'<div style="display:flex;align-items:center;margin-bottom:5px;">'
+            '<div style="display:flex;flex-direction:column;">'
+            '<div style="display:flex;align-items:center;flex-wrap:wrap;gap:0.4rem;margin-bottom:5px;">'
             f'<span class="news-rank">{i}</span>'
-            f'<span class="news-category" data-category="{attr(cat)}">{txt(cat)}</span></div>'
+            f'<span class="news-category" data-category="{attr(cat)}">{txt(cat)}</span>'
+            + (f'<span class="news-evidence" data-evidence="{attr(ev)}">{txt(ev)}</span>' if ev else "")
+            + "</div>"
             + (f'<div class="news-oneliner">💡 {txt(ol)}</div>' if ol else "")
+            + (f'<div class="news-followup">🔁 続報：{txt(fu)}</div>' if fu else "")
             + f'<h2 class="news-title">{txt(x.get("title", ""))}</h2>'
+            + "</div>"
             f'<p class="news-summary">{txt(x.get("summary", ""))}</p>'
             + (f'<div class="news-why">📌 なぜ重要？ {txt(why)}</div>' if why else "")
             + (f'<div class="news-action">👉 今日の行動：{txt(act)}</div>' if act else "")
             + '<div class="news-meta">'
             f'<span class="news-source">📰 {txt(x.get("source", ""))}</span>'
             f'<span class="news-link"><a href="{attr(_safe_http_url(x.get("url", "")))}" target="_blank" rel="noopener">→ 元記事を読む</a></span>'
-            "</div></article>"
+            + (f'<span class="news-primary-link"><a href="{attr(pu)}" target="_blank" rel="noopener">📄 公式・関連リンク</a></span>' if pu else "")
+            + "</div></article>"
         )
         cards.append(card)
     prerender = "\n" + "\n".join(cards) + "\n"
@@ -347,7 +358,10 @@ def build_pages():
                     "why_important": a.get("why_important", ""),
                     "action_item": a.get("action_item", ""),
                     "source": a.get("source", ""),
-                    "url": a.get("url", "")
+                    "url": a.get("url", ""),
+                    "follow_up_of": a.get("follow_up_of") or "",
+                    "evidence_level": a.get("evidence_level") or "",
+                    "primary_url": _safe_http_url(a.get("primary_url", "")),
                 } for a in articles]
             }
 

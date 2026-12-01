@@ -49,9 +49,9 @@ Stage 2（毎朝 7:07 JST, daily_rss_gemini.yml。主起動・run監視はOpenAI
     ├─ ガード: already_delivered_today()  … docs/{今日}.json の存在（配信開始記録だけ残る日は人の判断を待つ）
     ├─ automation.collection_runner が収集子プロセスを起動（最大2回・各600秒、SNSは再試行しない）
     │    collect_rss_gemini.py（58フィード並列取得 → 24hフィルタ
-    │    → キーワードスコア → 本文取得(article_extractor) → Gemini 1次: 翻訳+採点）
-    ├─ 過去3日の配信済みURL除外 → dedup.py（見出し類似度で同一出来事を束ねる）
-    ├─ Gemini 2次キュレーション（10件保証・ソース偏重是正・URL候補照合 keep_known_urls）
+    │    → 3層Tier別優先度スコア・55件プール抽出 → 本文・表・一次URL抽出(article_extractor, top_n=30) → Gemini 1次: 翻訳+採点(最大35件)）
+    ├─ 過去3日の配信済みURL除外 → dedup.py（過去7日既報照合 `_past_match` 付与＋見出し類似度で同一出来事を束ねる）
+    ├─ Gemini 2次キュレーション（10件保証・過去7日記憶と `follow_up_of` 根拠照合・`evidence_level` / `primary_url` 検証・ソース偏重是正 `max_per_source=2`〔不足時は件数優先で補完〕・URL候補照合 keep_known_urls）
     ├─ distribute_daily.main() → {"line": bool, "x": bool} を返す
     │    LINE: テキストTop3（5,000字切り詰め）
     │    X: 長文投稿 or スレッド(X_THREAD_MODE) + gemini-nano-banana-2.1 のカード画像

@@ -1,6 +1,26 @@
 # handoff.md — AIニュースの引き継ぎ
 
-最終確認: 2026-11-27。作業開始・終了時の更新ルールは [AGENTS.md](AGENTS.md)。2026-10-10の朝刊遅延と適用済み再発低減策（collection_runner など）は [automation/RECOVERY_HANDOFF.md](automation/RECOVERY_HANDOFF.md) を先に読む。現在の主起動は **時刻係（`news-clock`）、07:07 JST**、実処理はGitHub Actions。変更担当者は [AGENTS.md](AGENTS.md) に従い毎回引き継ぎを更新する。構成は [README.md](README.md)、過去の変更は [HISTORY.md](HISTORY.md)。
+最終確認: 2026-12-01。作業開始・終了時の更新ルールは [AGENTS.md](AGENTS.md)。2026-10-10の朝刊遅延と適用済み再発低減策（collection_runner など）は [automation/RECOVERY_HANDOFF.md](automation/RECOVERY_HANDOFF.md) を先に読む。現在の主起動は **時刻係（`news-clock`）、07:07 JST**、実処理はGitHub Actions。変更担当者は [AGENTS.md](AGENTS.md) に従い毎回引き継ぎを更新する。構成は [README.md](README.md)、過去の変更は [HISTORY.md](HISTORY.md)。
+
+## フェーズA土台刷新（2026-12-01）
+
+- **変更点**:
+  - **案1（Tier ソーシング＋2段階厳選の復活）**: `config.py`, `collect_rss_gemini.py`, `ai_client.py`
+    - 58媒体を 3層 Tier（T1: 公式ラボ・一次研究 15件 / T2: 深掘り技術・生産性公式・中国AI 22件 / T3: 一般テック・国内一般 21件）に分類し、`TIER_MIN_QUOTAS = {1: 12, 2: 18, 3: 15}`・`MAX_PER_SOURCE_IN_POOL = 5` で 55件（`STAGE1_MAX_ARTICLES = 55`）を抽出。
+    - Stage 1 出力上限を `STAGE1_OUTPUT_MAX_ARTICLES = 35` とし、Stage 1（35件）→ Stage 2（10件）の2段階ファネルを復活。Stage 2 の `rebalance_by_source` は `max_per_source=2`（不足時は件数優先で `overflow` を戻して補完）。
+  - **案2（過去7日記憶＋日跨ぎ類似照合＋続報リンク）**: `dedup.py`, `curate_morning_brief.py`
+    - `get_recent_brief_articles(days=7)` で過去7日分の `docs/YYYY-MM-DD.json` を読み込み、`annotate_past_overlaps()` で日跨ぎの類似記事へ `_past_match` を付与（即削除せず新進展のみ続報採用）。
+    - `follow_up_of` は `_is_follow_up_grounded()` で実在する過去日付・過去タイトル／`_past_match` の根拠がある場合のみ採用を許可。
+  - **案3（確度ラベル＋一次情報リンク＋表データ抽出）**: `article_extractor.py`, `curate_morning_brief.py`, `build_pages.py`, `docs/index.html`
+    - `article_extractor.py` で `include_tables=True` を有効化し、本文・HTML から arXiv / GitHub / 公式ブログ等の一次情報URL（`primary_urls`）を抽出。`enrich_with_full_text(..., top_n=30)` へ拡大。
+    - `evidence_level` は 4値（`"公式発表"` / `"実測・論文"` / `"報道"` / `"未検証の主張"`）に限定し、未評価・フォールバック時は空欄（`""`）。`primary_url` は候補集合＋`primary_urls` ホワイトリスト照合を強制。
+    - `build_pages.py`（プリレンダ）・`docs/index.html`（クライアント描画）で新フィールドを安全に表示（`esc()` / `safeUrl()` / `html.escape` / `_safe_http_url` 維持、旧 JSON 互換・文言は `📄 公式・関連リンク` に統一）。
+- **バックアップ**:
+  - 同期前ローカル変更・秘密・DB等: `.backups/2026-12-01_phase_a_sync/` および `stash@{0}: On main: pre-phase-a-pull-2026-12-01`
+  - pull 後編集前ソース: `.backups/2026-12-01_phase_a_pre_edit/`
+- **検証結果**: `pytest tests/ -q`、`ruff check . --select E9,F63,F7,F82`、`git diff --check`、Python 3.11 `ast.parse` を通過（テスト件数・詳細は直下ログおよび最新コミット参照）。
+- **未完了・次の手順**: push 後の初回本番実行で `usage/` の出力トークン・費用（月約570円 → 700〜850円見込み、超過時は `STAGE1_OUTPUT_MAX_ARTICLES` を 25 へ調整）と収集所要時間（20分予算内）を確認する。
+- **元に戻す方法**: `git revert <commit>`（または `.backups/2026-12-01_phase_a_pre_edit/` から復元）。
 
 ## Flex 再試行強化・画像 thinking minimal・CI 無駄実行削減（2026-11-27）
 

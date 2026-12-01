@@ -179,3 +179,69 @@ def dedup_articles(articles: list[dict], threshold: float = _JACCARD_MAIN) -> li
     if removed > 0:
         print(f"  🔗 重複束ね: {len(articles)} 件 → {len(result)} 件（{removed} 件を集約）")
     return result
+
+
+def annotate_past_overlaps(
+    candidates: list[dict],
+    past_articles: list[dict] | None,
+    threshold: float = _JACCARD_MAIN,
+) -> list[dict]:
+    """過去N日間の既報記事と類似する候補へ `_past_match` を付与する（削除はしない）。
+
+    即座に除外すると「翌日の進展・続報」まで消えてしまうため、判定用のメタデータだけを
+    付けて Stage 2 キュレーションへ渡し、新進展がある場合のみ続報として採用させる。
+    """
+    if not candidates:
+        return []
+    if not past_articles:
+        cleaned = []
+        for c in candidates:
+            copy = dict(c)
+            copy.pop("_past_match", None)
+            cleaned.append(copy)
+        return cleaned
+
+    # 過去記事を事前トークン化（短すぎ・空見出しは誤マッチ防止のため除外）
+    past_items: list[tuple] = []
+    for p_idx, past in enumerate(past_articles):
+        norm = _normalize(_title_of(past))
+        tokens = _tokens(norm)
+        if len(tokens) < _MIN_TOKENS:
+            continue
+        past_items.append((p_idx, past, norm, tokens, _numbers(norm)))
+
+    annotated: list[dict] = []
+    matched_count = 0
+    for c_idx, cand in enumerate(candidates):
+        copy = dict(cand)
+        copy.pop("_past_match", None)
+        if not past_items:
+            annotated.append(copy)
+            continue
+
+        norm = _normalize(_title_of(cand))
+        tokens = _tokens(norm)
+        if len(tokens) < _MIN_TOKENS:
+            annotated.append(copy)
+            continue
+
+        cand_item = (c_idx, cand, norm, tokens, _numbers(norm))
+        matches = [
+            (p_item[0], p_item[1])
+            for p_item in past_items
+            if _is_similar(cand_item, p_item, threshold)
+        ]
+        if matches:
+            # 複数日に一致した場合は最新日付の過去記事を優先
+            _, best = max(matches, key=lambda m: (m[1].get("date", ""), -m[0]))
+            copy["_past_match"] = {
+                "date": best.get("date", ""),
+                "title": _title_of(best),
+                "url": best.get("url", ""),
+            }
+            matched_count += 1
+        annotated.append(copy)
+
+    if matched_count > 0:
+        print(f"  🔁 過去既報と類似する候補: {matched_count}/{len(candidates)} 件に目印を付与")
+    return annotated
