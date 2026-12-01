@@ -2,6 +2,26 @@
 
 最終確認: 2026-12-01。作業開始・終了時の更新ルールは [AGENTS.md](AGENTS.md)。2026-10-10の朝刊遅延と適用済み再発低減策（collection_runner など）は [automation/RECOVERY_HANDOFF.md](automation/RECOVERY_HANDOFF.md) を先に読む。現在の主起動は **時刻係（`news-clock`）、07:07 JST**、実処理はGitHub Actions。変更担当者は [AGENTS.md](AGENTS.md) に従い毎回引き継ぎを更新する。構成は [README.md](README.md)、過去の変更は [HISTORY.md](HISTORY.md)。
 
+## 案4＋フェーズB（案5 Web刷新・案6 LINEカード化）実装（2026-12-01）
+
+- **変更点**:
+  - **案4（読者配分＋今日試せる一手＋専門用語補足）**: `ai_client.py`, `curate_morning_brief.py`
+    - 読者像を「AI に興味がある幅広い読者（実務活用・開発・個人利用）」へ拡張（Jev 撤回教訓の厳格 AI 限定フィルタは維持）。
+    - 10本のソフト配分ガイドライン（最新モデル・技術 / 実用・OSS / ビジネス・市場 / リスク・規制 / 日中AI）、`takeaway_type`（`try_prompt` / `benchmark_or_cost` / `watch_point`）別の具体的な `action_item`、平易な1行用語補足 `jargon_note` を導入。
+  - **案5（新聞1面型の階層編集＋Web 30秒スキャン刷新）**: `curate_morning_brief.py`, `build_pages.py`, `docs/index.html`, `docs/archive.html`, `docs/column.html`
+    - 編集階層 `tier`（`lead` / `standard` / `quick`）と `lead` 専用の深掘り背景 `deep_context` を追加。
+    - Web ポータル（`docs/index.html`）にコンパクト（30秒スキャン10行一覧）／フル切替、`has_infographic` 制御による図解パネル表示（`ogp_latest.jpg`）、`#rank-N` アンカー・「あとで読む」ブックマーク（`localStorage`）・1タップ共有（X / LINE / URLコピー）、`?json=` 404 時の準備中バナーを追加。
+    - `build_pages.py` で `archive.json` に `theme`・軽量見出し配列を追加し、`docs/archive.html` にリアルタイム全文検索を実装。`docs/column.html` は `esc()` 後の限定安全 Markdown 整形へ刷新。3ページ共通ナビへ統一し更新停止の `global.html` をナビから除外。
+  - **案6（LINE 1通完結 Flex Carousel 朝刊＋同僚シェア）**: `line_notifier.py`, `distribute_daily.py`
+    - LINE 配信を 1通完結の 8バブル `FlexCarousel`（表紙＋Top1〜5カード＋6〜10位一覧＋Web全文＆同僚シェア）へ刷新。
+    - 45KB 超の段階縮退、タイムアウト時の非再送（二重配信防止）、非タイムアウト API エラー・構築失敗時の既存テキスト自動フォールバックを実装。
+- **バックアップ**: `.backups/2026-12-01_phase_b_pre_edit/`
+- **検証結果**: `pytest` 191 passed + 7 subtests、`ruff check . --select E9,F63,F7,F82` exit 0、Python 3.11.15 `ast.parse` 0エラー、Claude Sonnet 5.5 独立検証OK（技術的高・中指摘なし）。
+- **未完了・次の手順**:
+  - **`git push` 前に `ai_client.py` / `curate_morning_brief.py` の読者像変更（`CLAUDE.md` 方針）について藤川さんの明示承認を得る**。
+  - push 後の初回本番実行で `usage/`（フェーズA+B合算で月約700〜900円見込み）および LINE Flex 実着信・Web 実表示を確認する。
+- **元に戻す方法**: `git revert <今回のcommit SHA>`（フェーズAごと戻す場合は `5b4ed38` も revert）。
+
 ## フェーズA土台刷新（2026-12-01）
 
 - **変更点**:

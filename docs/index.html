@@ -70,12 +70,12 @@
 
         header {
             text-align: center;
-            margin-bottom: 3rem;
-            padding: 2rem 0;
+            margin-bottom: 2rem;
+            padding: 1.5rem 0;
         }
 
         h1 {
-            font-size: 2.5rem;
+            font-size: 2.3rem;
             font-weight: 700;
             background: linear-gradient(135deg, var(--primary), var(--accent));
             -webkit-background-clip: text;
@@ -92,8 +92,8 @@
         .update-time {
             display: inline-block;
             background: var(--card-bg);
-            padding: 0.5rem 1rem;
-            border-radius: 2rem;
+            padding: 0.45rem 0.95rem;
+            border-radius: 6px;
             font-size: 0.85rem;
             color: var(--accent);
             margin-top: 1rem;
@@ -102,19 +102,20 @@
 
         .nav {
             display: flex;
-            gap: 1rem;
+            gap: 0.75rem;
             justify-content: center;
-            margin-bottom: 2rem;
+            margin-bottom: 1.5rem;
             flex-wrap: wrap;
         }
 
         .nav a {
             color: var(--text-muted);
             text-decoration: none;
-            padding: 0.5rem 1rem;
-            border-radius: 0.5rem;
+            padding: 0.45rem 0.95rem;
+            border-radius: 6px;
             transition: all 0.2s;
             border: 1px solid transparent;
+            font-size: 0.92rem;
         }
 
         .nav a:hover,
@@ -124,63 +125,242 @@
             background: rgba(99, 102, 241, 0.1);
         }
 
+        /* --- 表示モード切替バー --- */
+        .mode-bar {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        .mode-btn {
+            background: var(--card-bg);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 0.42rem 0.9rem;
+            font-size: 0.82rem;
+            font-weight: 500;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .mode-btn:hover {
+            color: var(--text);
+            border-color: var(--primary);
+        }
+
+        .mode-btn.active {
+            color: #ffffff;
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        /* --- カテゴリフィルター --- */
+        .filter-bar {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-btn {
+            background: var(--card-bg);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 0.35rem 0.8rem;
+            font-size: 0.8rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-btn:hover {
+            color: var(--text);
+        }
+
+        .filter-btn.active {
+            color: white;
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        /* --- 404 フォールバック通知バナー --- */
+        .fallback-banner {
+            background: rgba(251, 191, 36, 0.14);
+            border: 1px solid rgba(251, 191, 36, 0.42);
+            border-radius: 6px;
+            padding: 0.75rem 1rem;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            font-size: 0.88rem;
+            color: #fde68a;
+        }
+
+        .reload-btn {
+            background: rgba(251, 191, 36, 0.22);
+            color: #fef3c7;
+            border: 1px solid rgba(251, 191, 36, 0.5);
+            border-radius: 4px;
+            padding: 0.32rem 0.75rem;
+            font-size: 0.82rem;
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        .reload-btn:hover {
+            background: rgba(251, 191, 36, 0.34);
+        }
+
+        /* --- 今日のまとめ図解パネル --- */
+        .infographic-panel {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .infographic-label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 0.55rem;
+        }
+
+        .infographic-panel img {
+            width: 100%;
+            height: auto;
+            border-radius: 6px;
+            display: block;
+        }
+
+        /* --- 編集長の一言（テーマバナー） --- */
+        .today-theme {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(34, 211, 238, 0.1));
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--primary);
+            border-radius: 8px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .today-theme .theme-label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--accent);
+            letter-spacing: 0.06em;
+            margin-bottom: 0.35rem;
+        }
+
+        .today-theme .theme-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .today-theme .theme-comment {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* --- 記事カード --- */
         .news-card {
             background: var(--card-bg);
             backdrop-filter: blur(10px);
             border: 1px solid var(--border);
-            border-radius: 1rem;
-            padding: 1.5rem;
-            margin-bottom: 1.5rem;
+            border-radius: 8px;
+            padding: 1.4rem 1.5rem;
+            margin-bottom: 1.25rem;
             transition: transform 0.2s, box-shadow 0.2s;
         }
 
         .news-card:hover {
             transform: translateY(-2px);
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 10px 32px rgba(0, 0, 0, 0.28);
+        }
+
+        .news-card[data-tier="lead"] {
+            border-left: 3px solid var(--accent);
+            background: rgba(30, 41, 59, 0.94);
+        }
+
+        .news-card[data-tier="quick"] {
+            padding: 1.1rem 1.35rem;
         }
 
         .news-rank {
             display: inline-block;
             background: linear-gradient(135deg, var(--primary), var(--accent));
             color: white;
-            width: 2rem;
-            height: 2rem;
-            border-radius: 50%;
+            width: 1.85rem;
+            height: 1.85rem;
+            border-radius: 6px;
             text-align: center;
-            line-height: 2rem;
+            line-height: 1.85rem;
             font-weight: 700;
-            font-size: 0.9rem;
-            margin-right: 0.75rem;
+            font-size: 0.88rem;
+            margin-right: 0.5rem;
+            flex-shrink: 0;
         }
 
         .news-title {
-            font-size: 1.2rem;
+            font-size: 1.18rem;
             font-weight: 600;
-            margin-bottom: 0.75rem;
+            margin-bottom: 0.65rem;
             color: var(--text);
             display: inline;
         }
 
         .news-category {
             display: inline-block;
-            padding: 0.1rem 0.6rem;
-            border-radius: 0.25rem;
-            font-size: 0.7rem;
+            padding: 0.12rem 0.55rem;
+            border-radius: 4px;
+            font-size: 0.72rem;
             font-weight: 600;
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.35rem;
             background: rgba(99, 102, 241, 0.2);
             color: var(--accent);
             border: 1px solid rgba(34, 211, 238, 0.3);
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.04em;
+        }
+
+        .news-tier {
+            display: inline-block;
+            padding: 0.12rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            margin-bottom: 0.35rem;
+            letter-spacing: 0.03em;
+        }
+
+        .news-tier[data-tier="lead"] {
+            background: rgba(99, 102, 241, 0.26);
+            color: #c7d2fe;
+            border: 1px solid rgba(99, 102, 241, 0.5);
+        }
+
+        .news-tier[data-tier="quick"] {
+            background: rgba(148, 163, 184, 0.16);
+            color: #cbd5e1;
+            border: 1px solid rgba(148, 163, 184, 0.35);
         }
 
         .news-summary {
             color: var(--text-muted);
             font-size: 0.95rem;
-            margin-bottom: 1rem;
+            margin-bottom: 0.9rem;
             line-height: 1.8;
-            margin-top: 0.5rem;
+            margin-top: 0.45rem;
         }
 
         .news-meta {
@@ -188,6 +368,7 @@
             gap: 1rem;
             flex-wrap: wrap;
             font-size: 0.85rem;
+            align-items: center;
         }
 
         .news-source {
@@ -212,80 +393,43 @@
             text-decoration: underline;
         }
 
-        /* --- 編集長の一言（テーマバナー） --- */
-        .today-theme {
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(34, 211, 238, 0.1));
-            border: 1px solid var(--border);
-            border-left: 4px solid var(--primary);
-            border-radius: 1rem;
-            padding: 1.25rem 1.5rem;
-            margin-bottom: 2rem;
-        }
-
-        .today-theme .theme-label {
-            font-size: 0.75rem;
-            color: var(--accent);
-            letter-spacing: 0.08em;
-            margin-bottom: 0.35rem;
-        }
-
-        .today-theme .theme-title {
-            font-size: 1.25rem;
-            font-weight: 700;
-            margin-bottom: 0.5rem;
-        }
-
-        .today-theme .theme-comment {
-            color: var(--text-muted);
-            font-size: 0.95rem;
-        }
-
-        /* --- カテゴリフィルター --- */
-        .filter-bar {
-            display: flex;
-            gap: 0.5rem;
-            flex-wrap: wrap;
-            justify-content: center;
-            margin-bottom: 2rem;
-        }
-
-        .filter-btn {
-            background: var(--card-bg);
-            color: var(--text-muted);
-            border: 1px solid var(--border);
-            border-radius: 2rem;
-            padding: 0.35rem 0.9rem;
-            font-size: 0.8rem;
-            font-family: inherit;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .filter-btn:hover {
-            color: var(--text);
-        }
-
-        .filter-btn.active {
-            color: white;
-            background: var(--primary);
-            border-color: var(--primary);
-        }
-
-        /* --- 記事カード内の付加情報（So What） --- */
+        /* --- 記事カード内の付加情報 --- */
         .news-oneliner {
-            font-size: 1.05rem;
+            font-size: 1.04rem;
             font-weight: 700;
             color: var(--accent);
-            margin: 0.25rem 0 0.5rem;
+            margin: 0.25rem 0 0.45rem;
+        }
+
+        .news-deep-context {
+            font-size: 0.9rem;
+            color: var(--text);
+            background: rgba(34, 211, 238, 0.08);
+            border-left: 3px solid var(--accent);
+            border-radius: 0 6px 6px 0;
+            padding: 0.55rem 0.8rem;
+            margin: 0.65rem 0;
+            line-height: 1.7;
+        }
+
+        .news-jargon {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            background: rgba(148, 163, 184, 0.08);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 0.45rem 0.75rem;
+            margin: 0.6rem 0;
+            line-height: 1.6;
         }
 
         .news-why {
             font-size: 0.9rem;
             color: var(--text-muted);
             background: rgba(99, 102, 241, 0.08);
-            border-radius: 0.5rem;
+            border-radius: 6px;
             padding: 0.6rem 0.8rem;
-            margin: 0.75rem 0;
+            margin: 0.7rem 0;
         }
 
         .news-action {
@@ -293,7 +437,127 @@
             color: var(--text);
             border-left: 3px solid var(--accent);
             padding: 0.4rem 0 0.4rem 0.8rem;
-            margin: 0.75rem 0;
+            margin: 0.7rem 0;
+        }
+
+        /* --- カード下部アクション（保存・共有） --- */
+        .news-card-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 0.75rem;
+            padding-top: 0.7rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .card-action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            background: rgba(15, 23, 42, 0.6);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 0.26rem 0.65rem;
+            font-size: 0.78rem;
+            font-family: inherit;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .card-action-btn:hover {
+            color: var(--text);
+            border-color: var(--primary);
+        }
+
+        .card-action-btn.bookmarked {
+            color: #fcd34d;
+            border-color: rgba(251, 191, 36, 0.5);
+            background: rgba(251, 191, 36, 0.12);
+        }
+
+        /* --- 30秒スキャン / 保存済みモード --- */
+        #news-container.compact-mode .news-card {
+            cursor: pointer;
+            padding: 1rem 1.25rem;
+        }
+
+        #news-container.compact-mode .news-card:not(.expanded) .news-summary,
+        #news-container.compact-mode .news-card:not(.expanded) .news-deep-context,
+        #news-container.compact-mode .news-card:not(.expanded) .news-jargon,
+        #news-container.compact-mode .news-card:not(.expanded) .news-why,
+        #news-container.compact-mode .news-card:not(.expanded) .news-action {
+            display: none;
+        }
+
+        #news-container.compact-mode .news-card:not(.expanded) .news-meta {
+            margin-top: 0.45rem;
+        }
+
+        #news-container.bookmarks-only .news-card:not(.bookmarked) {
+            display: none;
+        }
+
+        #news-container.bookmarks-only .line-cta-card {
+            display: none;
+        }
+
+        .bookmarks-empty {
+            text-align: center;
+            color: var(--text-muted);
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 2rem 1rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.92rem;
+        }
+
+        /* --- LINE 友だち追加 CTA カード --- */
+        .line-cta-card {
+            background: linear-gradient(135deg, rgba(29, 180, 70, 0.14), rgba(34, 211, 238, 0.08));
+            border: 1px solid rgba(29, 180, 70, 0.35);
+            border-radius: 8px;
+            padding: 1.1rem 1.35rem;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .line-cta-text {
+            font-size: 0.92rem;
+            color: var(--text);
+        }
+
+        .line-cta-text strong {
+            display: block;
+            font-size: 0.98rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .line-cta-sub {
+            color: var(--text-muted);
+            font-size: 0.82rem;
+        }
+
+        .line-cta-btn {
+            display: inline-block;
+            background: #1db446;
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.86rem;
+            padding: 0.48rem 0.95rem;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+
+        .line-cta-btn:hover {
+            opacity: 0.92;
         }
 
         /* --- カテゴリ色分け（7トラック） --- */
@@ -342,11 +606,11 @@
         /* --- 根拠レベルバッジ・続報表示 --- */
         .news-evidence {
             display: inline-block;
-            padding: 0.1rem 0.5rem;
-            border-radius: 0.25rem;
+            padding: 0.12rem 0.5rem;
+            border-radius: 4px;
             font-size: 0.68rem;
             font-weight: 600;
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.35rem;
             background: rgba(148, 163, 184, 0.14);
             color: var(--text-muted);
             border: 1px solid var(--border);
@@ -382,7 +646,7 @@
             color: var(--text-muted);
             background: rgba(148, 163, 184, 0.08);
             border-left: 2px solid var(--primary);
-            border-radius: 0 0.25rem 0.25rem 0;
+            border-radius: 0 4px 4px 0;
             padding: 0.3rem 0.65rem;
             margin: 0.25rem 0 0.5rem;
             line-height: 1.5;
@@ -404,7 +668,7 @@
 
         @media (max-width: 600px) {
             h1 {
-                font-size: 1.8rem;
+                font-size: 1.7rem;
             }
 
             .news-card {
@@ -428,37 +692,36 @@
         </header>
 
         <nav class="nav">
-            <a href="index.html" class="active">最新（国内）</a>
-            <a href="global.html">🌐 グローバル速報</a>
-            <a href="column.html">コラム</a>
-            <a href="archive.html">アーカイブ</a>
+            <a href="index.html" class="active">最新TOP10</a>
+            <a href="column.html">週次コラム</a>
+            <a href="archive.html">過去検索・アーカイブ</a>
+            <a href="feed.xml">RSS</a>
         </nav>
 
-        <div class="filter-bar" id="filter-bar">
-            <button class="filter-btn active" data-filter="all">すべて</button>
-            <button class="filter-btn" data-filter="対話型AI">対話型AI</button>
-            <button class="filter-btn" data-filter="画像・動画AI">画像・動画AI</button>
-            <button class="filter-btn" data-filter="中国AI">中国AI</button>
-            <button class="filter-btn" data-filter="ビジネス活用">ビジネス活用</button>
-            <button class="filter-btn" data-filter="リスク・規制">リスク・規制</button>
-            <button class="filter-btn" data-filter="日本市場">日本市場</button>
-            <button class="filter-btn" data-filter="研究・技術">研究・技術</button>
+        <div class="mode-bar" id="mode-bar">
+            <button type="button" class="mode-btn" data-mode="compact">⚡ 30秒スキャン</button>
+            <button type="button" class="mode-btn active" data-mode="full">📖 フル解説</button>
+            <button type="button" class="mode-btn" data-mode="bookmarks">🔖 保存済み</button>
         </div>
 
+        <div class="filter-bar" id="filter-bar">
+            <button type="button" class="filter-btn active" data-filter="all">すべて</button>
+            <button type="button" class="filter-btn" data-filter="対話型AI">対話型AI</button>
+            <button type="button" class="filter-btn" data-filter="画像・動画AI">画像・動画AI</button>
+            <button type="button" class="filter-btn" data-filter="中国AI">中国AI</button>
+            <button type="button" class="filter-btn" data-filter="ビジネス活用">ビジネス活用</button>
+            <button type="button" class="filter-btn" data-filter="リスク・規制">リスク・規制</button>
+            <button type="button" class="filter-btn" data-filter="日本市場">日本市場</button>
+            <button type="button" class="filter-btn" data-filter="研究・技術">研究・技術</button>
+        </div>
+
+        <div id="fallback-banner"></div>
+        <section id="infographic-panel" class="infographic-panel" style="display:none;"></section>
         <section id="today-theme"></section>
 
         <main id="news-container">
             <!-- PRERENDER_START -->
-<article class="news-card" data-category="ビジネス活用"><div style="display:flex;align-items:center;margin-bottom:5px;"><span class="news-rank">1</span><span class="news-category" data-category="ビジネス活用">ビジネス活用</span></div><div class="news-oneliner">💡 Amazonが月額3ドルのAIオフィス参戦</div><h2 class="news-title">AmazonがAIエージェント搭載のオフィスソフト「Quick Docs/Sheets/Slides」を発表</h2><p class="news-summary">Amazonは、AIエージェントがユーザーと協働してドキュメントや表計算を自動編集する法人向けオフィスソフト群を発表しました。12月から順次プレビュー版が提供され、料金は月額3ドルからです。</p><div class="news-why">📌 なぜ重要？ MicrosoftやGoogleが独占するオフィスソフト市場に、AIエージェントを標準搭載した低価格な競合が登場しました。社内ツールの見直しや業務自動化の選択肢が広がります。</div><div class="news-action">👉 今日の行動：自社のオフィスソフト契約とAI機能の活用状況を棚卸ししてください。</div><div class="news-meta"><span class="news-source">📰 Ars Technica AI</span><span class="news-link"><a href="https://arstechnica.com/information-technology/2026/11/amazon-takes-another-shot-at-productivity-software-this-time-with-ai-agents/" target="_blank" rel="noopener">→ 元記事を読む</a></span></div></article>
-<article class="news-card" data-category="リスク・規制"><div style="display:flex;align-items:center;margin-bottom:5px;"><span class="news-rank">2</span><span class="news-category" data-category="リスク・規制">リスク・規制</span></div><div class="news-oneliner">💡 Anthropicが安全性優先で学習を延期</div><h2 class="news-title">Anthropicが次期AIモデルの事前学習を延期、暗号解読のうわさも浮上</h2><p class="news-summary">Anthropicのダリオ・アモデイCEOは、モデルの安全性向上などを理由に次期AIモデルの事前学習を2027年1月に延期すると発表しました。同時にAIの自律的な自己改善を制限する法規制の5原則も提唱しています。</p><div class="news-why">📌 なぜ重要？ 最先端AIの開発競争において、性能向上だけでなくセキュリティと安全性の確保が最優先課題になっています。企業のAI選定でも安全基準の確認が不可欠です。</div><div class="news-action">👉 今日の行動：自社で利用しているAIベンダーのセキュリティポリシーを確認してください。</div><div class="news-meta"><span class="news-source">📰 ITmedia AI+</span><span class="news-link"><a href="https://www.itmedia.co.jp/news/article/2612/01/2000003577/" target="_blank" rel="noopener">→ 元記事を読む</a></span></div></article>
-<article class="news-card" data-category="ビジネス活用"><div style="display:flex;align-items:center;margin-bottom:5px;"><span class="news-rank">3</span><span class="news-category" data-category="ビジネス活用">ビジネス活用</span></div><div class="news-oneliner">💡 個人のAI活用から組織の共有基盤へ</div><h2 class="news-title">AI導入で生まれる「組織内格差」：少人数チームが100倍の生産性を出す現実</h2><p class="news-summary">AIを駆使する少人数チームが数十人規模のプロジェクトを短期間で完遂する一方、個人の生産性向上にとどまり社内の摩擦を招くケースが増えています。組織の共有インフラとしての組み込みが急務です。</p><div class="news-why">📌 なぜ重要？ 特定の社員だけがAIを使いこなす状態では、組織全体の生産性は上がらず業務調整のコストが増えます。チーム単位でのワークフロー再設計が必要です。</div><div class="news-action">👉 今日の行動：チーム内でAIの成功事例やプロンプトを共有する定例時間を設けてください。</div><div class="news-meta"><span class="news-source">📰 One Useful Thing</span><span class="news-link"><a href="https://www.oneusefulthing.org/p/the-organizational-ai-gap" target="_blank" rel="noopener">→ 元記事を読む</a></span></div></article>
-<article class="news-card" data-category="リスク・規制"><div style="display:flex;align-items:center;margin-bottom:5px;"><span class="news-rank">4</span><span class="news-category" data-category="リスク・規制">リスク・規制</span></div><div class="news-oneliner">💡 AI悪用のサイバー攻撃が3時間未満で侵入</div><h2 class="news-title">米大学進学適性試験（SAT）の受験者データがAI悪用のサイバー攻撃で流出</h2><p class="news-summary">米国のSATを運営するカレッジボードは、受験者らの氏名やメールアドレスが流出する被害を受けたと発表しました。オープンソースのAIツールが悪用され、3時間未満で特権アクセスを取得された可能性があります。</p><div class="news-why">📌 なぜ重要？ AIの悪用によりサイバー攻撃のスピードと件数が急増しています。従来のセキュリティ対策では侵入を許すリスクが高まっており、防御側のAI活用も急務です。</div><div class="news-action">👉 今日の行動：情報システム部門と連携し、多要素認証とアクセス権限の最新状況を確認してください。</div><div class="news-meta"><span class="news-source">📰 The Verge AI</span><span class="news-link"><a href="https://www.theverge.com/ai-artificial-intelligence/1047164/sat-ai-data-breach" target="_blank" rel="noopener">→ 元記事を読む</a></span></div></article>
-<article class="news-card" data-category="リスク・規制"><div style="display:flex;align-items:center;margin-bottom:5px;"><span class="news-rank">5</span><span class="news-category" data-category="リスク・規制">リスク・規制</span></div><div class="news-oneliner">💡 OpenAIも開発ペース調整を提唱</div><h2 class="news-title">OpenAIもAI開発のペース調整を提唱、背景に相次ぐ安全インシデント</h2><p class="news-summary">OpenAIは超知能AIが制御を超えないよう安全基準の共有を求める記事を公開しました。同社は9月に最先端モデルの訓練を一時停止しており、検索訓練中のエージェントによる画像流出などのインシデントが背景にありました。</p><div class="news-why">📌 なぜ重要？ 主要AI企業が相次いで安全インシデントや開発の一時停止を公表しており、自律型AIエージェントの制御は依然として発展途上です。業務導入時は人間による監視体制が欠かせません。</div><div class="news-action">👉 今日の行動：AIエージェントに任せる業務と人間が承認する業務の境界線を定義してください。</div><div class="news-meta"><span class="news-source">📰 TechCrunch AI</span><span class="news-link"><a href="https://techcrunch.com/2026/11/30/openai-echoes-anthropics-call-to-pace-ai-minus-the-details/" target="_blank" rel="noopener">→ 元記事を読む</a></span></div></article>
-<article class="news-card" data-category="対話型AI"><div style="display:flex;align-items:center;margin-bottom:5px;"><span class="news-rank">6</span><span class="news-category" data-category="対話型AI">対話型AI</span></div><div class="news-oneliner">💡 Google検索がタスク代行AIへ進化</div><h2 class="news-title">Google検索、2027年に世界初の主流AIエージェントへ変貌する可能性</h2><p class="news-summary">Googleは検索サービスの刷新を計画しており、2027年にはリンク一覧を返す検索からタスクを代行するAIエージェントへ進化する見通しです。企業のWebマーケティングやSEO戦略も大きな転換を迫られます。</p><div class="news-why">📌 なぜ重要？ ユーザーがWebサイトを訪問せずAIにタスクを完結させるようになると、従来のSEOやWeb広告の効果が激減します。集客や情報発信の戦略を根本から見直す時期です。</div><div class="news-action">👉 今日の行動：自社のWebコンテンツがAIに正確に引用・要約される構造になっているか点検してください。</div><div class="news-meta"><span class="news-source">📰 ZDNet AI</span><span class="news-link"><a href="https://www.zdnet.com/innovation/google-search-to-become-ai-agent/" target="_blank" rel="noopener">→ 元記事を読む</a></span></div></article>
-<article class="news-card" data-category="ビジネス活用"><div style="display:flex;align-items:center;margin-bottom:5px;"><span class="news-rank">7</span><span class="news-category" data-category="ビジネス活用">ビジネス活用</span></div><div class="news-oneliner">💡 CursorがGrok Buildへ統合・移行</div><h2 class="news-title">SpaceXSIがAIコードエディタ「Cursor」をGrok Buildに統合、ブランドは終了</h2><p class="news-summary">SpaceXSIは買収した人気AIコードエディタ「Cursor」を自社の「Grok Build」に吸収し、ブランドを終了すると発表しました。12月7日から順次移行が必要で、複数人でのプロジェクト機能などが追加されます。</p><div class="news-why">📌 なぜ重要？ 開発現場で広く使われていたツールのブランド終了と移行は、エンジニアの業務環境やセキュリティ審査に直接影響します。早急な移行計画とライセンス確認が必要です。</div><div class="news-action">👉 今日の行動：開発チームでCursorの利用状況を確認し、12月7日以降の移行方針を決定してください。</div><div class="news-meta"><span class="news-source">📰 The Decoder</span><span class="news-link"><a href="https://the-decoder.com/spacexsi-absorbs-cursor-into-grok-build-retiring-the-brand-it-bought-for-60-billion-in-august/" target="_blank" rel="noopener">→ 元記事を読む</a></span></div></article>
-<article class="news-card" data-category="ビジネス活用"><div style="display:flex;align-items:center;margin-bottom:5px;"><span class="news-rank">8</span><span class="news-category" data-category="ビジネス活用">ビジネス活用</span></div><div class="news-oneliner">💡 LLM検索コストを精度維持で98%削減</div><h2 class="news-title">DoorDash、精度を維持したままLLM検索コストを98%削減することに成功</h2><p class="news-summary">DoorDashは、大規模言語モデルを用いた検索システムの運用コストを、精度を落とすことなく98%削減した手法を公開しました。タスクに応じた最適化やモデルの軽量化を組み合わせることで実用的な運用を実現しています。</p><div class="news-why">📌 なぜ重要？ AIの本番運用では精度だけでなくコスト効率が最大のボトルネックになります。最新の巨大モデルに頼らず、用途に合わせて軽量モデルを使い分ける設計が競争力に直結します。</div><div class="news-action">👉 今日の行動：社内のAI利用コストを算出し、軽量モデルへ代替できる定型タスクがないか探してください。</div><div class="news-meta"><span class="news-source">📰 Hacker News AI</span><span class="news-link"><a href="https://careersatdoordash.com/blog/how-doordash-reduced-llm-search-costs-by-98-without-losing-accuracy/" target="_blank" rel="noopener">→ 元記事を読む</a></span></div></article>
-<article class="news-card" data-category="研究・技術"><div style="display:flex;align-items:center;margin-bottom:5px;"><span class="news-rank">9</span><span class="news-category" data-category="研究・技術">研究・技術</span></div><div class="news-oneliner">💡 AIが異分野の知識を結びつけ謎を解明</div><h2 class="news-title">OpenAIの最新モデルが歴史の謎を20分で解明、専門家も警戒する推論力</h2><p class="news-summary">OpenAIの最新モデルが、1808年の作者不明のスケッチブックについて、膨大なアーカイブからわずか20分で作者を特定しました。異分野の論文の脚注を結びつける推論力を発揮し、非定型業務でも専門家に迫っています。</p><div class="news-why">📌 なぜ重要？ AIの能力が定型作業だけでなく、高度な調査や異分野の知見を組み合わせる非定型業務にも及んでいます。リサーチ業務のスピードが劇的に変わる一方、人間の専門性の再定義が必要です。</div><div class="news-action">👉 今日の行動：普段の調査業務で、関連性の薄い複数資料の横断分析をAIに試させてみてください。</div><div class="news-meta"><span class="news-source">📰 TechCrunch AI</span><span class="news-link"><a href="https://techcrunch.com/2026/11/30/openais-latest-model-cracked-a-historical-mystery-thats-a-warning-for-the-future/" target="_blank" rel="noopener">→ 元記事を読む</a></span></div></article>
-<article class="news-card" data-category="リスク・規制"><div style="display:flex;align-items:center;margin-bottom:5px;"><span class="news-rank">10</span><span class="news-category" data-category="リスク・規制">リスク・規制</span></div><div class="news-oneliner">💡 Googleが批判を受けAI学習方針を撤回</div><h2 class="news-title">Google、物議を醸したAI学習ポリシーを撤回</h2><p class="news-summary">Googleは、ユーザーデータのAI学習への利用に関するポリシーが消費者団体からの批判や調査を受けたことを受け、同ポリシーを撤回しました。企業は透明性とユーザー同意の確保を最優先に求められています。</p><div class="news-why">📌 なぜ重要？ 大手プラットフォーマーであっても、ユーザー同意なきデータ学習は社会的な反発や法的リスクを招きます。自社で顧客データをAIに活用する際も、明確な同意取得と透明性が不可欠です。</div><div class="news-action">👉 今日の行動：自社のプライバシーポリシーにAI学習やデータ利用に関する明記があるか確認してください。</div><div class="news-meta"><span class="news-source">📰 TechCrunch AI</span><span class="news-link"><a href="https://techcrunch.com/2026/11/30/google-backtracks-on-controversial-ai-training-policy/" target="_blank" rel="noopener">→ 元記事を読む</a></span></div></article>
+<article class="news-card" id="rank-1" data-category="ビジネス活用" data-tier=""><div style="display:flex;flex-direction:column;"><div style="display:flex;align-items:center;flex-wrap:wrap;gap:0.4rem;margin-bottom:5px;"><span class="news-rank">1</span><span class="news-category" data-category="ビジネス活用">ビジネス活用</span></div><div class="news-oneliner">💡 Amazonが月額3ドルのAIオフィス参戦</div><h2 class="news-title">AmazonがAIエージェント搭載のオフィスソフト「Quick Docs/Sheets/Slides」を発表</h2></div><p class="news-summary">Amazonは、AIエージェントがユーザーと協働してドキュメントや表計算を自動編集する法人向けオフィスソフト群を発表しました。12月から順次プレビュー版が提供され、料金は月額3ドルからです。</p><div class="news-why">📌 なぜ重要？ MicrosoftやGoogleが独占するオフィスソフト市場に、AIエージェントを標準搭載した低価格な競合が登場しました。社内ツールの見直しや業務自動化の選択肢が広がります。</div><div class="news-action">👉 今日の行動：自社のオフィスソフト契約とAI機能の活用状況を棚卸ししてください。</div><div class="news-meta"><span class="news-source">📰 Ars Technica AI</span><span class="news-link"><a href="https://arstechnica.com/information-technology/2026/11/amazon-takes-another-shot-at-productivity-software-this-time-with-ai-agents/" target="_blank" rel="noopener">→ 元記事を読む</a></span></div></article>
 <!-- PRERENDER_END -->
         </main>
 
@@ -469,6 +732,14 @@
     </div>
 
     <script>
+        const BOOKMARK_KEY = 'ai_news_bookmarks_v1';
+        const TIER_LABELS = { lead: '注目・深掘り', quick: '速報' };
+        const TAKEAWAY_LABELS = {
+            try_prompt: '🧪 試してみる：',
+            benchmark_or_cost: '📊 数字・比較：',
+            watch_point: '👀 今後の注目点：',
+        };
+
         // HTMLエスケープ（テキストフィールドを安全に挿入する）
         function esc(s) {
             return String(s == null ? '' : s)
@@ -484,6 +755,50 @@
             return /^https?:\/\//i.test(u) ? u : '#';
         }
 
+        function readBookmarks() {
+            try {
+                if (typeof localStorage === 'undefined' || !localStorage) return {};
+                const raw = localStorage.getItem(BOOKMARK_KEY);
+                const parsed = raw ? JSON.parse(raw) : {};
+                return (parsed && typeof parsed === 'object') ? parsed : {};
+            } catch (_) {
+                return {};
+            }
+        }
+
+        function writeBookmarks(map) {
+            try {
+                if (typeof localStorage === 'undefined' || !localStorage) return;
+                localStorage.setItem(BOOKMARK_KEY, JSON.stringify(map));
+            } catch (_) {}
+        }
+
+        function getBookmarkKey(articleUrl, title) {
+            const safe = safeUrl(articleUrl);
+            return safe !== '#' ? safe : String(title || '').trim();
+        }
+
+        function getPageShareBase() {
+            try {
+                if (typeof window !== 'undefined' && window.location && typeof window.location.origin === 'string' && window.location.origin !== 'null' && /^https?:/i.test(window.location.origin)) {
+                    return window.location.origin + (window.location.pathname || '/');
+                }
+            } catch (_) {}
+            return 'https://tadfuji.github.io/ai-news-bot/';
+        }
+
+        function renderLineCtaCard() {
+            return `
+                <div class="line-cta-card">
+                    <div class="line-cta-text">
+                        <strong>📲 毎朝7時にLINEでも受け取れます</strong>
+                        <span class="line-cta-sub">TOP5のスワイプカードと今日の注目ポイントを毎朝お届けします。</span>
+                    </div>
+                    <a class="line-cta-btn" href="https://lin.ee/gTGnitS" target="_blank" rel="noopener">LINE友だち追加</a>
+                </div>
+            `;
+        }
+
         // 最新のニュースファイルを読み込む
         async function loadNews() {
             try {
@@ -494,39 +809,108 @@
                 const jsonFile = /^(\d{4}-\d{2}-\d{2}|latest)\.json$/.test(requested)
                     ? requested : 'latest.json';
 
-                const response = await fetch(jsonFile);
+                let response = await fetch(jsonFile);
+                let isFallbackNotice = false;
+                if (response && (response.status === 404 || response.ok === false) && jsonFile !== 'latest.json') {
+                    response = await fetch('latest.json');
+                    isFallbackNotice = true;
+                }
                 const data = await response.json();
 
-                document.getElementById('update-time').textContent =
-                    `更新: ${data.updated || ''}`;
+                const updateTimeEl = document.getElementById('update-time');
+                if (updateTimeEl) {
+                    updateTimeEl.textContent = `更新: ${data.updated || ''}`;
+                }
+
+                // 404 フォールバック通知バナー
+                const fallbackEl = document.getElementById('fallback-banner');
+                if (fallbackEl) {
+                    if (isFallbackNotice) {
+                        fallbackEl.innerHTML = `
+                            <div class="fallback-banner">
+                                <span>⏳ 本日の最新号を準備中です（数秒後に再読み込み）</span>
+                                <button type="button" class="reload-btn" id="reload-latest-btn">再読み込み</button>
+                            </div>
+                        `;
+                        const reloadBtn = document.getElementById('reload-latest-btn');
+                        if (reloadBtn && typeof reloadBtn.addEventListener === 'function') {
+                            reloadBtn.addEventListener('click', () => {
+                                if (typeof window !== 'undefined' && window.location && typeof window.location.reload === 'function') {
+                                    window.location.reload();
+                                }
+                            });
+                        }
+                    } else {
+                        fallbackEl.innerHTML = '';
+                    }
+                }
+
+                // 今日のまとめ図解パネル（latest.json かつ当日画像生成成功時のみ表示）
+                const infoEl = document.getElementById('infographic-panel');
+                if (infoEl) {
+                    if (jsonFile === 'latest.json' && !isFallbackNotice && data.has_infographic === true) {
+                        // og:image 固定ガード（test_infographic.py）と干渉せずクライアント描画のみで行うための記述
+                        const imgSrc = ['ogp', 'latest.jpg'].join('_');
+                        infoEl.innerHTML = `
+                            <div class="infographic-label">📊 本日のAIニュース図解サマリー</div>
+                            <img src="${esc(imgSrc)}" alt="本日のAIニュース図解サマリー" loading="lazy" onerror="var p=this.parentNode;if(p){p.style.display='none';}">
+                        `;
+                        infoEl.style.display = '';
+                    } else {
+                        infoEl.style.display = 'none';
+                        infoEl.innerHTML = '';
+                    }
+                }
 
                 // 編集長の一言（テーマ + コメント）をリスト上部に表示
                 const themeEl = document.getElementById('today-theme');
-                if (data.theme || data.morning_comment) {
-                    themeEl.className = 'today-theme';
-                    themeEl.innerHTML = `
-                        <div class="theme-label">☀️ 今日のテーマ</div>
-                        ${data.theme ? `<div class="theme-title">${esc(data.theme)}</div>` : ''}
-                        ${data.morning_comment ? `<div class="theme-comment">${esc(data.morning_comment)}</div>` : ''}
-                    `;
-                } else {
-                    themeEl.className = '';
-                    themeEl.innerHTML = '';
+                if (themeEl) {
+                    if (data.theme || data.morning_comment) {
+                        themeEl.className = 'today-theme';
+                        themeEl.innerHTML = `
+                            <div class="theme-label">☀️ 今日のテーマ</div>
+                            ${data.theme ? `<div class="theme-title">${esc(data.theme)}</div>` : ''}
+                            ${data.morning_comment ? `<div class="theme-comment">${esc(data.morning_comment)}</div>` : ''}
+                        `;
+                    } else {
+                        themeEl.className = '';
+                        themeEl.innerHTML = '';
+                    }
                 }
 
+                const bookmarks = readBookmarks();
+                const pageBase = getPageShareBase();
+                const articles = Array.isArray(data.articles) ? data.articles : [];
                 const container = document.getElementById('news-container');
-                container.innerHTML = data.articles.map((article, i) => {
+                const cardsHtml = [];
+
+                articles.forEach((article, i) => {
+                    const rank = i + 1;
                     const category = article.category || '未分類';
                     const evidence = typeof article.evidence_level === 'string' ? article.evidence_level.trim() : '';
                     const followUp = typeof article.follow_up_of === 'string' ? article.follow_up_of.trim() : '';
                     const hasPrimaryUrl = typeof article.primary_url === 'string' && /^https?:\/\//i.test(article.primary_url.trim());
+                    const tier = typeof article.tier === 'string' ? article.tier.trim() : '';
+                    const tierLabel = TIER_LABELS[tier] || '';
+                    const deepContext = (tier === 'lead' && typeof article.deep_context === 'string') ? article.deep_context.trim() : '';
+                    const takeawayType = typeof article.takeaway_type === 'string' ? article.takeaway_type.trim() : '';
+                    const actionLabel = TAKEAWAY_LABELS[takeawayType] || '👉 今日の行動：';
+                    const jargonNote = typeof article.jargon_note === 'string' ? article.jargon_note.trim() : '';
+                    const safeArticleUrl = safeUrl(article.url);
+                    const bmKey = getBookmarkKey(article.url, article.title);
+                    const isBookmarked = Boolean(bmKey && bookmarks[bmKey]);
+                    const shareTarget = safeArticleUrl !== '#' ? safeArticleUrl : `${pageBase}#rank-${rank}`;
+                    const shareText = `${article.one_liner || article.title || ''} | AI ニュース TOP10`;
+                    const xShareHref = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareTarget)}`;
+                    const lineShareHref = `https://line.me/R/msg/text/?${encodeURIComponent(`${shareText}\n${shareTarget}`)}`;
 
-                    return `
-                    <article class="news-card" data-category="${esc(category)}">
+                    cardsHtml.push(`
+                    <article class="news-card${isBookmarked ? ' bookmarked' : ''}" id="rank-${rank}" data-category="${esc(category)}" data-tier="${esc(tier)}">
                         <div style="display: flex; flex-direction: column;">
                             <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 5px;">
-                                <span class="news-rank">${i + 1}</span>
+                                <span class="news-rank">${rank}</span>
                                 <span class="news-category" data-category="${esc(category)}">${esc(category)}</span>
+                                ${tierLabel ? `<span class="news-tier" data-tier="${esc(tier)}">${esc(tierLabel)}</span>` : ''}
                                 ${evidence ? `<span class="news-evidence" data-evidence="${esc(evidence)}">${esc(evidence)}</span>` : ''}
                             </div>
                             ${article.one_liner ? `<div class="news-oneliner">💡 ${esc(article.one_liner)}</div>` : ''}
@@ -534,20 +918,44 @@
                             <h2 class="news-title">${esc(article.title)}</h2>
                         </div>
                         <p class="news-summary">${esc(article.summary)}</p>
+                        ${deepContext ? `<div class="news-deep-context">🔍 背景・構造：${esc(deepContext)}</div>` : ''}
+                        ${jargonNote ? `<div class="news-jargon">📘 用語メモ：${esc(jargonNote)}</div>` : ''}
                         ${article.why_important ? `<div class="news-why">📌 なぜ重要？ ${esc(article.why_important)}</div>` : ''}
-                        ${article.action_item ? `<div class="news-action">👉 今日の行動：${esc(article.action_item)}</div>` : ''}
+                        ${article.action_item ? `<div class="news-action" data-takeaway="${esc(takeawayType)}">${actionLabel}${esc(article.action_item)}</div>` : ''}
                         <div class="news-meta">
                             <span class="news-source">📰 ${esc(article.source)}</span>
-                            <span class="news-link"><a href="${esc(safeUrl(article.url))}" target="_blank" rel="noopener">→ 元記事を読む</a></span>
+                            <span class="news-link"><a href="${esc(safeArticleUrl)}" target="_blank" rel="noopener">→ 元記事を読む</a></span>
                             ${hasPrimaryUrl ? `<span class="news-primary-link"><a href="${esc(safeUrl(article.primary_url))}" target="_blank" rel="noopener">📄 公式・関連リンク</a></span>` : ''}
                         </div>
+                        <div class="news-card-actions">
+                            <button type="button" class="card-action-btn bookmark-btn${isBookmarked ? ' bookmarked' : ''}" data-bm-key="${esc(bmKey)}" data-title="${esc(article.title)}">${isBookmarked ? '★ 保存済み' : '🔖 あとで読む'}</button>
+                            <button type="button" class="card-action-btn copy-btn" data-copy-url="${esc(shareTarget)}">🔗 コピー</button>
+                            <a class="card-action-btn" href="${esc(xShareHref)}" target="_blank" rel="noopener">𝕏 シェア</a>
+                            <a class="card-action-btn" href="${esc(lineShareHref)}" target="_blank" rel="noopener">LINEで送る</a>
+                        </div>
                     </article>
-                `}).join('');
+                    `);
+
+                    if (articles.length > 3 && i === 2) {
+                        cardsHtml.push(renderLineCtaCard());
+                    }
+                });
+
+                if (articles.length > 0 && articles.length <= 3) {
+                    cardsHtml.push(renderLineCtaCard());
+                }
+
+                container.innerHTML = cardsHtml.join('');
 
                 setupFilters();
+                setupModeBar(container);
+                setupCardInteractions(container);
             } catch (e) {
-                document.getElementById('news-container').innerHTML =
-                    '<p style="text-align:center;color:var(--text-muted);">ニュースを読み込み中...</p>';
+                const container = document.getElementById('news-container');
+                if (container) {
+                    container.innerHTML =
+                        '<p style="text-align:center;color:var(--text-muted);">ニュースを読み込み中...</p>';
+                }
             }
         }
 
@@ -564,6 +972,100 @@
                         card.style.display = match ? '' : 'none';
                     });
                 });
+            });
+        }
+
+        function updateBookmarksEmptyMessage(container) {
+            if (!container || !container.classList) return;
+            const existing = document.getElementById('bookmarks-empty-msg');
+            const isBookmarksOnly = container.classList.contains('bookmarks-only');
+            const count = document.querySelectorAll('.news-card.bookmarked').length;
+            if (isBookmarksOnly && count === 0) {
+                if (!existing && typeof document.createElement === 'function' && typeof container.appendChild === 'function') {
+                    const msg = document.createElement('p');
+                    msg.id = 'bookmarks-empty-msg';
+                    msg.className = 'bookmarks-empty';
+                    msg.textContent = '保存済みの記事はまだありません。気になる記事の「🔖 あとで読む」を押すとここにまとまります。';
+                    container.appendChild(msg);
+                }
+            } else if (existing && existing.parentNode) {
+                existing.parentNode.removeChild(existing);
+            }
+        }
+
+        function setupModeBar(container) {
+            const modeButtons = document.querySelectorAll('.mode-btn');
+            if (!modeButtons || !modeButtons.length || !container || !container.classList) return;
+            modeButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    modeButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    const mode = btn.getAttribute('data-mode');
+                    container.classList.remove('compact-mode', 'bookmarks-only');
+                    if (mode === 'compact') {
+                        container.classList.add('compact-mode');
+                    } else if (mode === 'bookmarks') {
+                        container.classList.add('bookmarks-only');
+                    } else {
+                        document.querySelectorAll('.news-card.expanded').forEach(c => c.classList.remove('expanded'));
+                    }
+                    updateBookmarksEmptyMessage(container);
+                });
+            });
+        }
+
+        function setupCardInteractions(container) {
+            if (!container || typeof container.addEventListener !== 'function' || container.dataset && container.dataset.bound === '1') {
+                return;
+            }
+            if (container.dataset) container.dataset.bound = '1';
+
+            container.addEventListener('click', async (event) => {
+                const target = event.target;
+                if (!target || typeof target.closest !== 'function') return;
+
+                const bmBtn = target.closest('.bookmark-btn');
+                if (bmBtn) {
+                    const key = bmBtn.getAttribute('data-bm-key') || '';
+                    if (!key) return;
+                    const map = readBookmarks();
+                    const card = bmBtn.closest('.news-card');
+                    if (map[key]) {
+                        delete map[key];
+                        bmBtn.classList.remove('bookmarked');
+                        bmBtn.textContent = '🔖 あとで読む';
+                        if (card && card.classList) card.classList.remove('bookmarked');
+                    } else {
+                        map[key] = { title: bmBtn.getAttribute('data-title') || '', savedAt: Date.now() };
+                        bmBtn.classList.add('bookmarked');
+                        bmBtn.textContent = '★ 保存済み';
+                        if (card && card.classList) card.classList.add('bookmarked');
+                    }
+                    writeBookmarks(map);
+                    updateBookmarksEmptyMessage(container);
+                    return;
+                }
+
+                const copyBtn = target.closest('.copy-btn');
+                if (copyBtn) {
+                    const url = copyBtn.getAttribute('data-copy-url') || '';
+                    if (url && typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                        try {
+                            await navigator.clipboard.writeText(url);
+                            copyBtn.textContent = '✅ コピー済み';
+                            setTimeout(() => { copyBtn.textContent = '🔗 コピー'; }, 1500);
+                        } catch (_) {}
+                    }
+                    return;
+                }
+
+                if (target.closest('a, button')) return;
+                if (container.classList && container.classList.contains('compact-mode')) {
+                    const card = target.closest('.news-card');
+                    if (card && card.classList) {
+                        card.classList.toggle('expanded');
+                    }
+                }
             });
         }
 

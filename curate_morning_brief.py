@@ -39,6 +39,8 @@ load_dotenv()
 DOCS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs")
 
 EVIDENCE_LEVELS = ("公式発表", "実測・論文", "報道", "未検証の主張")
+EDITORIAL_TIERS = ("lead", "standard", "quick")
+TAKEAWAY_TYPES = ("try_prompt", "benchmark_or_cost", "watch_point")
 _INTERNAL_ARTICLE_KEYS = ("_past_match", "_priority_score", "_relevance", "primary_urls")
 _DATE_PATTERN = re.compile(r"(?<!\d)\d{4}-\d{2}-\d{2}(?!\d)")
 
@@ -242,6 +244,21 @@ def sanitize_curated_articles(articles, candidates, past_articles=None):
             else:
                 cleaned["follow_up_of"] = fu
 
+        raw_tier = cleaned.get("tier")
+        tier = raw_tier.strip() if isinstance(raw_tier, str) else ""
+        cleaned["tier"] = tier if tier in EDITORIAL_TIERS else ""
+
+        raw_tt = cleaned.get("takeaway_type")
+        tt = raw_tt.strip() if isinstance(raw_tt, str) else ""
+        cleaned["takeaway_type"] = tt if tt in TAKEAWAY_TYPES else ""
+
+        raw_dc = cleaned.get("deep_context")
+        dc = raw_dc.strip() if isinstance(raw_dc, str) else ""
+        cleaned["deep_context"] = dc if cleaned["tier"] == "lead" else ""
+
+        raw_jn = cleaned.get("jargon_note")
+        cleaned["jargon_note"] = raw_jn.strip() if isinstance(raw_jn, str) else ""
+
         for key in _INTERNAL_ARTICLE_KEYS:
             cleaned.pop(key, None)
 
@@ -373,32 +390,42 @@ URL: {url}{extra_lines}
 
     prompt = f"""# Role Definition
 あなたは「Antigravity Morning Brief」の編集長です。
-1次選別済みのAIニュース候補から、今朝の読者に届ける最終版を編集してください。
+1次選別済みのAIニュース候補から、AIに関心がある幅広い読者（実務活用・開発・調査・個人利用）へ今朝届ける最終版を編集してください。
 
 # Mission
-単なるスコア順の並べ替えではなく、**今日のAI業界の空気感を伝える「朝刊1面」** を作ることが目的です。
+単なるスコア順の並べ替えではなく、**今日のAI業界の空気感と実用価値を伝える「新聞1面型の朝刊」** を作ることが目的です。
 
 # Instructions
 
 ## Step 1: テーマ発見
 候補記事を俯瞰し、今日のニュースに通底する「テーマ」を1つ特定してください。
-例: 「エージェント機能の民主化が加速している」「日本企業のAI投資が本格化」など。
+例: 「推論コストの急低下とエージェント実用化が加速」「オープンウェイトモデルの性能競争が新局面」など。
 
-## Step 2: 記事選定（必ず10件）
+## Step 2: 記事選定（必ず10件）とバランス配分
 以下の基準で **必ず10件** を選んでください。候補が10件以上ある場合は厳選し、10件未満の場合は候補の全件を採用してください。
 **重要: articlesの配列には必ず10件（候補が10件未満なら全件）を含めてください。5件や7件では不十分です。**
+- **10本のソフト配分ガイドライン**（候補の偏りに応じて柔軟に調整しつつ、候補にある限り「技術・開発」「試せる実用」「リスク・規制」は各1本以上を最低保証）:
+  - 最新モデル・研究技術: 2〜3本
+  - すぐ試せるツール・OSS・プロンプト: 2〜3本
+  - ビジネス・市場動向: 2〜3本
+  - リスク・規制: 1〜2本
+  - 日本・中国AI動向: 1〜2本
 - テーマとの関連性（ストーリーの一貫性）
-- 読者の「明日の行動」を変える力
+- 読者の「今日の試し方・判断」を変える実用価値
 - ソースの多様性（同じメディアに偏らない。同一ソースは最大2件まで）
 - 速報性（既に広く知られた情報は下位に）
 - 中国AI（DeepSeek / Qwen / Baidu / ByteDance / Moonshot 等）の動向を、候補にあれば1件以上含める
 - **過去7日重複と続報の扱い**: 候補に `[過去類似: YYYY-MM-DD「...」]` が付いている、または過去7日間の既報タイトル一覧と同一事象を扱う候補は、**新数値・新決定・具体的な進展がある場合のみ**採用し、`follow_up_of` に変化点を記述してください。単なる別メディアの後追い・焼き直しは採用しないでください。
 
-## Step 3: 各記事の付加価値を追加
+## Step 3: 新聞1面型の階層編集と付加価値を追加
 各記事に対して以下を日本語で追記してください：
-- **one_liner**: ニュースの核心を20文字以内で表現（例: 'AI議事録が全社標準へ'）
-- **why_important**: ビジネスパーソンが明日の仕事で意識すべきこと（1-2文）
-- **action_item**: 読者が今日すぐできる具体的な1つの行動（例: '社内の定型業務リストを作ってみてください'）
+- **tier**: 紙面の強弱を `lead`（1〜2本：今日の看板記事）, `standard`（5〜6本：通常解説）, `quick`（2〜3本：簡潔な短報、`summary_ja` は1〜2文で端的に）の3択から選択。
+- **deep_context**: `tier` が `lead` の記事のみ、背景・技術や市場の構造・制約や反論を2〜4文で厚く記述（`standard` と `quick` は空文字 ""）。
+- **one_liner**: ニュースの核心を20文字以内で表現（例: '推論コスト半減の新モデル公開'）
+- **why_important**: 読者の活用・開発・判断にどう影響するか（1-2文）
+- **takeaway_type**: 記事に最も合う「今日試せる一手」の型を `try_prompt`（そのまま試せる一言レシピ・プロンプト例）, `benchmark_or_cost`（比較数字・価格・導入判断軸）, `watch_point`（今後の注目点）の3択から1つ選択。
+- **action_item**: `takeaway_type` に沿った具体的な「今日試せる一手」（例: try_prompt ならそのまま試せる短い指示文、benchmark_or_cost なら料金・性能の比較数値や判断基準、watch_point なら次に見るべき発表・指標）。「社内で確認してください」等の定型文は避けてください。
+- **jargon_note**: MoE、量子化、MCP、RLHF などの専門用語を含む記事のみ、非エンジニアにもわかる平易な1行補足を記述（平易な記事や不要な場合は空文字 ""）。
 - **follow_up_of**: 過去7日間の既報の続報である場合のみ、`YYYY-MM-DD「元記事タイトル」からの進展: 変化点1文` 形式で記述（日付は過去7日間の既報一覧に実在する YYYY-MM-DD を使う。続報でなければ空文字 ""）。
 - **evidence_level**: 記事の根拠の強さに応じて `公式発表`, `実測・論文`, `報道`, `未検証の主張` の4択から1つを選択。未査読プレプリントや煽り・伝聞（「証明と主張」等）は `未検証の主張` とし、`summary_ja` 内に査読・第三者検証が未了である旨の留保を明記してください。
 - **primary_url**: 二次報道記事で、候補の `一次リンク候補` に該当する公式発表・論文・GitHub がある場合のみ、その URL をそのまま1つ転記してください（推測・改変禁止、該当なしや空の場合は ""）。
@@ -407,10 +434,10 @@ URL: {url}{extra_lines}
 読者が最初に読む「編集長コメント」を40文字以内で作成してください。
 トーンは、信頼感のある落ち着いた口調で。例:「エージェント技術、ついに"使える段階"へ」
 
-{writing_rules('日本語で書くすべての値（theme、morning_comment、title_ja、summary_ja、one_liner、why_important、action_item、follow_up_of）')}
+{writing_rules('日本語で書くすべての値（theme、morning_comment、title_ja、summary_ja、deep_context、one_liner、why_important、action_item、jargon_note、follow_up_of）')}
 ## 出力ルール（厳守）
 - 出力テキストに**特定の年齢層（「40代」「30代」等）を絶対に記載しないでください**。読者層を限定する表現は不要です。
-- 「ビジネスパーソン」「エンジニア」「管理職」など役割ベースの表現は許可します。
+- 読者の職種や利用シーンを過度に狭めず、実務・開発・調査・個人利用のいずれにも通じる表現にしてください。
 
 ---
 {past_section}候補記事リスト:
@@ -435,11 +462,11 @@ URL: {url}{extra_lines}
             ),
             "why_important": types.Schema(
                 type=types.Type.STRING,
-                description="なぜ重要か（ビジネスパーソン向け, 1-2文）",
+                description="読者の活用・開発・判断への影響（1-2文）",
             ),
             "action_item": types.Schema(
                 type=types.Type.STRING,
-                description="読者が今日すぐできる1つの行動",
+                description="takeaway_type に沿った具体的な今日試せる一手",
             ),
             "category": types.Schema(
                 type=types.Type.STRING,
@@ -448,6 +475,22 @@ URL: {url}{extra_lines}
             "importance_score": types.Schema(type=types.Type.INTEGER, description="重要度 1-10"),
             "source": types.Schema(type=types.Type.STRING, description="ソース名"),
             "url": types.Schema(type=types.Type.STRING, description="URL"),
+            "tier": types.Schema(
+                type=types.Type.STRING,
+                description="階層編集区分: lead, standard, quick のいずれか1つ",
+            ),
+            "deep_context": types.Schema(
+                type=types.Type.STRING,
+                description="tier が lead の記事のみ背景・構造・制約や反論を2-4文で記述、それ以外は空文字",
+            ),
+            "takeaway_type": types.Schema(
+                type=types.Type.STRING,
+                description="今日試せる一手の型: try_prompt, benchmark_or_cost, watch_point のいずれか1つ",
+            ),
+            "jargon_note": types.Schema(
+                type=types.Type.STRING,
+                description="専門用語を含む記事のみ非エンジニア向けの平易な1行補足、不要時は空文字",
+            ),
             "follow_up_of": types.Schema(
                 type=types.Type.STRING,
                 description="過去7日以内の既報に対する続報の場合のみ 'YYYY-MM-DD「...」からの進展: ...'、それ以外は空文字",
@@ -584,6 +627,8 @@ URL: {url}{extra_lines}
     fallback_articles = []
     for a in raw_fallback:
         ac = dict(a)
+        for k in ("tier", "takeaway_type", "deep_context", "jargon_note"):
+            ac.pop(k, None)
         if ac.get("title_ja"):
             ac["title"] = ac["title_ja"]
         if ac.get("summary_ja"):
@@ -644,9 +689,14 @@ def save_morning_brief(brief):
             evidence_level = a.get("evidence_level", "")
             follow_up_of = a.get("follow_up_of", "")
             primary_url = a.get("primary_url", "")
+            tier = a.get("tier", "")
+            deep_context = a.get("deep_context", "")
+            jargon_note = a.get("jargon_note", "")
 
             f.write(f"## {i}. {title}\n\n")
             cat_line = f"**カテゴリ**: {category}"
+            if tier:
+                cat_line += f" | **階層**: {tier}"
             if evidence_level:
                 cat_line += f" | **根拠**: {evidence_level}"
             f.write(f"{cat_line}\n\n")
@@ -655,10 +705,14 @@ def save_morning_brief(brief):
             if one_liner:
                 f.write(f"💡 **一言**: {one_liner}\n\n")
             f.write(f"{summary}\n\n")
+            if deep_context:
+                f.write(f"🔍 **背景・構造**: {deep_context}\n\n")
             if why:
                 f.write(f"📌 **なぜ重要？** {why}\n\n")
             if action:
                 f.write(f"👉 **アクション**: {action}\n\n")
+            if jargon_note:
+                f.write(f"📘 **用語メモ**: {jargon_note}\n\n")
             f.write(f"- **出典**: {source}\n")
             f.write(f"- **URL**: {url}\n")
             if primary_url:

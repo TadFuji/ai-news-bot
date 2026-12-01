@@ -7,6 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="alternate" type="application/rss+xml" title="AI ニュース TOP10" href="feed.xml">
     <style>
         :root {
             --primary: #f59e0b; /* Amber for Column */
@@ -18,9 +19,9 @@
             --accent: #10b981; /* Emerald */
             --border: rgba(148, 163, 184, 0.2);
         }
-        
+
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        
+
         body {
             font-family: 'Noto Sans JP', sans-serif;
             background: var(--bg);
@@ -28,58 +29,59 @@
             min-height: 100vh;
             line-height: 1.8;
         }
-        
+
         .bg-gradient {
             position: fixed;
             top: 0; left: 0; right: 0; bottom: 0;
-            background: 
+            background:
                 radial-gradient(circle at 20% 20%, rgba(245, 158, 11, 0.15) 0%, transparent 50%),
                 radial-gradient(circle at 80% 80%, rgba(16, 185, 129, 0.1) 0%, transparent 50%);
             pointer-events: none;
             z-index: -1;
         }
-        
+
         .container {
             max-width: 800px;
             margin: 0 auto;
             padding: 2rem 1.5rem;
         }
-        
-        header { text-align: center; margin-bottom: 3rem; padding: 2rem 0; }
-        
+
+        header { text-align: center; margin-bottom: 2rem; padding: 1.5rem 0; }
+
         h1 {
             font-size: 2.2rem;
             font-weight: 700;
             background: linear-gradient(135deg, var(--primary), var(--accent));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
+            background-clip: text;
             margin-bottom: 0.5rem;
         }
-        
+
         .subtitle { color: var(--text-muted); font-size: 0.95rem; }
-        
+
         .nav {
-            display: flex; gap: 1rem; justify-content: center; margin-bottom: 3rem; flex-wrap: wrap;
+            display: flex; gap: 0.75rem; justify-content: center; margin-bottom: 2rem; flex-wrap: wrap;
         }
-        
+
         .nav a {
-            color: var(--text-muted); text-decoration: none; padding: 0.5rem 1rem;
-            border-radius: 0.5rem; transition: all 0.2s; border: 1px solid transparent;
+            color: var(--text-muted); text-decoration: none; padding: 0.45rem 0.95rem;
+            border-radius: 6px; transition: all 0.2s; border: 1px solid transparent; font-size: 0.92rem;
         }
-        
+
         .nav a:hover, .nav a.active {
             color: var(--primary); border-color: var(--primary);
             background: rgba(245, 158, 11, 0.1);
         }
-        
+
         .column-card {
             background: var(--card-bg);
             border: 1px solid var(--border);
-            border-radius: 1rem;
+            border-radius: 8px;
             padding: 2rem;
             margin-bottom: 2rem;
         }
-        
+
         .column-date {
             color: var(--primary);
             font-size: 0.9rem;
@@ -87,37 +89,56 @@
             display: block;
             margin-bottom: 0.5rem;
         }
-        
+
         .column-title {
             font-size: 1.5rem;
             font-weight: 700;
             margin-bottom: 1.5rem;
             line-height: 1.4;
         }
-        
+
         .column-body {
             color: var(--text);
             font-size: 1rem;
-            white-space: pre-wrap; /* Preserve formatting */
+            line-height: 1.85;
         }
-        
-        /* Markdown style simulation */
+
         .column-body h1, .column-body h2, .column-body h3 {
-            color: var(--text); margin-top: 1.5rem; margin-bottom: 0.75rem;
+            color: var(--text);
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+            line-height: 1.45;
         }
+
+        .column-body p {
+            margin-bottom: 1rem;
+        }
+
+        .column-body ul {
+            margin: 0.75rem 0 1rem 1.4rem;
+        }
+
+        .column-body li {
+            margin-bottom: 0.35rem;
+        }
+
         .column-body strong { color: var(--accent); }
-        .column-body hr { border-color: var(--border); margin: 2rem 0; }
+        .column-body hr { border: 0; border-top: 1px solid var(--border); margin: 1.75rem 0; }
 
         .archive-list {
             list-style: none;
-            margin-top: 2rem;
+            margin-top: 1rem;
             border-top: 1px solid var(--border);
-            padding-top: 2rem;
+            padding-top: 1.5rem;
         }
         .archive-list li { margin-bottom: 0.5rem; }
         .archive-list a { color: var(--text-muted); text-decoration: none; }
         .archive-list a:hover { color: var(--primary); }
 
+        @media (max-width: 600px) {
+            .container { padding: 1rem; }
+            .column-card { padding: 1.25rem; }
+        }
     </style>
 </head>
 <body>
@@ -127,13 +148,14 @@
             <h1>☕ AI ウィークリーコラム</h1>
             <p class="subtitle">毎週日曜更新・Gemini編集長による独自解説</p>
         </header>
-        
+
         <nav class="nav">
-            <a href="index.html">NEWS TOP10</a>
-            <a href="column.html" class="active">コラム</a>
-            <a href="archive.html">過去のニュース</a>
+            <a href="index.html">最新TOP10</a>
+            <a href="column.html" class="active">週次コラム</a>
+            <a href="archive.html">過去検索・アーカイブ</a>
+            <a href="feed.xml">RSS</a>
         </nav>
-        
+
         <main id="column-container">
             <!-- Latest Column -->
         </main>
@@ -143,10 +165,9 @@
             <ul class="archive-list" id="archive-list"></ul>
         </section>
     </div>
-    
+
     <script>
-        // HTMLエスケープ（LLM生成の本文を innerHTML に出す前に必ず通す。
-        // .column-body は white-space: pre-wrap のため改行はそのまま保たれる）
+        // HTMLエスケープ（LLM生成の本文を innerHTML に出す前に必ず通す）
         function esc(s) {
             return String(s == null ? '' : s)
                 .replace(/&/g, '&amp;')
@@ -155,57 +176,131 @@
                 .replace(/"/g, '&quot;');
         }
 
+        // 先に esc() で全HTML文字を無害化してから限定Markdownのみ変換する（[text](url)や生HTMLは変換しない）
+        function renderSafeColumnMarkdown(rawBody) {
+            const escaped = esc(rawBody).replace(/\r\n?/g, '\n');
+            const inlineBold = (line) => line.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+            const lines = escaped.split('\n');
+            const out = [];
+            let inList = false;
+            let paraLines = [];
+
+            const flushPara = () => {
+                if (paraLines.length > 0) {
+                    out.push(`<p>${paraLines.map(inlineBold).join('<br>')}</p>`);
+                    paraLines = [];
+                }
+            };
+            const closeList = () => {
+                if (inList) {
+                    out.push('</ul>');
+                    inList = false;
+                }
+            };
+
+            for (const line of lines) {
+                const trimmed = line.trim();
+                if (!trimmed) {
+                    flushPara();
+                    closeList();
+                    continue;
+                }
+                if (/^---+$/.test(trimmed)) {
+                    flushPara();
+                    closeList();
+                    out.push('<hr>');
+                    continue;
+                }
+                let m;
+                if ((m = line.match(/^### (.+)$/))) {
+                    flushPara();
+                    closeList();
+                    out.push(`<h3>${inlineBold(m[1])}</h3>`);
+                    continue;
+                }
+                if ((m = line.match(/^## (.+)$/))) {
+                    flushPara();
+                    closeList();
+                    out.push(`<h2>${inlineBold(m[1])}</h2>`);
+                    continue;
+                }
+                if ((m = line.match(/^# (.+)$/))) {
+                    flushPara();
+                    closeList();
+                    out.push(`<h1>${inlineBold(m[1])}</h1>`);
+                    continue;
+                }
+                if ((m = line.match(/^[-*] (.+)$/))) {
+                    flushPara();
+                    if (!inList) {
+                        out.push('<ul>');
+                        inList = true;
+                    }
+                    out.push(`<li>${inlineBold(m[1])}</li>`);
+                    continue;
+                }
+                closeList();
+                paraLines.push(line);
+            }
+            flushPara();
+            closeList();
+            return out.join('');
+        }
+
         async function loadColumns() {
             try {
                 // Fetch index
                 const response = await fetch('columns.json');
                 const data = await response.json();
-                const columns = data.columns; 
-                
-                if (!columns || columns.length === 0) {
+                const columns = Array.isArray(data.columns) ? data.columns : [];
+
+                if (columns.length === 0) {
                     document.getElementById('column-container').innerHTML = '<p>まだコラムがありません。</p>';
                     return;
                 }
 
                 // Check for URL param ?date=YYYYMMDD
                 const params = new URLSearchParams(window.location.search);
-                const dateParam = params.get('date');
-                
+                const dateParam = params.get('date') || '';
+
                 let targetColumn = columns[0]; // Default to latest
-                if (dateParam) {
-                    const found = columns.find(c => c.path.includes(dateParam));
+                if (/^\d{8}$/.test(dateParam)) {
+                    const found = columns.find(c => String(c.path || '').includes(dateParam));
                     if (found) targetColumn = found;
                 }
 
                 // Fetch full content
                 const contentRes = await fetch(targetColumn.path);
                 const contentData = await contentRes.json();
-                
+
                 // Render Main Column
                 document.getElementById('column-container').innerHTML = `
                     <article class="column-card">
                         <span class="column-date">${esc(contentData.date)}</span>
                         <h2 class="column-title">${esc(contentData.title)}</h2>
-                        <div class="column-body">${esc(contentData.body)}</div>
+                        <div class="column-body">${renderSafeColumnMarkdown(contentData.body)}</div>
                     </article>
                 `;
 
                 // Render list
                 const list = document.getElementById('archive-list');
-                list.innerHTML = columns.map(c => `
-                    <li>
-                        <a href="column.html?date=${esc((c.path.match(/\d{8}/) || [''])[0])}">
-                            ${esc(c.date)} - ${esc(c.title)}
-                        </a>
-                    </li>
-                `).join('');
-
+                if (list) {
+                    list.innerHTML = columns.map(c => `
+                        <li>
+                            <a href="column.html?date=${esc((String(c.path || '').match(/\d{8}/) || [''])[0])}">
+                                ${esc(c.date)} - ${esc(c.title)}
+                            </a>
+                        </li>
+                    `).join('');
+                }
             } catch (e) {
-                console.error(e);
-                document.getElementById('column-container').innerHTML = '<p>読み込みエラーが発生しました。</p>';
+                const container = document.getElementById('column-container');
+                if (container) {
+                    container.innerHTML = '<p>読み込みエラーが発生しました。</p>';
+                }
             }
         }
-        
+
         loadColumns();
     </script>
 </body>

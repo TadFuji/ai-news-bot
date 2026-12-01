@@ -109,11 +109,14 @@ def _json_for_script(obj) -> str:
     return out
 
 
-def generate_ogp_image(docs_dir: Path):
+def generate_ogp_image(docs_dir: Path) -> bool:
     """X 投稿用に生成済みの画像を縮小して SNS シェア用カード画像にする。
 
     画像生成は distribute_daily.py 側で1日1回だけ行う（同じ絵を2度生成すると
     生成 API の費用が倍になるため）。まだ生成されていなければ前回の画像を残す。
+
+    Returns:
+        今回 ogp_latest.jpg を新規生成/更新できた場合 True、元画像が無ければ False。
     """
     from PIL import Image
 
@@ -122,11 +125,12 @@ def generate_ogp_image(docs_dir: Path):
     src = Path(output_dir_path) / CARD_FILENAME
     if not src.exists():
         print(f"ℹ️ {CARD_FILENAME} が無いため {OGP_FILENAME} は据え置き")
-        return
+        return False
     Image.open(src).convert("RGB").resize(OGP_SIZE, Image.LANCZOS).save(
         docs_dir / OGP_FILENAME, format="JPEG", quality=85, optimize=True
     )
     print(f"✅ {OGP_FILENAME} 更新（X 投稿画像を縮小して流用）")
+    return True
 
 
 def inject_ogp_and_prerender(docs_dir: Path):
@@ -184,21 +188,45 @@ def inject_ogp_and_prerender(docs_dir: Path):
     page = _between_markers(page, "<!-- OGP_START -->", "<!-- OGP_END -->", ogp)
 
     # --- 記事カードの静的プリレンダリング ---
+    takeaway_labels = {
+        "try_prompt": "🧪 試してみる：",
+        "benchmark_or_cost": "📊 数字・比較：",
+        "watch_point": "👀 今後の注目点：",
+    }
+    tier_labels = {
+        "lead": "注目・深掘り",
+        "quick": "速報",
+    }
     cards = []
     for i, x in enumerate(arts, 1):
         cat = x.get("category", "未分類")
         ev = str(x.get("evidence_level") or "").strip()
         fu = str(x.get("follow_up_of") or "").strip()
+        tier_raw = x.get("tier")
+        tier = tier_raw.strip() if isinstance(tier_raw, str) else ""
+        deep_raw = x.get("deep_context")
+        deep_ctx = deep_raw.strip() if (tier == "lead" and isinstance(deep_raw, str)) else ""
+        tt_raw = x.get("takeaway_type")
+        tt = tt_raw.strip() if isinstance(tt_raw, str) else ""
+        jargon_raw = x.get("jargon_note")
+        jargon = jargon_raw.strip() if isinstance(jargon_raw, str) else ""
         ol = x.get("one_liner", "")
         why = x.get("why_important", "")
         act = x.get("action_item", "")
         pu = _safe_http_url(x.get("primary_url", ""))
+        tier_badge = (
+            f'<span class="news-tier" data-tier="{attr(tier)}">{txt(tier_labels[tier])}</span>'
+            if tier in tier_labels
+            else ""
+        )
+        act_label = takeaway_labels.get(tt, "👉 今日の行動：")
         card = (
-            f'<article class="news-card" data-category="{attr(cat)}">'
+            f'<article class="news-card" id="rank-{i}" data-category="{attr(cat)}" data-tier="{attr(tier)}">'
             '<div style="display:flex;flex-direction:column;">'
             '<div style="display:flex;align-items:center;flex-wrap:wrap;gap:0.4rem;margin-bottom:5px;">'
             f'<span class="news-rank">{i}</span>'
             f'<span class="news-category" data-category="{attr(cat)}">{txt(cat)}</span>'
+            + tier_badge
             + (f'<span class="news-evidence" data-evidence="{attr(ev)}">{txt(ev)}</span>' if ev else "")
             + "</div>"
             + (f'<div class="news-oneliner">💡 {txt(ol)}</div>' if ol else "")
@@ -206,8 +234,10 @@ def inject_ogp_and_prerender(docs_dir: Path):
             + f'<h2 class="news-title">{txt(x.get("title", ""))}</h2>'
             + "</div>"
             f'<p class="news-summary">{txt(x.get("summary", ""))}</p>'
+            + (f'<div class="news-deep-context">🔍 背景・構造：{txt(deep_ctx)}</div>' if deep_ctx else "")
+            + (f'<div class="news-jargon">📘 用語メモ：{txt(jargon)}</div>' if jargon else "")
             + (f'<div class="news-why">📌 なぜ重要？ {txt(why)}</div>' if why else "")
-            + (f'<div class="news-action">👉 今日の行動：{txt(act)}</div>' if act else "")
+            + (f'<div class="news-action" data-takeaway="{attr(tt)}">{act_label}{txt(act)}</div>' if act else "")
             + '<div class="news-meta">'
             f'<span class="news-source">📰 {txt(x.get("source", ""))}</span>'
             f'<span class="news-link"><a href="{attr(_safe_http_url(x.get("url", "")))}" target="_blank" rel="noopener">→ 元記事を読む</a></span>'
@@ -228,7 +258,6 @@ def generate_sitemap(docs_dir: Path):
         (WEB_BASE, "1.0"),
         (WEB_BASE + "archive.html", "0.7"),
         (WEB_BASE + "column.html", "0.6"),
-        (WEB_BASE + "global.html", "0.6"),
     ]
     for day_file in sorted(docs_dir.glob("20??-??-??.json"), reverse=True):
         if re.match(r"^\d{4}-\d{2}-\d{2}\.json$", day_file.name):
@@ -304,6 +333,13 @@ def build_pages():
     
     # docs ディレクトリを確保
     docs_dir.mkdir(exist_ok=True)
+
+    # 当日の図解画像（x_card.png → ogp_latest.jpg）が今回生成・コピーできたかを先に確定する
+    has_infographic = False
+    try:
+        has_infographic = bool(generate_ogp_image(docs_dir))
+    except Exception as e:
+        print(f"⚠️ OGP画像 生成スキップ: {e}")
     
     # output 内の全 Markdown ファイルを取得（旧形式 + 新形式）
     md_files_old = sorted(output_dir.glob("ai_news_*.md"), reverse=True)
@@ -350,6 +386,7 @@ def build_pages():
                 "updated": date_str,
                 "theme": data.get("theme", ""),
                 "morning_comment": data.get("morning_comment", ""),
+                "has_infographic": bool(has_infographic),
                 "articles": [{
                     "title": a.get("title_ja", a.get("title", "")),
                     "category": a.get("category", "未分類"),
@@ -362,6 +399,10 @@ def build_pages():
                     "follow_up_of": a.get("follow_up_of") or "",
                     "evidence_level": a.get("evidence_level") or "",
                     "primary_url": _safe_http_url(a.get("primary_url", "")),
+                    "tier": a.get("tier").strip() if isinstance(a.get("tier"), str) else "",
+                    "deep_context": a.get("deep_context").strip() if isinstance(a.get("deep_context"), str) else "",
+                    "takeaway_type": a.get("takeaway_type").strip() if isinstance(a.get("takeaway_type"), str) else "",
+                    "jargon_note": a.get("jargon_note").strip() if isinstance(a.get("jargon_note"), str) else "",
                 } for a in articles]
             }
 
@@ -427,6 +468,18 @@ def build_pages():
         latest_date = archives[0]["path"]
         latest_json_path = docs_dir / latest_date
         if latest_json_path.exists():
+            # curate_morning_brief 後の2回目実行（distribute_daily 完了後）で差分スキップされた場合も
+            # has_infographic フラグだけは最新の生成結果に同期する
+            try:
+                latest_data = json.loads(latest_json_path.read_text(encoding="utf-8"))
+                if isinstance(latest_data, dict) and latest_data.get("has_infographic") != bool(has_infographic):
+                    latest_data["has_infographic"] = bool(has_infographic)
+                    latest_json_path.write_text(
+                        json.dumps(latest_data, ensure_ascii=False, indent=2),
+                        encoding="utf-8",
+                    )
+            except Exception:
+                pass
             shutil.copy(latest_json_path, docs_dir / "latest.json")
             print("✅ latest.json 更新")
 
@@ -453,15 +506,32 @@ def build_pages():
         except Exception as e:
             print(f"⚠️ Skip {day_file.name}: {e}")
             continue
+        day_articles = day_data.get("articles", [])
+        if not isinstance(day_articles, list):
+            day_articles = []
+        headlines = []
+        for a in day_articles:
+            if not isinstance(a, dict):
+                continue
+            ol = a.get("one_liner")
+            if isinstance(ol, str) and ol.strip():
+                headlines.append(ol.strip())
+            else:
+                t = a.get("title")
+                if isinstance(t, str) and t.strip():
+                    headlines.append(t.strip()[:40])
+        theme_val = day_data.get("theme", "")
         unique_archives.append({
             "date": f"{y}年{mo}月{d}日",
             "path": day_file.name,
-            "count": len(day_data.get("articles", [])),
+            "count": len(day_articles),
+            "theme": theme_val.strip() if isinstance(theme_val, str) else "",
+            "headlines": headlines,
         })
 
     archive_data = {"archives": unique_archives}
     with open(docs_dir / "archive.json", "w", encoding="utf-8") as f:
-        json.dump(archive_data, f, ensure_ascii=False, indent=2)
+        json.dump(archive_data, f, ensure_ascii=False, separators=(",", ":"))
 
     print(f"✅ archive.json 更新 ({len(unique_archives)} 件)")
 
@@ -505,7 +575,6 @@ def build_pages():
 
     # --- 拡散性・発見性の拡張（Phase 2。各処理は独立し、失敗してもビルドを止めない） ---
     for label, fn in [
-        ("OGP画像", generate_ogp_image),
         ("OGP/プリレンダリング", inject_ogp_and_prerender),
         ("sitemap.xml", generate_sitemap),
         ("feed.xml", generate_feed),

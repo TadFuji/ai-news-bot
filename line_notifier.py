@@ -7,7 +7,10 @@ AI ニュース TOP10 を LINE に自動送信する機能を提供します。
 v3.6: シェアボタン（Flex Message）の追加
 """
 
+import contextvars
 import os
+import re
+import socket
 import urllib.parse
 from linebot.v3.messaging import (
     Configuration,
@@ -21,8 +24,70 @@ from linebot.v3.messaging import (
     FlexBox,
     FlexText,
     FlexButton,
+    FlexSeparator,
     URIAction
 )
+
+WEB_URL = "https://tadfuji.github.io/ai-news-bot/"
+LINE_ADD_FRIEND_URL = "https://lin.ee/gTGnitS"
+_LINE_FLEX_JSON_MAX_BYTES = 45_000
+_LINE_URI_MAX_LEN = 950
+_LINE_ALT_TEXT_MAX_LEN = 380
+_REPORT_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_TAKEAWAY_LABELS = {
+    "try_prompt": "🧪 今日試せる一手",
+    "benchmark_or_cost": "📊 比較・コスト視点",
+    "watch_point": "👀 注目ポイント",
+}
+
+
+def _safe_http_url(url: str) -> str:
+    """http:// / https:// のみ許可し、欠損・不正・長大 URL は WEB_URL へフォールバックする。"""
+    if isinstance(url, str):
+        stripped = url.strip()
+        if stripped.lower().startswith(("http://", "https://")) and len(stripped) <= 1000:
+            return stripped
+    return WEB_URL
+
+
+def _clip_text(text: str, limit: int) -> str:
+    clean = (text or "").strip()
+    if limit <= 0 or not clean:
+        return ""
+    if len(clean) <= limit:
+        return clean
+    return clean[: max(1, limit - 1)] + "…"
+
+
+def _build_line_share_uri(text: str, fallback_text: str = "") -> str:
+    """line.me/R/msg/text/?... を URL エンコード後 950 文字以内に収める。"""
+    prefix = "https://line.me/R/msg/text/?"
+    max_encoded = _LINE_URI_MAX_LEN - len(prefix)
+
+    candidate = _clip_text(text, 180)
+    encoded = urllib.parse.quote(candidate, safe="")
+    while len(encoded) > max_encoded and len(candidate) > 10:
+        cut = max(10, int(len(candidate) * 0.75))
+        candidate = candidate[: cut - 1] + "…"
+        encoded = urllib.parse.quote(candidate, safe="")
+    if len(encoded) <= max_encoded:
+        return prefix + encoded
+
+    fb = (fallback_text or f"AIニュース {LINE_ADD_FRIEND_URL}").strip()
+    fb_encoded = urllib.parse.quote(fb, safe="")
+    while len(fb_encoded) > max_encoded and len(fb) > 5:
+        cut = max(5, int(len(fb) * 0.7))
+        fb = fb[:cut]
+        fb_encoded = urllib.parse.quote(fb, safe="")
+    return prefix + fb_encoded
+
+
+def _build_report_urls(report_date: str) -> tuple[str, str]:
+    clean_date = report_date.strip() if isinstance(report_date, str) else ""
+    if _REPORT_DATE_RE.match(clean_date):
+        base = f"{WEB_URL}?json={clean_date}.json"
+        return base, f"{base}#rank-6"
+    return WEB_URL, f"{WEB_URL}#rank-6"
 
 def create_share_message(top_article: dict | None = None) -> FlexMessage:
     """
@@ -103,57 +168,269 @@ def create_share_message(top_article: dict | None = None) -> FlexMessage:
     )
 
 
-def create_news_carousel(articles: list[dict], max_cards: int = 3) -> FlexMessage:
-    """ニュース上位を横スクロールの Flex Carousel カードにする。
+def _build_news_carousel(
+    articles: list[dict],
+    theme: str = "",
+    morning_comment: str = "",
+    report_date: str = "",
+    max_cards: int = 5,
+    summary_limit: int = 110,
+    action_limit: int = 90,
+) -> FlexMessage:
+    """表紙＋Top N 記事カード＋6〜10位一覧＋案内シェアの FlexCarousel を構築する。"""
+    report_url, rank6_url = _build_report_urls(report_date)
+    clean_date = report_date.strip() if isinstance(report_date, str) else ""
+    cover_title = f"🤖 AI ニュース TOP10 ({clean_date})" if _REPORT_DATE_RE.match(clean_date) else "🤖 AI ニュース TOP10"
 
-    各カードに one_liner / タイトル / 要約 / action_item と「元記事を読む」ボタンを配置。
-    LINE のバブルは既定が白背景のため、文字色は濃色で可読性を確保する。
-    """
-    bubbles = []
-    for i, a in enumerate(articles[:max_cards], 1):
-        title = a.get("title_ja", a.get("title", "タイトルなし"))
-        summary = a.get("summary_ja", a.get("summary", ""))
-        one_liner = a.get("one_liner", "")
-        action_item = a.get("action_item", "")
-        category = a.get("category", "")
-        url = a.get("url", "").strip()
-        if not url.lower().startswith(("http://", "https://")):
-            url = "https://tadfuji.github.io/ai-news-bot/"
+    # バブル1: 表紙
+    cover_contents = [
+        FlexText(text=cover_title, weight="bold", size="sm", color="#1DB446", wrap=True),
+    ]
+    clean_theme = (theme or "").strip()
+    if clean_theme:
+        cover_contents.append(
+            FlexText(text=_clip_text(clean_theme, 80), weight="bold", size="md", color="#111111", wrap=True, margin="sm")
+        )
+    clean_comment = (morning_comment or "").strip()
+    if clean_comment:
+        cover_contents.append(
+            FlexText(text=_clip_text(clean_comment, 120), size="xs", color="#555555", wrap=True, margin="sm")
+        )
+    cover_contents.append(FlexSeparator(margin="md"))
+    top3_lines = []
+    for idx, art in enumerate(articles[:3], 1):
+        headline = (art.get("one_liner") or art.get("title_ja") or art.get("title") or "").strip()
+        if headline:
+            top3_lines.append(
+                FlexText(text=f"{idx}. {_clip_text(headline, 60)}", size="xs", color="#222222", wrap=True, margin="sm")
+            )
+    if top3_lines:
+        cover_contents.extend(top3_lines)
+    else:
+        cover_contents.append(
+            FlexText(text="今朝の注目AIニュースをお届けします。", size="xs", color="#222222", wrap=True, margin="sm")
+        )
+
+    bubbles = [
+        FlexBubble(
+            size="kilo",
+            body=FlexBox(layout="vertical", padding_all="md", contents=cover_contents),
+            footer=FlexBox(
+                layout="vertical",
+                contents=[
+                    FlexButton(
+                        style="primary",
+                        color="#1DB446",
+                        height="sm",
+                        action=URIAction(label="Webで全10件を読む", uri=report_url),
+                    )
+                ],
+            ),
+        )
+    ]
+
+    # バブル2〜6: Top 1〜max_cards 記事カード
+    for rank, a in enumerate(articles[:max_cards], 1):
+        title = (a.get("title_ja") or "").strip() or (a.get("title") or "").strip() or "タイトルなし"
+        summary = (a.get("summary_ja") or "").strip() or (a.get("summary") or "").strip()
+        one_liner = (a.get("one_liner") or "").strip()
+        action_item = (a.get("action_item") or "").strip()
+        category = (a.get("category") or "").strip() or "AIニュース"
+        evidence = (a.get("evidence_level") or "").strip()
+        takeaway_type = (a.get("takeaway_type") or "").strip()
+        article_url = _safe_http_url(a.get("url", ""))
+
+        badge_text = f"{rank}位 · {category}"
+        if evidence:
+            badge_text = f"{badge_text} [{evidence}]"
 
         body_contents = [
-            FlexText(text=f"{i}. {category}".strip(" ."), size="xs",
-                     color="#06c755", weight="bold"),
+            FlexText(text=badge_text, size="xs", color="#06c755", weight="bold", wrap=True),
         ]
         if one_liner:
-            body_contents.append(FlexText(
-                text=f"💡 {one_liner}", weight="bold", size="md",
-                color="#111111", wrap=True, margin="sm"))
-        body_contents.append(FlexText(
-            text=title, size="sm", color="#333333", wrap=True, margin="sm"))
+            body_contents.append(
+                FlexText(text=f"💡 {_clip_text(one_liner, 80)}", weight="bold", size="md", color="#111111", wrap=True, margin="sm")
+            )
+        body_contents.append(
+            FlexText(
+                text=_clip_text(title, 120),
+                size="sm",
+                weight="regular" if one_liner else "bold",
+                color="#333333",
+                wrap=True,
+                margin="sm",
+            )
+        )
         if summary:
-            body_contents.append(FlexText(
-                text=summary[:120], size="xs", color="#888888", wrap=True, margin="sm"))
+            body_contents.append(
+                FlexText(text=_clip_text(summary, summary_limit), size="xs", color="#666666", wrap=True, margin="sm")
+            )
         if action_item:
-            body_contents.append(FlexText(
-                text=f"👉 {action_item}", size="xs", color="#06c755", wrap=True, margin="md"))
-
-        bubbles.append(FlexBubble(
-            size="kilo",
-            body=FlexBox(layout="vertical", padding_all="md", contents=body_contents),
-            footer=FlexBox(layout="vertical", contents=[
-                FlexButton(
-                    style="primary", color="#1DB446", height="sm",
-                    action=URIAction(label="元記事を読む", uri=url),
+            takeaway_label = _TAKEAWAY_LABELS.get(takeaway_type, "👉 今日の一手")
+            body_contents.append(
+                FlexText(
+                    text=f"{takeaway_label}: {_clip_text(action_item, action_limit)}",
+                    size="xs",
+                    color="#06c755",
+                    wrap=True,
+                    margin="md",
                 )
-            ]),
-        ))
+            )
 
-    lead = ""
+        share_lead = _clip_text(one_liner or title, 60)
+        share_text = (
+            f"🤖【AIニュース】{share_lead}\n"
+            f"{article_url}\n\n"
+            f"毎朝のTOP10はこちら👇\n{LINE_ADD_FRIEND_URL}"
+        )
+        share_fallback = f"🤖【AIニュース】\n{report_url}\n{LINE_ADD_FRIEND_URL}"
+        share_uri = _build_line_share_uri(share_text, fallback_text=share_fallback)
+
+        bubbles.append(
+            FlexBubble(
+                size="kilo",
+                body=FlexBox(layout="vertical", padding_all="md", contents=body_contents),
+                footer=FlexBox(
+                    layout="vertical",
+                    spacing="sm",
+                    contents=[
+                        FlexButton(
+                            style="primary",
+                            color="#1DB446",
+                            height="sm",
+                            action=URIAction(label="元記事を読む", uri=article_url),
+                        ),
+                        FlexButton(
+                            style="secondary",
+                            height="sm",
+                            action=URIAction(label="同僚にシェア", uri=share_uri),
+                        ),
+                    ],
+                ),
+            )
+        )
+
+    # バブル7: 6〜10位一覧（記事数が max_cards を超える場合のみ生成）
+    rest_articles = articles[max_cards:10]
+    if rest_articles:
+        start_rank = max_cards + 1
+        end_rank = min(len(articles), 10)
+        list_contents = [
+            FlexText(text=f"📋 {start_rank}〜{end_rank}位のニュース", weight="bold", size="sm", color="#1DB446", wrap=True),
+            FlexSeparator(margin="sm"),
+        ]
+        for rank, a in enumerate(rest_articles, start_rank):
+            raw_title = (a.get("title_ja") or a.get("title") or "タイトルなし").strip()
+            short_title = _clip_text(raw_title, 30)
+            headline = (a.get("one_liner") or short_title).strip() or "タイトルなし"
+            list_contents.append(
+                FlexText(text=f"{rank}. {_clip_text(headline, 50)}", size="xs", color="#222222", wrap=True, margin="sm")
+            )
+        more_label = "Webで6〜10位を読む" if max_cards == 5 else "Webで続きを読む"
+        bubbles.append(
+            FlexBubble(
+                size="kilo",
+                body=FlexBox(layout="vertical", padding_all="md", contents=list_contents),
+                footer=FlexBox(
+                    layout="vertical",
+                    contents=[
+                        FlexButton(
+                            style="primary",
+                            color="#1DB446",
+                            height="sm",
+                            action=URIAction(label=more_label, uri=rank6_url),
+                        )
+                    ],
+                ),
+            )
+        )
+
+    # バブル8: 案内・シェア
+    top1_lead = ""
     if articles:
-        lead = articles[0].get("one_liner") or articles[0].get("title_ja", "")
+        top1_lead = (articles[0].get("one_liner") or articles[0].get("title_ja") or articles[0].get("title") or "").strip()
+    digest_parts = ["🤖 今朝のAIニュース TOP10"]
+    if clean_theme:
+        digest_parts.append(f"テーマ: {_clip_text(clean_theme, 40)}")
+    if top1_lead:
+        digest_parts.append(f"注目: {_clip_text(top1_lead, 50)}")
+    digest_parts.append(f"毎朝LINEで受け取る👇\n{LINE_ADD_FRIEND_URL}")
+    digest_share_uri = _build_line_share_uri(
+        "\n".join(digest_parts),
+        fallback_text=f"🤖 今朝のAIニュース TOP10\n{LINE_ADD_FRIEND_URL}",
+    )
+    archive_url = f"{WEB_URL}archive.html"
+    bubbles.append(
+        FlexBubble(
+            size="kilo",
+            body=FlexBox(
+                layout="vertical",
+                padding_all="md",
+                contents=[
+                    FlexText(
+                        text="この朝刊をチームや友人に教える",
+                        weight="bold",
+                        size="sm",
+                        color="#1DB446",
+                        align="center",
+                        wrap=True,
+                    ),
+                    FlexText(
+                        text="毎朝のAIニュースTOP10をLINEにお届け。過去のニュースも検索できます。",
+                        size="xs",
+                        color="#666666",
+                        wrap=True,
+                        align="center",
+                        margin="md",
+                    ),
+                ],
+            ),
+            footer=FlexBox(
+                layout="vertical",
+                spacing="sm",
+                contents=[
+                    FlexButton(
+                        style="primary",
+                        color="#1DB446",
+                        height="sm",
+                        action=URIAction(label="この朝刊をシェア", uri=digest_share_uri),
+                    ),
+                    FlexButton(
+                        style="secondary",
+                        height="sm",
+                        action=URIAction(label="過去ニュース検索", uri=archive_url),
+                    ),
+                ],
+            ),
+        )
+    )
+
+    alt_lead = clean_theme or top1_lead or "注目AIニュースをお届けします"
+    alt_text = _clip_text(f"🤖 本日のAIニュース TOP{min(len(articles), 10)}: {alt_lead}", _LINE_ALT_TEXT_MAX_LEN)
     return FlexMessage(
-        alt_text=f"本日のAI TOP{len(bubbles)}: {lead}"[:380],
+        alt_text=alt_text,
         contents=FlexCarousel(contents=bubbles),
+    )
+
+
+def create_news_carousel(
+    articles: list[dict],
+    theme: str = "",
+    morning_comment: str = "",
+    report_date: str = "",
+    max_cards: int = 5,
+) -> FlexMessage:
+    """ニュース上位を横スクロールの Flex Carousel カードにする。
+
+    表紙＋Top1〜5カード＋6〜10位一覧＋案内シェアの最大8バブル構成。
+    LINE のバブルは既定が白背景のため、文字色は濃色で可読性を確保する。
+    """
+    return _build_news_carousel(
+        articles,
+        theme=theme,
+        morning_comment=morning_comment,
+        report_date=report_date,
+        max_cards=max_cards,
     )
 
 
@@ -206,19 +483,29 @@ def format_news_for_line(articles: list[dict], max_articles: int = 3) -> str:
     return "\n".join(lines)
 
 
-def _push_messages(messages) -> bool:
-    """LINE へメッセージ群を送信する単一の送出口。
+_LAST_PUSH_AMBIGUOUS_TIMEOUT: contextvars.ContextVar[bool] = contextvars.ContextVar(
+    "_last_push_ambiguous_timeout", default=False
+)
 
-    将来の一般公開（push → broadcast / multicast）はこの関数の変更だけで
-    済むよう、宛先の決定をここに集約する（broadcast-ready）。
-    """
+
+def _is_timeout_exception(exc: Exception) -> bool:
+    """クライアント側タイムアウト（サーバー到達・配信済みが曖昧な例外）かを判定する。"""
+    if isinstance(exc, (TimeoutError, socket.timeout)):
+        return True
+    cls_name = type(exc).__name__.lower()
+    msg = str(exc).lower()
+    return "timeout" in cls_name or "timed out" in msg or "timeout" in msg
+
+
+def _push_messages_detailed(messages) -> tuple[bool, bool]:
+    """LINE へメッセージ群を送信し、(成功可否, タイムアウト曖昧失敗か) を返す。"""
     channel_access_token = os.environ.get("LINE_CHANNEL_ACCESS_TOKEN")
     user_id = os.environ.get("LINE_USER_ID")
 
     if not channel_access_token or not user_id:
         print("⚠️ LINE 認証情報が設定されていません (LINE_CHANNEL_ACCESS_TOKEN, LINE_USER_ID)")
         print("   → LINE 送信をスキップします")
-        return False
+        return False, False
 
     try:
         configuration = Configuration(access_token=channel_access_token)
@@ -228,10 +515,22 @@ def _push_messages(messages) -> bool:
             # SDK 既定はタイムアウト無し。応答保留で朝の自動処理ごと止まるのを防ぐ
             messaging_api.push_message(push_request, _request_timeout=30)
         print("✅ LINE 送信成功！")
-        return True
+        return True, False
     except Exception as e:
+        ambiguous = _is_timeout_exception(e)
         print(f"❌ LINE 送信エラー: {e}")
-        return False
+        return False, ambiguous
+
+
+def _push_messages(messages) -> bool:
+    """LINE へメッセージ群を送信する単一の送出口。
+
+    将来の一般公開（push → broadcast / multicast）はこの関数の変更だけで
+    済むよう、宛先の決定をここに集約する（broadcast-ready）。
+    """
+    ok, ambiguous = _push_messages_detailed(messages)
+    _LAST_PUSH_AMBIGUOUS_TIMEOUT.set(ambiguous)
+    return ok
 
 
 # LINE Messaging API のテキストメッセージ上限（超過すると送信自体が 400 で失敗する）
@@ -249,12 +548,56 @@ def send_to_line(message_text: str) -> bool:
     return _push_messages([TextMessage(text=message_text)])
 
 
-def send_news_to_line(articles: list[dict]) -> bool:
+def _has_line_credentials() -> bool:
+    return bool(os.environ.get("LINE_CHANNEL_ACCESS_TOKEN") and os.environ.get("LINE_USER_ID"))
+
+
+def _build_sized_carousel(
+    articles: list[dict],
+    theme: str,
+    morning_comment: str,
+    report_date: str,
+) -> FlexMessage | None:
+    """45KB 上限内に収まる FlexCarousel を段階縮退しながら生成する。"""
+    tiers = (
+        (5, 110, 90),
+        (5, 50, 50),
+        (3, 40, 40),
+    )
+    for max_cards, summary_limit, action_limit in tiers:
+        msg = _build_news_carousel(
+            articles,
+            theme=theme,
+            morning_comment=morning_comment,
+            report_date=report_date,
+            max_cards=max_cards,
+            summary_limit=summary_limit,
+            action_limit=action_limit,
+        )
+        payload_bytes = len(msg.to_json().encode("utf-8"))
+        if payload_bytes <= _LINE_FLEX_JSON_MAX_BYTES:
+            return msg
+        print(
+            f"  ⚠️ Flex JSON サイズ超過 ({payload_bytes} bytes > {_LINE_FLEX_JSON_MAX_BYTES}) "
+            f"— max_cards={max_cards}, summary={summary_limit} から縮退"
+        )
+    return None
+
+
+def send_news_to_line(
+    articles: list[dict],
+    theme: str = "",
+    morning_comment: str = "",
+    report_date: str = "",
+) -> bool:
     """
-    AI ニュースを LINE に送信するメイン関数（テキスト形式）
+    AI ニュースを LINE に送信するメイン関数（1通完結の FlexCarousel 優先＋テキストフォールバック）
 
     Args:
         articles: 処理済み記事リスト
+        theme: 本日のテーマ（任意）
+        morning_comment: 編集長コメント（任意）
+        report_date: 配信日 YYYY-MM-DD（任意）
 
     Returns:
         送信成功なら True
@@ -264,6 +607,23 @@ def send_news_to_line(articles: list[dict]) -> bool:
 
     if not articles:
         return send_to_line("📰 本日のAIニュースはありませんでした。")
+
+    flex_msg = None
+    try:
+        flex_msg = _build_sized_carousel(articles, theme, morning_comment, report_date)
+    except Exception as e:
+        print(f"  ⚠️ Flex Carousel 構築エラー（テキストへフォールバック）: {e}")
+
+    if flex_msg is not None:
+        _LAST_PUSH_AMBIGUOUS_TIMEOUT.set(False)
+        if _push_messages([flex_msg]):
+            return True
+        if _LAST_PUSH_AMBIGUOUS_TIMEOUT.get():
+            print("  ⚠️ LINE 送信がタイムアウトしたため、二重送信防止としてテキストフォールバックを中止します")
+            return False
+        if not _has_line_credentials():
+            return False
+        print("  ⚠️ Flex Carousel 送信失敗 — テキスト形式へフォールバックします")
 
     message_text = format_news_for_line(articles)
     return send_to_line(message_text)

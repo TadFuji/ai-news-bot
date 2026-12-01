@@ -1,6 +1,7 @@
 import os
 import json
 import glob
+import re
 import time
 
 import tweepy
@@ -281,6 +282,15 @@ def post_to_x_thread(articles, theme="", morning_comment=""):
         return False
 
 
+def _extract_report_date(report_path):
+    """レポートファイル名（morning_brief_YYYYMMDD.json 等）から YYYY-MM-DD を抽出する。"""
+    match = re.search(r"(\d{4})(\d{2})(\d{2})", os.path.basename(report_path or ""))
+    if not match:
+        return ""
+    y, m, d = match.groups()
+    return f"{y}-{m}-{d}"
+
+
 def main():
     """配信を実行し、チャネル別の成否 {"line": bool, "x": bool} を返す。
 
@@ -305,8 +315,14 @@ def main():
         return result
 
     # 1. LINE Distribution
+    report_date = _extract_report_date(report_path)
     try:
-        result["line"] = bool(send_news_to_line(articles))
+        result["line"] = bool(send_news_to_line(
+            articles,
+            theme=data.get("theme", ""),
+            morning_comment=data.get("morning_comment", ""),
+            report_date=report_date,
+        ))
     except Exception as e:
         print(f"❌ Error sending to LINE: {e}")
 

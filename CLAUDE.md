@@ -51,12 +51,12 @@ Stage 2（毎朝 7:07 JST, daily_rss_gemini.yml。主起動・run監視はOpenAI
     │    collect_rss_gemini.py（58フィード並列取得 → 24hフィルタ
     │    → 3層Tier別優先度スコア・55件プール抽出 → 本文・表・一次URL抽出(article_extractor, top_n=30) → Gemini 1次: 翻訳+採点(最大35件)）
     ├─ 過去3日の配信済みURL除外 → dedup.py（過去7日既報照合 `_past_match` 付与＋見出し類似度で同一出来事を束ねる）
-    ├─ Gemini 2次キュレーション（10件保証・過去7日記憶と `follow_up_of` 根拠照合・`evidence_level` / `primary_url` 検証・ソース偏重是正 `max_per_source=2`〔不足時は件数優先で補完〕・URL候補照合 keep_known_urls）
+    ├─ Gemini 2次キュレーション（10件保証・階層編集 `lead`/`standard`/`quick`・`takeaway_type`別一手・`jargon_note`・過去7日記憶と `follow_up_of` 根拠照合・`evidence_level` / `primary_url` 検証・ソース偏重是正 `max_per_source=2`〔不足時は件数優先で補完〕・URL候補照合 keep_known_urls）
     ├─ distribute_daily.main() → {"line": bool, "x": bool} を返す
-    │    LINE: テキストTop3（5,000字切り詰め）
+    │    LINE: 1通完結の8バブル Flex Carousel（45KB段階縮退・タイムアウト非再送・非タイムアウト障害時テキストフォールバック）
     │    X: 長文投稿 or スレッド(X_THREAD_MODE) + gemini-nano-banana-2.1 のカード画像
-    └─ build_pages.build_pages() → docs/{今日}.json, latest.json, archive.json,
-         OGP画像, index.html プリレンダ, sitemap, feed.xml
+    └─ build_pages.build_pages() → docs/{今日}.json (`has_infographic` 含む), latest.json, archive.json (検索用 `theme`/`headlines` 含む),
+         OGP画像, index.html プリレンダ（30秒スキャン切替・検索アーカイブ連携）, sitemap, feed.xml
   → SNS直前に automation/delivery-state/{今日}.json を main に push。push失敗は送信前に停止
   → workflow 末尾の commit ステップ（if: always()）が docs/ を main へ push
 
