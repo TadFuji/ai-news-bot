@@ -176,6 +176,8 @@ def _build_news_carousel(
     max_cards: int = 5,
     summary_limit: int = 110,
     action_limit: int = 90,
+    sister_links: list[dict] | None = None,
+    include_sister_buttons: bool = True,
 ) -> FlexMessage:
     """表紙＋Top N 記事カード＋6〜10位一覧＋案内シェアの FlexCarousel を構築する。"""
     report_url, rank6_url = _build_report_urls(report_date)
@@ -240,9 +242,17 @@ def _build_news_carousel(
         takeaway_type = (a.get("takeaway_type") or "").strip()
         article_url = _safe_http_url(a.get("url", ""))
 
+        sig = a.get("community_signal")
+        sig_label = (
+            sig.get("label", "").strip()
+            if isinstance(sig, dict) and isinstance(sig.get("label"), str)
+            else ""
+        )
         badge_text = f"{rank}位 · {category}"
         if evidence:
             badge_text = f"{badge_text} [{evidence}]"
+        if sig_label:
+            badge_text = f"{badge_text} [{_clip_text(sig_label, 20)}]"
 
         body_contents = [
             FlexText(text=badge_text, size="xs", color="#06c755", weight="bold", wrap=True),
@@ -360,6 +370,43 @@ def _build_news_carousel(
         fallback_text=f"🤖 今朝のAIニュース TOP10\n{LINE_ADD_FRIEND_URL}",
     )
     archive_url = f"{WEB_URL}archive.html"
+    share_footer_buttons = [
+        FlexButton(
+            style="primary",
+            color="#1DB446",
+            height="sm",
+            action=URIAction(label="この朝刊をシェア", uri=digest_share_uri),
+        ),
+        FlexButton(
+            style="secondary",
+            height="sm",
+            action=URIAction(label="過去ニュース検索", uri=archive_url),
+        ),
+    ]
+    if include_sister_buttons and isinstance(sister_links, list):
+        added_sister = 0
+        for s in sister_links:
+            if added_sister >= 2:
+                break
+            if not isinstance(s, dict):
+                continue
+            raw_s_url = s.get("url")
+            if not isinstance(raw_s_url, str):
+                continue
+            clean_s_url = raw_s_url.strip()
+            if not clean_s_url.lower().startswith(("http://", "https://")) or len(clean_s_url) > 1000:
+                continue
+            raw_label = s.get("name") or s.get("title") or "姉妹版を見る"
+            btn_label = _clip_text(str(raw_label).strip() or "姉妹版を見る", 20)
+            share_footer_buttons.append(
+                FlexButton(
+                    style="secondary",
+                    height="sm",
+                    action=URIAction(label=btn_label, uri=clean_s_url),
+                )
+            )
+            added_sister += 1
+
     bubbles.append(
         FlexBubble(
             size="kilo",
@@ -388,19 +435,7 @@ def _build_news_carousel(
             footer=FlexBox(
                 layout="vertical",
                 spacing="sm",
-                contents=[
-                    FlexButton(
-                        style="primary",
-                        color="#1DB446",
-                        height="sm",
-                        action=URIAction(label="この朝刊をシェア", uri=digest_share_uri),
-                    ),
-                    FlexButton(
-                        style="secondary",
-                        height="sm",
-                        action=URIAction(label="過去ニュース検索", uri=archive_url),
-                    ),
-                ],
+                contents=share_footer_buttons,
             ),
         )
     )
@@ -419,6 +454,7 @@ def create_news_carousel(
     morning_comment: str = "",
     report_date: str = "",
     max_cards: int = 5,
+    sister_links: list[dict] | None = None,
 ) -> FlexMessage:
     """ニュース上位を横スクロールの Flex Carousel カードにする。
 
@@ -431,6 +467,7 @@ def create_news_carousel(
         morning_comment=morning_comment,
         report_date=report_date,
         max_cards=max_cards,
+        sister_links=sister_links,
     )
 
 
@@ -557,14 +594,15 @@ def _build_sized_carousel(
     theme: str,
     morning_comment: str,
     report_date: str,
+    sister_links: list[dict] | None = None,
 ) -> FlexMessage | None:
     """45KB 上限内に収まる FlexCarousel を段階縮退しながら生成する。"""
     tiers = (
-        (5, 110, 90),
-        (5, 50, 50),
-        (3, 40, 40),
+        (5, 110, 90, True),
+        (5, 50, 50, True),
+        (3, 40, 40, False),
     )
-    for max_cards, summary_limit, action_limit in tiers:
+    for max_cards, summary_limit, action_limit, include_sister in tiers:
         msg = _build_news_carousel(
             articles,
             theme=theme,
@@ -573,6 +611,8 @@ def _build_sized_carousel(
             max_cards=max_cards,
             summary_limit=summary_limit,
             action_limit=action_limit,
+            sister_links=sister_links,
+            include_sister_buttons=include_sister,
         )
         payload_bytes = len(msg.to_json().encode("utf-8"))
         if payload_bytes <= _LINE_FLEX_JSON_MAX_BYTES:
@@ -589,6 +629,7 @@ def send_news_to_line(
     theme: str = "",
     morning_comment: str = "",
     report_date: str = "",
+    sister_links: list[dict] | None = None,
 ) -> bool:
     """
     AI ニュースを LINE に送信するメイン関数（1通完結の FlexCarousel 優先＋テキストフォールバック）
@@ -598,6 +639,7 @@ def send_news_to_line(
         theme: 本日のテーマ（任意）
         morning_comment: 編集長コメント（任意）
         report_date: 配信日 YYYY-MM-DD（任意）
+        sister_links: 姉妹媒体リンク（任意）
 
     Returns:
         送信成功なら True
@@ -610,7 +652,9 @@ def send_news_to_line(
 
     flex_msg = None
     try:
-        flex_msg = _build_sized_carousel(articles, theme, morning_comment, report_date)
+        flex_msg = _build_sized_carousel(
+            articles, theme, morning_comment, report_date, sister_links=sister_links
+        )
     except Exception as e:
         print(f"  ⚠️ Flex Carousel 構築エラー（テキストへフォールバック）: {e}")
 

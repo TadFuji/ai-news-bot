@@ -94,6 +94,41 @@ def _safe_http_url(u: str) -> str:
     return u if u.lower().startswith(("http://", "https://")) else ""
 
 
+def _sanitize_sister_links(raw_links) -> list[dict]:
+    """姉妹媒体リンク配列を検証・正規化する（不正 URL は除外）。"""
+    if not isinstance(raw_links, list):
+        return []
+    cleaned = []
+    for item in raw_links:
+        if not isinstance(item, dict):
+            continue
+        url = _safe_http_url(item.get("url", ""))
+        if not url:
+            continue
+        name = item.get("name")
+        title = item.get("title")
+        name_s = name.strip() if isinstance(name, str) else ""
+        title_s = title.strip() if isinstance(title, str) else ""
+        if not (name_s or title_s):
+            continue
+        cleaned.append({"name": name_s, "title": title_s, "url": url})
+    return cleaned
+
+
+def _sanitize_community_signal(raw_sig) -> dict | None:
+    """記事の姉妹媒体シグナルを検証・正規化する。"""
+    if not isinstance(raw_sig, dict):
+        return None
+    label = raw_sig.get("label")
+    label_s = label.strip() if isinstance(label, str) else ""
+    if not label_s:
+        return None
+    source = raw_sig.get("source")
+    source_s = source.strip() if isinstance(source, str) else ""
+    url_s = _safe_http_url(raw_sig.get("url", ""))
+    return {"source": source_s, "label": label_s, "url": url_s}
+
+
 def _json_for_script(obj) -> str:
     """Embed JSON safely inside a <script> block (prevents </script> breakout).
 
@@ -214,6 +249,22 @@ def inject_ogp_and_prerender(docs_dir: Path):
         why = x.get("why_important", "")
         act = x.get("action_item", "")
         pu = _safe_http_url(x.get("primary_url", ""))
+        sig = _sanitize_community_signal(x.get("community_signal"))
+        sig_badge = ""
+        if sig:
+            sig_label = sig["label"]
+            sig_src = sig["source"]
+            sig_url = sig["url"]
+            if sig_url:
+                sig_badge = (
+                    f'<a class="news-community-badge" href="{attr(sig_url)}" target="_blank" '
+                    f'rel="noopener" data-community="{attr(sig_src)}">🔥 {txt(sig_label)}</a>'
+                )
+            else:
+                sig_badge = (
+                    f'<span class="news-community-badge" data-community="{attr(sig_src)}">'
+                    f'🔥 {txt(sig_label)}</span>'
+                )
         tier_badge = (
             f'<span class="news-tier" data-tier="{attr(tier)}">{txt(tier_labels[tier])}</span>'
             if tier in tier_labels
@@ -228,6 +279,7 @@ def inject_ogp_and_prerender(docs_dir: Path):
             f'<span class="news-category" data-category="{attr(cat)}">{txt(cat)}</span>'
             + tier_badge
             + (f'<span class="news-evidence" data-evidence="{attr(ev)}">{txt(ev)}</span>' if ev else "")
+            + sig_badge
             + "</div>"
             + (f'<div class="news-oneliner">💡 {txt(ol)}</div>' if ol else "")
             + (f'<div class="news-followup">🔁 続報：{txt(fu)}</div>' if fu else "")
@@ -245,6 +297,19 @@ def inject_ogp_and_prerender(docs_dir: Path):
             + "</div></article>"
         )
         cards.append(card)
+    sister_links = _sanitize_sister_links(data.get("sister_links"))
+    if sister_links:
+        link_items = "".join(
+            f'<a class="sister-link-item" href="{attr(s["url"])}" target="_blank" rel="noopener">'
+            f'🔗 {txt(s["name"] + "：" + s["title"] if s["name"] and s["title"] else (s["title"] or s["name"]))}</a>'
+            for s in sister_links
+        )
+        cards.append(
+            '<section class="sister-links-panel">'
+            '<div class="sister-links-title">📰 姉妹版 AI 深掘りレポート（note）</div>'
+            f'<div class="sister-links-list">{link_items}</div>'
+            '</section>'
+        )
     prerender = "\n" + "\n".join(cards) + "\n"
     page = _between_markers(page, "<!-- PRERENDER_START -->", "<!-- PRERENDER_END -->", prerender)
 
@@ -382,12 +447,9 @@ def build_pages():
                 continue
 
             # JSON → Pages JSON 変換
-            parsed = {
-                "updated": date_str,
-                "theme": data.get("theme", ""),
-                "morning_comment": data.get("morning_comment", ""),
-                "has_infographic": bool(has_infographic),
-                "articles": [{
+            exported_articles = []
+            for a in articles:
+                item = {
                     "title": a.get("title_ja", a.get("title", "")),
                     "category": a.get("category", "未分類"),
                     "summary": a.get("summary_ja", a.get("summary", "")),
@@ -403,7 +465,19 @@ def build_pages():
                     "deep_context": a.get("deep_context").strip() if isinstance(a.get("deep_context"), str) else "",
                     "takeaway_type": a.get("takeaway_type").strip() if isinstance(a.get("takeaway_type"), str) else "",
                     "jargon_note": a.get("jargon_note").strip() if isinstance(a.get("jargon_note"), str) else "",
-                } for a in articles]
+                }
+                sig = _sanitize_community_signal(a.get("community_signal"))
+                if sig is not None:
+                    item["community_signal"] = sig
+                exported_articles.append(item)
+
+            parsed = {
+                "updated": date_str,
+                "theme": data.get("theme", ""),
+                "morning_comment": data.get("morning_comment", ""),
+                "has_infographic": bool(has_infographic),
+                "articles": exported_articles,
+                "sister_links": _sanitize_sister_links(data.get("sister_links")),
             }
 
             date_json_path = docs_dir / f"{file_date}.json"

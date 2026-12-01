@@ -659,6 +659,7 @@ def save_morning_brief(brief):
         "theme": brief.get("theme", ""),
         "morning_comment": brief.get("morning_comment", ""),
         "articles": brief.get("articles", []),
+        "sister_links": brief.get("sister_links", []),
     }
 
     with open(json_filepath, "w", encoding="utf-8") as f:
@@ -805,6 +806,13 @@ def main():
         print("\n🚨 WARNING: Gemini API 呼び出しが全て失敗しました。")
         print("   フォールバックデータで配信を続行しますが、品質が低下しています。")
         print("   → GitHub Secrets の GOOGLE_API_KEY を確認してください。")
+
+    # 4.8. 姉妹媒体（HN / Reddit）シグナルの疎結合付与（失敗しても朝刊配信を止めない）
+    try:
+        from sister_signals import enrich_brief_with_sister_signals
+        brief = enrich_brief_with_sister_signals(brief)
+    except Exception as e:
+        print(f"  ⚠️ 姉妹媒体シグナル取得スキップ: {e}")
 
     # 5. 保存
     print("\n💾 Morning Brief を保存中...")

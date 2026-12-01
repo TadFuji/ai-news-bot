@@ -560,6 +560,63 @@
             opacity: 0.92;
         }
 
+        /* --- 姉妹媒体（HN / Reddit）話題バッジ・送客パネル --- */
+        .news-community-badge {
+            display: inline-block;
+            padding: 0.12rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-bottom: 0.35rem;
+            background: rgba(249, 115, 22, 0.16);
+            color: #fdba74;
+            border: 1px solid rgba(249, 115, 22, 0.4);
+            text-decoration: none;
+            letter-spacing: 0.03em;
+        }
+
+        a.news-community-badge:hover {
+            background: rgba(249, 115, 22, 0.26);
+        }
+
+        .sister-links-panel {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.1rem 1.35rem;
+            margin-top: 0.5rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .sister-links-title {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 0.6rem;
+        }
+
+        .sister-links-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+
+        .sister-link-item {
+            display: inline-block;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 0.88rem;
+            padding: 0.4rem 0.7rem;
+            border-radius: 6px;
+            background: rgba(15, 23, 42, 0.55);
+            border: 1px solid var(--border);
+            transition: border-color 0.15s;
+        }
+
+        .sister-link-item:hover {
+            border-color: var(--primary);
+        }
+
         /* --- カテゴリ色分け（7トラック） --- */
         .news-category[data-category="対話型AI"] {
             background: rgba(167, 139, 250, 0.18);
@@ -896,6 +953,15 @@
                     const takeawayType = typeof article.takeaway_type === 'string' ? article.takeaway_type.trim() : '';
                     const actionLabel = TAKEAWAY_LABELS[takeawayType] || '👉 今日の行動：';
                     const jargonNote = typeof article.jargon_note === 'string' ? article.jargon_note.trim() : '';
+                    const sig = (article.community_signal && typeof article.community_signal === 'object') ? article.community_signal : null;
+                    const sigLabel = sig && typeof sig.label === 'string' ? sig.label.trim() : '';
+                    const sigSource = sig && typeof sig.source === 'string' ? sig.source.trim() : '';
+                    const sigUrl = sig && typeof sig.url === 'string' && /^https?:\/\//i.test(sig.url.trim()) ? safeUrl(sig.url) : '';
+                    const communityBadgeHtml = sigLabel
+                        ? (sigUrl
+                            ? `<a class="news-community-badge" href="${esc(sigUrl)}" target="_blank" rel="noopener" data-community="${esc(sigSource)}">🔥 ${esc(sigLabel)}</a>`
+                            : `<span class="news-community-badge" data-community="${esc(sigSource)}">🔥 ${esc(sigLabel)}</span>`)
+                        : '';
                     const safeArticleUrl = safeUrl(article.url);
                     const bmKey = getBookmarkKey(article.url, article.title);
                     const isBookmarked = Boolean(bmKey && bookmarks[bmKey]);
@@ -912,6 +978,7 @@
                                 <span class="news-category" data-category="${esc(category)}">${esc(category)}</span>
                                 ${tierLabel ? `<span class="news-tier" data-tier="${esc(tier)}">${esc(tierLabel)}</span>` : ''}
                                 ${evidence ? `<span class="news-evidence" data-evidence="${esc(evidence)}">${esc(evidence)}</span>` : ''}
+                                ${communityBadgeHtml}
                             </div>
                             ${article.one_liner ? `<div class="news-oneliner">💡 ${esc(article.one_liner)}</div>` : ''}
                             ${followUp ? `<div class="news-followup">🔁 続報：${esc(followUp)}</div>` : ''}
@@ -943,6 +1010,24 @@
 
                 if (articles.length > 0 && articles.length <= 3) {
                     cardsHtml.push(renderLineCtaCard());
+                }
+
+                const sisterLinks = Array.isArray(data.sister_links)
+                    ? data.sister_links.filter(s => s && typeof s === 'object' && typeof s.url === 'string' && /^https?:\/\//i.test(s.url.trim()))
+                    : [];
+                if (sisterLinks.length > 0) {
+                    const sisterHtml = sisterLinks.map(s => {
+                        const sName = typeof s.name === 'string' ? s.name.trim() : '';
+                        const sTitle = typeof s.title === 'string' ? s.title.trim() : '';
+                        const sLabel = (sName && sTitle) ? `${sName}：${sTitle}` : (sTitle || sName || '姉妹メディア');
+                        return `<a class="sister-link-item" href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener">🔗 ${esc(sLabel)}</a>`;
+                    }).join('');
+                    cardsHtml.push(`
+                        <section class="sister-links-panel">
+                            <div class="sister-links-title">📰 姉妹版 AI 深掘りレポート（note）</div>
+                            <div class="sister-links-list">${sisterHtml}</div>
+                        </section>
+                    `);
                 }
 
                 container.innerHTML = cardsHtml.join('');

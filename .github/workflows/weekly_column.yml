@@ -49,6 +49,10 @@ jobs:
         GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
         LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
         LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
+        X_CONSUMER_KEY: ${{ secrets.X_CONSUMER_KEY }}
+        X_CONSUMER_SECRET: ${{ secrets.X_CONSUMER_SECRET }}
+        X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+        X_ACCESS_TOKEN_SECRET: ${{ secrets.X_ACCESS_TOKEN_SECRET }}
         # 同日二重配信の防止。手動実行で「今日の分をやり直す」を選んだときだけ 1
         FORCE_REDELIVER: ${{ inputs.force_redeliver && '1' || '0' }}
       run: |

@@ -7,6 +7,7 @@
 
 import io
 import os
+import re
 import time
 from datetime import datetime
 
@@ -179,8 +180,94 @@ def _add_panel_lighting(img):
     return Image.composite(lit, shaded, mask)
 
 
-def _save_for_x(png_bytes, output_path):
-    """正確な 16:9 に切り出し、X 推奨サイズへ縮小し、陰影を付けて保存する。
+_BRAND_BAND_HEIGHT = 48
+_BRAND_BG_COLOR = (15, 23, 42)      # #0F172A（濃色固定: 左上→右下陰影チェック互換）
+_BRAND_LEFT_COLOR = (248, 250, 252) # #F8FAFC
+_BRAND_RIGHT_COLOR = (148, 163, 184) # #94A3B8
+
+
+def _load_brand_font(size: int):
+    """帯描画用のフォントをロードする（Linux CI / macOS / default へ順にフォールバック）。"""
+    from PIL import ImageFont
+
+    candidates = (
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+        "/System/Library/Fonts/Helvetica.ttc",
+        "/Library/Fonts/Arial.ttf",
+        "DejaVuSans-Bold.ttf",
+        "LiberationSans-Bold.ttf",
+        "Arial.ttf",
+    )
+    for path in candidates:
+        try:
+            return ImageFont.truetype(path, size)
+        except Exception:
+            continue
+    try:
+        return ImageFont.load_default(size=size)
+    except Exception:
+        return ImageFont.load_default()
+
+
+def _format_brand_date_ascii(date_str: str) -> str:
+    """日付文字列を ASCII 表現（YYYY-MM-DD 等）に正規化する。"""
+    raw = (date_str or "").strip()
+    if not raw:
+        return ""
+    m = re.search(r"(\d{4})\D+(\d{1,2})\D+(\d{1,2})", raw)
+    if m:
+        y, mo, d = m.groups()
+        return f"{y}-{int(mo):02d}-{int(d):02d}"
+    return "".join(ch for ch in raw if ch.isascii()).strip()
+
+
+def _draw_brand_band(img, date_str: str = ""):
+    """下部 48px に濃色ブランド帯（ASCII のみ）を描画する。"""
+    from PIL import ImageDraw
+
+    w, h = img.size
+    band_top = max(0, h - _BRAND_BAND_HEIGHT)
+    draw = ImageDraw.Draw(img)
+    draw.rectangle([(0, band_top), (w, h)], fill=_BRAND_BG_COLOR)
+
+    left_font = _load_brand_font(22)
+    right_font = _load_brand_font(18)
+
+    left_text = "AI NEWS TOP 10"
+    date_ascii = _format_brand_date_ascii(date_str)
+    right_text = (
+        f"{date_ascii}  |  tadfuji.github.io/ai-news-bot/"
+        if date_ascii
+        else "tadfuji.github.io/ai-news-bot/"
+    )
+
+    def _text_y(text, font):
+        try:
+            bbox = draw.textbbox((0, 0), text, font=font)
+            th = bbox[3] - bbox[1]
+            return band_top + max(0, (_BRAND_BAND_HEIGHT - th) // 2) - bbox[1]
+        except Exception:
+            return band_top + 12
+
+    draw.text((28, _text_y(left_text, left_font)), left_text, fill=_BRAND_LEFT_COLOR, font=left_font)
+
+    try:
+        rbbox = draw.textbbox((0, 0), right_text, font=right_font)
+        rw = rbbox[2] - rbbox[0]
+    except Exception:
+        rw = len(right_text) * 10
+    draw.text(
+        (max(28, w - rw - 28), _text_y(right_text, right_font)),
+        right_text,
+        fill=_BRAND_RIGHT_COLOR,
+        font=right_font,
+    )
+    return img
+
+
+def _save_for_x(png_bytes, output_path, date_str: str = ""):
+    """正確な 16:9 に切り出し、X 推奨サイズへ縮小し、ブランド帯と陰影を付けて保存する。
 
     Gemini の 16:9 / 2K は 2752x1536（比 1.792）で厳密な 16:9 ではないため、
     無条件に縮小すると横に潰れる。先に中央で切り出してから縮小する。
@@ -200,7 +287,9 @@ def _save_for_x(png_bytes, output_path):
         keep = int(w / ratio)
         img = img.crop((0, (h - keep) // 2, w, (h - keep) // 2 + keep))
 
-    img = _add_panel_lighting(img.resize(POST_SIZE, Image.LANCZOS))
+    img = img.resize(POST_SIZE, Image.LANCZOS)
+    img = _draw_brand_band(img, date_str=date_str)
+    img = _add_panel_lighting(img)
     img.save(output_path, format="PNG", optimize=True)
     return output_path
 
@@ -217,7 +306,7 @@ def create_infographic(articles, theme="", date_str=None, output_path="x_card.pn
     if not png_bytes:
         return None
 
-    path = _save_for_x(png_bytes, output_path)
+    path = _save_for_x(png_bytes, output_path, date_str=date_str)
     print(f"🖼️ インフォグラフィックを保存: {path}")
     return path
 

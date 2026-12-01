@@ -45,13 +45,13 @@
 | **1次分析** | 07:07のStage 2内 | 上位30件の本文・表・一次URLを抽出し、Gemini で最大35件へ翻訳・分類・スコアリング・So What分析 | スコアリング済み候補 |
 | **2次キュレーション** | 07:07 | Gemini 編集キュレーション（過去7日記憶・続報リンク・確度ラベル・重複排除・10件厳選） | **朝刊 Top 10** |
 | **配信** | 07:07 | マルチチャネル同時配信 | Web / LINE / X |
-| **週刊コラム** | 日曜 09:47（schedule、遅延あり） | AIが執筆するエッセイ形式のコラム | コラム + LINE配信 |
+| **週刊コラム** | 日曜 09:47（schedule、遅延あり） | 「今週のAI通信簿」を生成・保存・配信 | コラム + LINE Flex + X スレッド |
 
 ### 配信チャネル
 
-- 🌐 **[GitHub Pages ポータル](https://tadfuji.github.io/ai-news-bot/)** — 30秒スキャン（コンパクト／フル切替）・新聞1面型階層レイアウト・全文検索アーカイブ・図解パネル・ブックマーク／1タップ共有・静的プリレンダリング対応
+- 🌐 **[GitHub Pages ポータル](https://tadfuji.github.io/ai-news-bot/)** — 30秒スキャン（コンパクト／フル切替）・新聞1面型階層レイアウト・全文検索アーカイブ・図解パネル・ブックマーク／1タップ共有・姉妹 note 連携・静的プリレンダリング対応
 - 📱 **LINE** — 1通完結の 8バブル Flex Carousel 朝刊（表紙＋Top1〜5カード＋6〜10位一覧＋Web全文＆同僚シェア、障害時はテキスト自動フォールバック）
-- 🐦 **X (Twitter)** — スレッド形式 + OGP画像カード（`X_THREAD_MODE` で切替）
+- 🐦 **X (Twitter)** — 保存導線フック付き長文 or 1ツイ目リンク排除スレッド（`X_THREAD_MODE` 切替・最終リプライで当日パーマリンク＋LINE導線）＋ PIL ブランド帯入り OGP 図解カード
 
 ---
 
@@ -145,6 +145,7 @@ ai-news-bot/
 ├── collect_rss_gemini.py       # Stage 1: 収集 + スコアリング + 1次分析
 ├── ai_client.py                # Gemini API クライアント（プロンプト設計）
 ├── curate_morning_brief.py     # Stage 2: 2次キュレーション + オーケストレーション
+├── sister_signals.py           # 姉妹媒体（HN/Reddit 日本語解説 note）公開シグナル照合（完全疎結合）
 ├── collect_ai_news.py          # xAI Grok 経由のX調査収集（実験的・未自動化）
 │
 ├── build_pages.py              # 静的サイト生成（GitHub Pages 用 JSON/HTML）

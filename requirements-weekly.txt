@@ -9,3 +9,6 @@ python-dotenv>=1.2.2
 
 # LINE Messaging API
 line-bot-sdk>=3.23.1
+
+# X (Twitter) 投稿用
+tweepy>=4.16.0,<5.0.0

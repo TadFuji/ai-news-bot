@@ -2,6 +2,28 @@
 
 最終確認: 2026-12-01。作業開始・終了時の更新ルールは [AGENTS.md](AGENTS.md)。2026-10-10の朝刊遅延と適用済み再発低減策（collection_runner など）は [automation/RECOVERY_HANDOFF.md](automation/RECOVERY_HANDOFF.md) を先に読む。現在の主起動は **時刻係（`news-clock`）、07:07 JST**、実処理はGitHub Actions。変更担当者は [AGENTS.md](AGENTS.md) に従い毎回引き継ぎを更新する。構成は [README.md](README.md)、過去の変更は [HISTORY.md](HISTORY.md)。
 
+## Batch 3（案7 X再設計・案8 導線仕上げ・案9 日曜AI通信簿・案10 姉妹連携）実装（2026-12-01）
+
+- **変更点**:
+  - **案7・案8（X 再設計＋PIL ブランド帯＋3チャネル循環導線）**: `distribute_daily.py`, `generators/infographic_maker.py`, `build_pages.py`, `docs/index.html`, `line_notifier.py`
+    - `generators/infographic_maker.py`: `POST_SIZE (1600x900)` の下端に濃色 PIL ブランド帯（`#0F172A`・ASCII のみ `AI NEWS TOP 10`＋`{date} | tadfuji.github.io/ai-news-bot/`、Ubuntu/macOS フォント自動フォールバック）を `_add_panel_lighting()` の前に合成。
+    - `distribute_daily.py`: `post_to_x_single` を保存したくなる冒頭フック＋`takeaway_type` 連動構成へ刷新し、リプライ欄に当日パーマリンク（`?json=YYYY-MM-DD.json`）と LINE 導線（`https://lin.ee/gTGnitS`）を案内。`post_to_x_thread` は 1ツイ目からリンクを完全除去し、270字途中切断ゼロの自動分割＋最終リプライのみに当日 URL・LINE 導線を配置。
+  - **案9（日曜「今週のAI通信簿」＋LINE カード化＋日曜 X 非ブロッキング展開）**: `generate_weekly_column.py`, `.github/workflows/weekly_column.yml`, `requirements-weekly.txt`
+    - 週刊コラムプロンプトを「今週のAI通信簿」形式（今週の総括・ベスト/ワースト動向・来週の注目点）へ刷新。
+    - LINE 配信を 1通完結の Flex カード化（45KB 超は縮退、タイムアウト時は非再送、非タイムアウトエラー/構築失敗時は既存テキストへ自動フォールバック）。
+    - `.github/workflows/weekly_column.yml` へ X 4シークレット、`.github/workflows/weekly_column.yml` 用 `requirements-weekly.txt` へ `tweepy` を追加し、日曜 3〜4連 X スレッド自動展開を追加（X 鍵未設定・失敗時は警告のみで全体配信を止めない非ブロッキング設計）。
+  - **案10（姉妹媒体連携・完全疎結合）**: 新規 `sister_signals.py`, `curate_morning_brief.py`, `build_pages.py`, `docs/index.html`, `line_notifier.py`
+    - 追加シークレット不要な公開情報源（`https://note.com/fujikawa/rss`・公開 note v3 API・`TadFuji/reddit-note-drop` 補助参照、2MB 受信上限・各5秒/全体10秒タイムアウト、失敗時は空返却）から Hacker News / Reddit 日本語解説の注目話題を取得。
+    - URL 完全一致またはトークン3語以上＋具体語1語以上一致で `community_signal` バッジを付与し、朝刊トップに姉妹 note 送客枠 `sister_links` を掲載（`esc()` / `safeUrl()` / `_safe_http_url()` で安全出力）。
+- **バックアップ**: `.backups/2026-12-01_phase_c_pre_edit/`（全10案はフェーズA `5b4ed38` → 案4+B `4bc79a2` → Batch 3 の 3コミット構成）
+- **検証結果**: `pytest` 220 passed + 7 subtests、`ruff check . --select E9,F63,F7,F82` exit 0、`git diff --check` exit 0、Python 3.11.15 `ast.parse` 0エラー、Claude Sonnet 5.5 独立検証OK（技術的高・中指摘なし）。
+- **未完了・次の手順**:
+  - **`git push` 前に藤川さんの明示承認が必要な2点**:
+    1. **案4**: `ai_client.py` / `curate_morning_brief.py` における読者像変更（`CLAUDE.md` 方針）。
+    2. **案9**: `.github/workflows/weekly_column.yml` への X 4シークレット追加＋`requirements-weekly.txt` への `tweepy` 追加による日曜 X 新規投稿の開始（`CLAUDE.md` 方針）。
+  - **push 後の確認事項**: 日次 `usage/` 費用（フェーズA+B合算で月約700〜900円見込み）、LINE Flex 実着信、姉妹バッジ的中率、日曜「今週のAI通信簿」の LINE Flex・X スレッド実投稿を確認する。
+- **元に戻す方法**: `git revert <今回のcommit SHA>`（全10案を戻す場合は `4bc79a2`・`5b4ed38` も順に revert）。
+
 ## 案4＋フェーズB（案5 Web刷新・案6 LINEカード化）実装（2026-12-01）
 
 - **変更点**:
