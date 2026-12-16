@@ -33,6 +33,9 @@ from dedup import (
     dedup_articles,
 )
 from automation.collection_runner import collect_in_subprocess
+from news_history import history_line
+from reader_feedback import private_report, break_ties
+from editorial_review import review_selection, editorial_rules, valid_header
 
 load_dotenv()
 
@@ -41,7 +44,7 @@ DOCS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs")
 EVIDENCE_LEVELS = ("公式発表", "実測・論文", "報道", "未検証の主張")
 EDITORIAL_TIERS = ("lead", "standard", "quick")
 TAKEAWAY_TYPES = ("try_prompt", "benchmark_or_cost", "watch_point")
-_INTERNAL_ARTICLE_KEYS = ("_past_match", "_priority_score", "_relevance", "primary_urls")
+_INTERNAL_ARTICLE_KEYS = ("_past_match", "_priority_score", "_relevance", "primary_urls", "_source_text", "full_text")
 _DATE_PATTERN = re.compile(r"(?<!\d)\d{4}-\d{2}-\d{2}(?!\d)")
 
 
@@ -141,6 +144,8 @@ def get_recent_brief_articles(days=7, docs_dir=None, now=None):
                     "url": article.get("url", ""),
                     "summary": article.get("summary") or article.get("summary_ja") or "",
                     "theme": theme,
+                    "access": article.get("access") or {},
+                    "service": article.get("service") or "",
                 })
         except Exception as e:
             print(f"  ⚠️ Skip {filepath}: {e}")
@@ -188,17 +193,11 @@ def _is_follow_up_grounded(
 
 def sanitize_curated_articles(articles, candidates, past_articles=None):
     """モデル出力・補完後・フォールバック後の記事を検証・正規化し、内部作業キーを除去する。"""
-    known_primary_urls: set[str] = set()
     cand_by_url: dict[str, dict] = {}
     for cand in candidates or []:
         cand_url_norm = _normalize_url_compare(cand.get("url", ""))
         if cand_url_norm and cand_url_norm not in cand_by_url:
             cand_by_url[cand_url_norm] = cand
-        for raw_u in cand.get("primary_urls") or []:
-            if isinstance(raw_u, str):
-                u = raw_u.strip()
-                if u.startswith(("http://", "https://")):
-                    known_primary_urls.add(u)
 
     valid_past_dates = {
         p.get("date", "") for p in (past_articles or []) if isinstance(p, dict) and p.get("date")
@@ -216,7 +215,7 @@ def sanitize_curated_articles(articles, candidates, past_articles=None):
         article_url_norm = _normalize_url_compare(cleaned.get("url", ""))
         if (
             pu.startswith(("http://", "https://"))
-            and pu in known_primary_urls
+            and pu in {u.strip() for u in cand_by_url.get(article_url_norm, {}).get("primary_urls") or [] if isinstance(u, str)}
             and _normalize_url_compare(pu) != article_url_norm
         ):
             cleaned["primary_url"] = pu
@@ -356,6 +355,8 @@ def curate_with_gemini(candidates, past_articles=None):
         primary_urls = a.get("primary_urls") or []
 
         extra_lines = ""
+        if a.get("_source_text"):
+            extra_lines += "\n照合用原文: " + a["_source_text"][:480]
         if isinstance(past_match, dict) and past_match.get("date"):
             pm_date = past_match.get("date", "")
             pm_title = past_match.get("title", "")
@@ -383,7 +384,7 @@ URL: {url}{extra_lines}
             p_date = p.get("date", "")
             p_title = (p.get("title") or p.get("title_ja") or "").strip()
             if p_date and p_title:
-                past_lines.append(f"- {p_date}: {p_title}")
+                past_lines.append(history_line(p, candidates))
         if past_lines:
             past_block = "\n".join(past_lines)
             past_section = f"過去7日間の既報タイトル一覧（最大70件）:\n{past_block}\n\n"
@@ -430,11 +431,13 @@ URL: {url}{extra_lines}
 - **evidence_level**: 記事の根拠の強さに応じて `公式発表`, `実測・論文`, `報道`, `未検証の主張` の4択から1つを選択。未査読プレプリントや煽り・伝聞（「証明と主張」等）は `未検証の主張` とし、`summary_ja` 内に査読・第三者検証が未了である旨の留保を明記してください。
 - **primary_url**: 二次報道記事で、候補の `一次リンク候補` に該当する公式発表・論文・GitHub がある場合のみ、その URL をそのまま1つ転記してください（推測・改変禁止、該当なしや空の場合は ""）。
 
+{editorial_rules()}
+
 ## Step 4: 今朝の一言
 読者が最初に読む「編集長コメント」を40文字以内で作成してください。
 トーンは、信頼感のある落ち着いた口調で。例:「エージェント技術、ついに"使える段階"へ」
 
-{writing_rules('日本語で書くすべての値（theme、morning_comment、title_ja、summary_ja、deep_context、one_liner、why_important、action_item、jargon_note、follow_up_of）')}
+{writing_rules('日本語で書くすべての値（theme、morning_comment、title_ja、summary_ja、deep_context、one_liner、why_important、action_item、jargon_note、follow_up_of、rank_reason）')}
 ## 出力ルール（厳守）
 - 出力テキストに**特定の年齢層（「40代」「30代」等）を絶対に記載しないでください**。読者層を限定する表現は不要です。
 - 読者の職種や利用シーンを過度に狭めず、実務・開発・調査・個人利用のいずれにも通じる表現にしてください。
@@ -454,6 +457,9 @@ URL: {url}{extra_lines}
     curated_article_schema = types.Schema(
         type=types.Type.OBJECT,
         properties={
+            "rank_reason": types.Schema(type=types.Type.STRING, description="この記事を上位に推す理由。60字以内の編集部の見解"),
+            "access_quote": types.Schema(type=types.Type.STRING, description="主機能の提供条件の原文を連続で抜粋。最大240字。"),
+            "service": types.Schema(type=types.Type.STRING, description="製品の場合だけ原文のサービス名をそのまま転記"),
             "title_ja": types.Schema(type=types.Type.STRING, description="日本語タイトル"),
             "summary_ja": types.Schema(type=types.Type.STRING, description="日本語要約"),
             "one_liner": types.Schema(
@@ -568,6 +574,7 @@ URL: {url}{extra_lines}
                 result.get("articles", []),
                 {a.get("url", "") for a in candidates},
             )
+            original_urls = [a.get("url") for a in curated_articles]
             result["articles"] = curated_articles
             elapsed = time.time() - start
             print(f"✅ 2次キュレーション完了（{elapsed:.1f}秒）")
@@ -602,9 +609,15 @@ URL: {url}{extra_lines}
                 result.get("articles", []), candidates, past_articles=past_articles
             )
 
+            result["articles"] = review_selection(
+                result["articles"], candidates, past_articles, sanitize_curated_articles
+            )
+            if not valid_header(result, original_urls, candidates):
+                result["theme"] = "本日のAI注目ニュース"
+                result["morning_comment"] = ""
             final_count = len(result.get('articles', []))
             if final_count < 10:
-                print(f"   ⚠️ 候補不足: 最終 {final_count} 件（候補全体が{len(candidates)}件のため）")
+                print(f"   ⚠️ 照合後の掲載数: {final_count} 件（元候補 {len(candidates)} 件）")
             else:
                 print(f"   ✅ 最終選定: {final_count} 件（10件保証達成）")
             return result
@@ -640,7 +653,7 @@ URL: {url}{extra_lines}
     return {
         "theme": "本日のAI注目ニュース",
         "morning_comment": "本日の重要ニュースをお届けします",
-        "articles": fallback_articles,
+        "articles": review_selection(fallback_articles, candidates, past_articles, sanitize_curated_articles),
         "_fallback": True,
     }
 
@@ -789,6 +802,9 @@ def main():
     past_articles = get_recent_brief_articles(days=7)
     candidates = annotate_past_overlaps(candidates, past_articles)
 
+    _, preferred = private_report(DOCS_DIR, datetime.datetime.now(JST).date())
+    candidates = break_ties(candidates, preferred)
+
     # 4. Gemini 2次キュレーション
     print("\n🧠 2次キュレーション実行中...")
     if past_articles:
@@ -796,9 +812,9 @@ def main():
     else:
         brief = curate_with_gemini(candidates)
 
-    if not brief:
-        print("❌ キュレーション失敗。終了します。")
-        return
+    if not brief or not brief.get("articles"):
+        print("❌ 検査を通った記事がないため、配信前に停止します。")
+        sys.exit(1)
 
     # 4.5. Gemini 完全失敗時の警告
     is_degraded = brief.get("_fallback", False)

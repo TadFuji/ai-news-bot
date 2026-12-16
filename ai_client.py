@@ -75,6 +75,12 @@ def is_fatal_key_error(exc: Exception, *, use_flex: bool) -> bool:
     return (not use_flex) and ("INVALID_ARGUMENT" in msg)
 
 
+def source_excerpt(article):
+    """Keep the same evidence as stage 1 only in private, temporary candidates."""
+    body = article.get("full_text") or article.get("summary") or ""
+    return ((article.get("title") or "")[:240] + "\n" + body[:1500]).strip()
+
+
 def process_with_gemini(
     articles: list[dict],
     max_articles: int = STAGE1_OUTPUT_MAX_ARTICLES,
@@ -266,6 +272,7 @@ Stage 2 編集用の一次選別のため、`summary_ja` は100〜140字を目�
                 idx = result.get("index", 1) - 1
                 if 0 <= idx < len(target_articles):
                     article = target_articles[idx].copy()
+                    article["_source_text"] = source_excerpt(article)
                     article.pop("full_text", None)  # 本文は保存しない（出力JSON肥大化防止・primary_urls は保持）
                     article["title_ja"] = result.get("title_ja", article.get("title", ""))
                     article["summary_ja"] = result.get("summary_ja", "要約なし")
@@ -305,6 +312,7 @@ Stage 2 編集用の一次選別のため、`summary_ja` は100〜140字を目�
     fallback = []
     for a in target_articles[:max_articles]:
         ac = a.copy()
+        ac["_source_text"] = source_excerpt(ac)
         ac.pop("full_text", None)  # 本文は保存しない（出力JSON肥大化防止・primary_urls は保持）
         if isinstance(ac.get('published'), datetime.datetime):
             ac['published'] = ac['published'].isoformat()

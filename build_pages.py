@@ -222,6 +222,19 @@ def inject_ogp_and_prerender(docs_dir: Path):
     )
     page = _between_markers(page, "<!-- OGP_START -->", "<!-- OGP_END -->", ogp)
 
+    # Refresh the visible summary together with the cards, including on corrections.
+    theme_html = '<section id="today-theme"></section>'
+    if theme or comment:
+        theme_html = (
+            '<section id="today-theme" class="today-theme">'
+            '<div class="theme-label">☀️ 今日のテーマ</div>'
+            + (f'<div class="theme-title">{txt(theme)}</div>' if theme else "")
+            + (f'<div class="theme-comment">{txt(comment)}</div>' if comment else "")
+            + '</section>'
+        )
+    page = re.sub(r'<section id="today-theme"[^>]*>.*?</section>', lambda _: theme_html,
+                  page, count=1, flags=re.DOTALL)
+
     # --- 記事カードの静的プリレンダリング ---
     takeaway_labels = {
         "try_prompt": "🧪 試してみる：",
@@ -469,6 +482,9 @@ def build_pages():
                 sig = _sanitize_community_signal(a.get("community_signal"))
                 if sig is not None:
                     item["community_signal"] = sig
+                for key in ("previous_date", "previous_summary", "service", "access", "reaction", "mini_lesson", "comparison", "editor_reason"):
+                    if a.get(key):
+                        item[key] = a[key]
                 exported_articles.append(item)
 
             parsed = {

@@ -1,0 +1,42 @@
+#headlines:not(:empty), .edition-box {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    padding: 1rem 1.2rem;
+    margin: 0 0 1.4rem;
+    overflow-wrap: anywhere;
+}
+#headlines h2, .edition-box h3 {
+    font-size: .9rem;
+    color: var(--accent);
+    margin-bottom: .35rem;
+}
+#headlines a {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding: .6rem 0;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 1rem;
+}
+#headlines a + a { border-top: 1px solid var(--border); }
+#headlines span { flex: 0 0 2ch; white-space: nowrap; font: bold .9rem monospace; color: var(--accent); }
+#headlines a:hover, .edition-box a { color: var(--accent); text-decoration: underline; }
+.news-card { scroll-margin-top: 1.2rem; }
+.compact-mode .news-card:not(.expanded) .edition-box { display: none; }
+
+.edition-box { margin: .9rem 0; font-size: .94rem; }
+.edition-box small, .service-terms dt { color: #bccadc; }
+.service-terms { display: grid; grid-template-columns: 5em minmax(0, 1fr); gap: .2rem; margin-bottom: .55rem; }
+.service-terms dd { margin: 0; }
+.lesson-text { white-space: pre-line; margin-bottom: .7rem; user-select: text; }
+.edition-box button { min-height: 44px; white-space: normal; }
+
+.compare { border-collapse: collapse; table-layout: fixed; width: 100%; margin: .5rem 0; font-size: .88rem; }
+.compare th, .compare td { padding: .55rem .3rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.compare th:first-child { width: 24%; }
+@media (max-width: 480px) {
+    .edition-box { padding: .8rem; }
+    .compare th, .compare td { padding: .4rem .15rem; font-size: .8rem; }
+}

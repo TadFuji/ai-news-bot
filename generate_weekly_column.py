@@ -29,6 +29,8 @@ from linebot.v3.messaging import (
 import line_notifier
 from line_notifier import send_to_line
 from config import JST, GEMINI_MODEL
+from weekly_followup import followup_section
+from reader_feedback import private_report
 from ai_client import (
     GENAI_TIMEOUT_MS,
     build_gemini_text_config,
@@ -533,6 +535,15 @@ def main():
         print("❌ コラムの生成に失敗しました。")
         sys.exit(1)
     
+    followups = followup_section(DOCS_DIR, datetime.now(JST).date())
+    if followups:
+        column_text += "\n\n" + followups
+
+    totals, _ = private_report(DOCS_DIR, datetime.now(JST).date())
+    if sum(totals.values()) >= 30:
+        column_text += (f"\n\n直近7日間の反応　役に立った {totals['useful']}件、"
+                        f"後で試したい {totals['try']}件、もっと知りたい {totals['more']}件")
+
     # LINE用フォーマット
     header = "☕ 日曜版：AIウィークリーコラム\n\n"
     full_msg = header + column_text

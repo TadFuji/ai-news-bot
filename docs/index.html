@@ -13,14 +13,14 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AI ニュース TOP10">
 <meta property="og:title" content="自律操作の無料化と実務自動化 | AI ニュース TOP10">
-<meta property="og:description" content="PC操作や動画編集の自動化が無料・OSSで広がり、実務導入の差が鮮明に。 本日のトップ: Mac版GeminiのPC操作が無料化">
+<meta property="og:description" content="PC操作や動画編集の自動化が無料・OSSで広がり、実務導入の差が鮮明に。【訂正】1・4・7位の提供条件、公開時期、調査指標の説明を修正しました。 本日のトップ: Mac版GeminiのPC操作、個人向けに英語で無料提供">
 <meta property="og:image" content="https://tadfuji.github.io/ai-news-bot/ogp_card.jpg">
 <meta property="og:url" content="https://tadfuji.github.io/ai-news-bot/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="自律操作の無料化と実務自動化 | AI ニュース TOP10">
-<meta name="twitter:description" content="PC操作や動画編集の自動化が無料・OSSで広がり、実務導入の差が鮮明に。">
+<meta name="twitter:description" content="PC操作や動画編集の自動化が無料・OSSで広がり、実務導入の差が鮮明に。【訂正】1・4・7位の提供条件、公開時期、調査指標の説明を修正しました。">
 <meta name="twitter:image" content="https://tadfuji.github.io/ai-news-bot/ogp_card.jpg">
-<meta name="description" content="PC操作や動画編集の自動化が無料・OSSで広がり、実務導入の差が鮮明に。 世界のAIニュースを毎朝日本語で厳選してお届け。">
+<meta name="description" content="PC操作や動画編集の自動化が無料・OSSで広がり、実務導入の差が鮮明に。【訂正】1・4・7位の提供条件、公開時期、調査指標の説明を修正しました。 世界のAIニュースを毎朝日本語で厳選してお届け。">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"AI ニュース TOP10 — 自律操作の無料化と実務自動化","itemListElement":[{"@type":"ListItem","position":1,"name":"Mac版GeminiのPC操作、日本を含む対象国で英語による無料提供を開始","url":"https://www.theverge.com/ai-artificial-intelligence/1057060/google-gemini-mac-computer-use-free"},{"@type":"ListItem","position":2,"name":"DeepSeek V4.1 Flash 1214、ハッキング性能とコストで競合を上回る","url":"https://the-decoder.com/deepseeks-newest-model-beat-rivals-on-hacking-performance-and-price/"},{"@type":"ListItem","position":3,"name":"GitHub Copilot Fusionによる自動モデル選択の仕組みとコスト効果","url":"https://zenn.dev/headwaters/articles/github-copilot-fusion-2026"},{"@type":"ListItem","position":4,"name":"HeyGenの動画編集OSS「HyperFrames」が更新、タイムラインの取り込み形式を公開","url":"https://pc.watch.impress.co.jp/docs/news/2165121.html"},{"@type":"ListItem","position":5,"name":"Nvidia、米国の輸出規制監視強化を受け中国向けAIチップ4種の出荷を停止","url":"https://www.scmp.com/tech/tech-war/article/3378176/nvidia-halts-shipments-four-ai-chip-models-china-amid-us-export-scrutiny-sources"},{"@type":"ListItem","position":6,"name":"Apple Intelligenceが中国本土で提供開始、Alibaba Qwenを統合","url":"https://technode.com/2026/12/15/apple-intelligence-launches-in-china-with-alibaba-qwen-integration/"},{"@type":"ListItem","position":7,"name":"OpenAIの企業調査、利用者1人あたりの出力トークン数に8.1倍の差","url":"https://openai.com/index/enterprise-ai-in-2027"},{"@type":"ListItem","position":8,"name":"S.RIDE開発チームが実践する、個人利用を超えたマルチAI協働アーキテクチャ","url":"https://zenn.dev/rannte/articles/d94ef58cd74a6b"},{"@type":"ListItem","position":9,"name":"Amazon Bedrock AgentCore、Guardrails連携によるポリシー制御を強化","url":"https://aws.amazon.com/blogs/machine-learning/introducing-support-for-new-effects-with-amazon-bedrock-guardrails-in-amazon-bedrock-agentcore-policy-authoring/"},{"@type":"ListItem","position":10,"name":"NVIDIA、表形式データの文脈内学習を可能にするオープンモデル「Kumo-Labs TLP」公開","url":"https://huggingface.co/blog/nvidia/nvidia-kumo-labs-tabular-language-prediction-model"}]}</script>
 <!-- OGP_END -->
     <style>
@@ -737,6 +737,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="editorial.css">
 </head>
 
 <body>
@@ -754,6 +755,8 @@
             <a href="archive.html">過去検索・アーカイブ</a>
             <a href="feed.xml">RSS</a>
         </nav>
+
+        <section id="headlines" aria-label="今朝の注目ニュース"></section>
 
         <div class="mode-bar" id="mode-bar">
             <button type="button" class="mode-btn" data-mode="compact">⚡ 30秒スキャン</button>
@@ -798,6 +801,7 @@
         </footer>
     </div>
 
+    <script src="editorial.js"></script>
     <script>
         const BOOKMARK_KEY = 'ai_news_bookmarks_v1';
         const TIER_LABELS = { lead: '注目・深掘り', quick: '速報' };
@@ -1045,6 +1049,10 @@
                 setupFilters();
                 setupModeBar(container);
                 setupCardInteractions(container);
+                if (typeof window.renderEditorial === 'function') {
+                    try { window.renderEditorial(data, container); }
+                    catch (err) { console.warn('追加欄の表示を省略しました', err); }
+                }
             } catch (e) {
                 const container = document.getElementById('news-container');
                 if (container) {

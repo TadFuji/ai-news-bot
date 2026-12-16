@@ -21,7 +21,7 @@ LINE_ADD_URL = "https://lin.ee/gTGnitS"
 
 # X の長文投稿の結び（2026-10-21 藤川さんの依頼）。いいねとフォローを売り込まずに頼む
 X_CLOSING = (
-    "今日の10件がお役に立てば、いいねをいただけると励みになります。"
+    "今日のニュースがお役に立てば、いいねをいただけると励みになります。"
     "毎朝お届けしていますので、よろしければフォローしていただけると嬉しいです。"
 )
 
@@ -121,13 +121,13 @@ def post_to_x_single(articles, theme="", morning_comment="", report_date="", sis
         header_lines = [f"【AI NEWS TOP 10 🚀 {clean_date}】"]
     else:
         header_lines = ["【AI NEWS TOP 10 🚀 デイリーダイジェスト】"]
+    header_lines.append(_headlines(target_articles, 48))
     if morning_comment:
         header_lines.append(morning_comment.strip())
     if theme:
         header_lines.append(f"本日のテーマ：{theme.strip()}")
-    top1_lead = (target_articles[0].get("one_liner") or "").strip()
-    if top1_lead:
-        header_lines.append(f"💡 最注目：{top1_lead}")
+    if target_articles[0].get("editor_reason"):
+        header_lines.append("編集長の視点　" + target_articles[0]["editor_reason"])
     header_text = "\n".join(header_lines) + "\n\n"
 
     daily_web_url = build_daily_web_url(report_date)
@@ -135,7 +135,7 @@ def post_to_x_single(articles, theme="", morning_comment="", report_date="", sis
     reply_lines = [
         "🔍 ここから先が、本編です。",
         "",
-        "10件の詳しい背景・一次リンク・過去アーカイブはウェブ版へまとめています。",
+        f"{len(target_articles)}件の詳しい背景・一次リンク・過去アーカイブはウェブ版へまとめています。",
         "",
         f"▼ 本日の全文・背景解説はこちら\n{daily_web_url}",
         "",
@@ -277,6 +277,8 @@ def _format_thread_article_block(rank, article):
 
     head = f"{rank}. 💡 {one_liner}" if one_liner else f"{rank}. {title}"
     parts = [head]
+    if rank == 1 and article.get("editor_reason"):
+        parts.append("編集長の視点　" + _truncate(_strip_urls(article["editor_reason"]), 64))
     if one_liner and title and title != one_liner:
         parts.append(_truncate(title, 65))
     if summary:
@@ -329,46 +331,31 @@ def _pack_thread_tweets(blocks, max_chars=270):
     return tweets
 
 
+def _headlines(articles, limit):
+    lines = ["今朝の3大ニュース" if len(articles) >= 3 else "今朝の注目ニュース"]
+    for i, a in enumerate(articles[:3], 1):
+        raw = a.get("one_liner") or a.get("title_ja") or a.get("title") or ""
+        short = _strip_urls(" ".join(raw.split()))
+        if short:
+            lines.append(f"{i}. {_truncate(short, limit)}")
+    return "\n".join(lines)
+
+
 def _build_thread_hook(target_articles, theme="", morning_comment="", hashtags=""):
-    """1ツイ目（URL 一切なし）を 270 字以内で安全生成する。"""
-    lead_raw = ""
-    if target_articles:
-        lead_raw = target_articles[0].get("one_liner") or target_articles[0].get("title_ja", "")
-    lead = _strip_urls(lead_raw)
-    mc = _strip_urls(morning_comment)
-    th = _strip_urls(theme)
-    cue = "👇 1〜10位の要点をスレッドで解説"
-    tail = f"{cue}\n{hashtags}" if hashtags else cue
-
-    candidates = []
-    if mc:
-        candidates.append(mc)
-    if th:
-        candidates.append(f"本日のテーマ：{th}")
-    if lead:
-        candidates.append(f"💡 {lead}")
-
-    chosen = []
-    for line in candidates:
-        trial = "\n\n".join(chosen + [line, tail])
-        if len(trial) <= 270:
-            chosen.append(line)
-        elif not chosen:
-            # 先頭行すら長い場合は残余枠に合わせて文/文字境界で短縮
-            room = 270 - len(tail) - 2
-            if room >= 20:
-                chosen.append(_truncate(line, room))
-            break
-
-    hook = "\n\n".join(chosen + [tail]) if chosen else tail
-    return _truncate(hook, 270)
+    """上位3件を優先。全角のみでも収まるよう文字数に余裕を持たせる。"""
+    tail = _truncate(_strip_urls(hashtags), 26)
+    lead = _headlines(target_articles, 22)
+    caption = _strip_urls(morning_comment or theme)
+    if caption and len(lead) + len(caption) + len(tail) <= 131:
+        lead += "\n\n" + caption
+    return (lead + "\n\n" + tail).strip()
 
 
 def _build_thread_final_reply(report_date="", sister_links=None):
     """最終リプライ用のリンク集約ツイートを 270 字以内で組み立てる。"""
     daily_url = build_daily_web_url(report_date)
     base_lines = [
-        f"▶ 全10件の全文・背景解説\n{daily_url}",
+        f"▶ 今日の全文・背景解説\n{daily_url}",
         f"▶ 毎朝届く LINE 友だち追加\n{LINE_ADD_URL}",
     ]
     base_text = "\n\n".join(base_lines)

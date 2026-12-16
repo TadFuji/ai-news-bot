@@ -4,7 +4,7 @@
 姉妹媒体（Hacker News 日本語解説 / Reddit 日本語解説 on note.com）の疎結合シグナル取得。
 
 - 追加の認証情報なしで公開 RSS（https://note.com/fujikawa/rss）および
-  公開 note API v3（https://note.com/api/v3/notes/{note_id}）のみを参照する。
+  公開 note API v3 を参照する。反応の確認には discussion.py の固定 API を使う。
 - SSRF 防止のため外部任意 URL へは一切アクセスせず、note_id は正規表現で検証する。
 - ネットワーク障害・パース失敗・時間予算超過時は空結果を返し、朝刊配信を絶対に止めない。
 """
@@ -328,6 +328,8 @@ def enrich_brief_with_sister_signals(
         ]
         sister_items = signals.get("items") or []
 
+        from discussion import reaction
+        deadline = time.monotonic() + 3.0
         enriched_articles = []
         for art in brief.get("articles") or []:
             if not isinstance(art, dict):
@@ -337,6 +339,12 @@ def enrich_brief_with_sister_signals(
             sig = match_community_signal(art_copy, sister_items)
             if sig and sig.get("label"):
                 art_copy["community_signal"] = sig
+                try:
+                    comment = reaction(art_copy, sister_items, _normalize_url, deadline)
+                    if comment:
+                        art_copy["reaction"] = comment
+                except Exception:
+                    pass  # 反応を確認できない場合はバッジのみ残す
             enriched_articles.append(art_copy)
 
         out = dict(brief)

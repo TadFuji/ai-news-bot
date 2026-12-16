@@ -1,6 +1,16 @@
 # handoff.md — AIニュースの引き継ぎ
 
-最終確認: 2026-12-01。作業開始・終了時の更新ルールは [AGENTS.md](AGENTS.md)。2026-10-10の朝刊遅延と適用済み再発低減策（collection_runner など）は [automation/RECOVERY_HANDOFF.md](automation/RECOVERY_HANDOFF.md) を先に読む。現在の主起動は **時刻係（`news-clock`）、07:07 JST**、実処理はGitHub Actions。変更担当者は [AGENTS.md](AGENTS.md) に従い毎回引き継ぎを更新する。構成は [README.md](README.md)、過去の変更は [HISTORY.md](HISTORY.md)。
+最終確認: 2026-12-16。作業開始・終了時の更新ルールは [AGENTS.md](AGENTS.md)。2026-10-10の朝刊遅延と適用済み再発低減策（collection_runner など）は [automation/RECOVERY_HANDOFF.md](automation/RECOVERY_HANDOFF.md) を先に読む。現在の主起動は **時刻係（`news-clock`）、07:07 JST**、実処理はGitHub Actions。変更担当者は [AGENTS.md](AGENTS.md) に従い毎回引き継ぎを更新する。構成は [README.md](README.md)、過去の変更は [HISTORY.md](HISTORY.md)。
+
+## 2026-12-16 09:30 JST　AIニュースTOP10の改善
+
+- 12月10〜16日の朝刊を点検し、既報数値の再掲、更新と初公開、利用量と生産性、日本向け提供と日本語対応の混同を減らすため、選定後の原文照合と続報判定を追加。詳細は [README の照合と読者向けの追加欄](README.md#照合と読者向けの追加欄2026-12-16) を参照。
+- `ai_client.py`、`curate_morning_brief.py`、`news_history.py`、`editorial_review.py`、`service_terms.py` が候補を処理。既存の生成呼び出しを使う。原文抜粋や追加の出力項目によるトークン差は未測定。照合後に0件なら保存・配信前に停止する。
+- `build_pages.py`、`docs/index.html`、`docs/editorial.*`、`distribute_daily.py`、`line_notifier.py` で上位3件と1位の理由を表示。`daily_extras.py` の実習と比較表、`sister_signals.py`・`discussion.py` のコメント案内をWebに追加。12月16日の訂正（7fe7684）を維持し、最新JSONから共有用説明を再生成。次号のビルドで静的なテーマとコメントも更新する。既存の配信記録・公開JSON・時刻・ワークフローは変更なし。
+- `generate_weekly_column.py` と `weekly_followup.py` に日曜の追跡欄を追加。`feedback_local.py` と `reader_feedback.py` は試験専用。依頼どおり集計先は非公開。公開環境に投票先・集計DB・新しい鍵を設定しない。
+- 検証用コピーで pytest 244件とサブテスト7件、CI相当のRuff、JavaScript構文検査に合格。Chromeで320・390・1280px、見出し移動・保存・実習コピー、ローカル投票、公開用の投票非表示を確認。外部送信は模擬。独立レビューの重大指摘を修正し、回帰テストを追加。
+- 次回は日次実行で掲載数・原文照合後の差し替え・LINE/X結果と使用量を確認し、日曜は追跡欄を確認する。実配信や再送による試験はしていない。
+- 復旧時は作業コピーの `.backups/production-7fe7684/` を参照し、`feat: improve daily AI Top 10 editorial checks and reader tools` の変更を git revert する。日次更新と重なるHTMLは最新号の内容を維持して再生成し、配信済みデータを巻き戻さない。
 
 ## Batch 3（案7 X再設計・案8 導線仕上げ・案9 日曜AI通信簿・案10 姉妹連携）実装（2026-12-01）
 

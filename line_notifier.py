@@ -207,6 +207,8 @@ def _build_news_carousel(
                 FlexText(text=f"{idx}. {_clip_text(headline, 60)}", size="xs", color="#222222", wrap=True, margin="sm")
             )
     if top3_lines:
+        label = "今朝の3大ニュース" if len(top3_lines) == 3 else "今朝の注目ニュース"
+        cover_contents.append(FlexText(text=label, weight="bold", size="sm", color="#155448", margin="md"))
         cover_contents.extend(top3_lines)
     else:
         cover_contents.append(
@@ -224,7 +226,7 @@ def _build_news_carousel(
                         style="primary",
                         color="#1DB446",
                         height="sm",
-                        action=URIAction(label="Webで全10件を読む", uri=report_url),
+                        action=URIAction(label=f"Webで全{min(10, len(articles))}件を読む", uri=report_url),
                     )
                 ],
             ),
@@ -275,6 +277,13 @@ def _build_news_carousel(
             body_contents.append(
                 FlexText(text=_clip_text(summary, summary_limit), size="xs", color="#666666", wrap=True, margin="sm")
             )
+        if rank == 1 and a.get("editor_reason"):
+            body_contents.append(FlexText(text="編集長の視点　" + _clip_text(a["editor_reason"], 80),
+                                         size="xs", color="#155448", wrap=True, margin="sm"))
+        if a.get("access"):
+            terms = " · ".join(f"{k} {v}" for k, v in a["access"].items() if v != "未確認")
+            if terms:
+                body_contents.append(FlexText(text=_clip_text(terms, 100), size="xs", color="#155448", wrap=True, margin="sm"))
         if action_item:
             takeaway_label = _TAKEAWAY_LABELS.get(takeaway_type, "👉 今日の一手")
             body_contents.append(
@@ -336,7 +345,7 @@ def _build_news_carousel(
             list_contents.append(
                 FlexText(text=f"{rank}. {_clip_text(headline, 50)}", size="xs", color="#222222", wrap=True, margin="sm")
             )
-        more_label = "Webで6〜10位を読む" if max_cards == 5 else "Webで続きを読む"
+        more_label = f"Webで6〜{end_rank}位を読む" if max_cards == 5 and end_rank > 6 else "Webで続きを読む"
         bubbles.append(
             FlexBubble(
                 size="kilo",
