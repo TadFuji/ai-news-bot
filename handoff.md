@@ -2,6 +2,16 @@
 
 最終確認: 2026-12-16。作業開始・終了時の更新ルールは [AGENTS.md](AGENTS.md)。2026-10-10の朝刊遅延と適用済み再発低減策（collection_runner など）は [automation/RECOVERY_HANDOFF.md](automation/RECOVERY_HANDOFF.md) を先に読む。現在の主起動は **時刻係（`news-clock`）、07:07 JST**、実処理はGitHub Actions。変更担当者は [AGENTS.md](AGENTS.md) に従い毎回引き継ぎを更新する。構成は [README.md](README.md)、過去の変更は [HISTORY.md](HISTORY.md)。
 
+## 2026-12-16 11:07 JST　読者別の案内と選定の見直し
+
+- ニュースを仕事の判断に使えるよう、`config.py` と `reader_feeds.py`、`collect_rss_gemini.py` で国内の実務や第三者評価を扱う5フィードを追加。AI関連だけを候補にする。`ai_client.py` と `reader_ranking.py` で6項目の採点を既存の生成に含める。35件の候補上限は維持。
+- `curate_morning_brief.py`、`editorial_review.py` は元の媒体名と一次リンクを照合し、根拠を超えた効果の断定を抑え、採用順を確定する。`reader_guide.py` が判断の目安・留保・失敗事例からの教訓と読者別の案内を付ける。`daily_extras.py` は実践と確認方法、`reader_perspective.py` は過去30日中の関連記事に基づく読みどころを作る。
+- `build_pages.py` と `docs/editorial.js`、`docs/editorial.css`、`line_notifier.py` で追加欄に対応。案内がない号では従来の上位3件。Xの自動投稿は廃止のまま。投票先を公開しない。公開済みのJSON・配信記録・訂正は差し替えない。
+- 隔離した作業用コピーでpytest 270件とサブテスト7件、Ruff、JavaScript構文検査に合格。Chromeの320・390・1280pxで下位記事への移動と過去号の表示を確認。12月3〜16日号の140件を当時の順位のまま再現し、全14号で実践1件、案内3〜4件。12月14日の1件は断定表現で要確認となり、再現時だけ元の位置に残した。過去号には新しい採点や原文抜粋がないため、順位と原文照合は模擬データで検証した。外部への配信や有料生成は実行していない。
+- 朝刊は標準58件とAI記事に限定する5件を一度に取得し、外部一覧の指定があればそちらを優先する。追加5件から計285記事を取得。arXivは旧URLからHTMLが返る場合があり、AI・MLを取得確認済みの公式HTTPS版に更新。MacのPythonでTechnoEdgeの証明書検証に失敗したが、macOSのcurlと直近7回の本番では取得できている。Microsoft 365 Copilot Blogは空。次の本番の取得記録も確認する。
+- 利用条件を照合できない新サービスは試用の推奨を控える。独立レビューで重大・中程度の指摘なし。Mac側は `77c09dd`（40テストと既存号のdry-run合格）。過去の原稿や表紙を上書きしない。
+- 反映後の定時実行で6項目の採点、記事の差し替え、Webの案内とLINEの配信結果、手動投稿用の原稿を確認する。再送はしない。復旧には今回の変更だけを取り消す。変更前は `d15bc15`、Mac原稿側は `e3eb216`。公開済みデータは維持する。
+
 ## 2026-12-16 09:59 JST　AIニュースTOP10のX投稿とWebのX共有を廃止
 
 - 朝刊は `distribute_daily.py` で保存直後の同じ号をLINEに送信し、`curate_morning_brief.py` からWebを更新する。送信前記録と二重配信防止を維持。LINE失敗時にもWeb更新を試み、異常終了する。X失敗時のLINE通知を廃止。

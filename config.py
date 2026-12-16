@@ -20,6 +20,18 @@ MAX_PER_SOURCE_IN_POOL = 5
 # 設定
 # ===========================
 
+# 日々の業務・行政の事例と、第三者の評価を拾うためのフィード。
+# 一般記事も配信するため、収集時は明示的なAI関連語がある記事を対象にする。
+READER_CONTEXT_FEEDS = [
+    {"name": "ITmedia エンタープライズ", "url": "https://rss.itmedia.co.jp/rss/2.0/enterprise.xml", "region": "日本", "tier": 2},
+    {"name": "MONOist", "url": "https://rss.itmedia.co.jp/rss/2.0/monoist.xml", "region": "日本", "tier": 2},
+    {"name": "デジタル庁", "url": "https://www.digital.go.jp/rss/news.xml", "region": "日本", "tier": 1},
+    {"name": "東京都 報道発表", "url": "https://www.metro.tokyo.lg.jp/index.html/-/asset_publisher/knkg/rss", "region": "日本", "tier": 1},
+    {"name": "METR", "url": "https://metr.org/feed.xml", "region": "米国", "tier": 1},
+]
+READER_CONTEXT_TIERS = {feed["name"]: feed["tier"] for feed in READER_CONTEXT_FEEDS}
+READER_CONTEXT_SOURCES = frozenset(READER_CONTEXT_TIERS)
+
 # RSSフィードのリスト（AI関連のテックメディア）
 RSS_FEEDS = [
     # --- 米国 主要メディア ---
@@ -115,12 +127,12 @@ RSS_FEEDS = [
     # --- 専門メディア・研究 ---
     {
         "name": "ArXiv AI",
-        "url": "http://arxiv.org/rss/cs.AI",
+        "url": "https://rss.arxiv.org/rss/cs.AI",
         "region": "米国"
     },
     {
         "name": "ArXiv ML",
-        "url": "http://arxiv.org/rss/cs.LG",
+        "url": "https://rss.arxiv.org/rss/cs.LG",
         "region": "米国"
     },
     {
@@ -287,7 +299,7 @@ FEED_TIERS: dict[str, int] = {
 
 def get_feed_tier(source_name: str) -> int:
     """ソース名から Tier (1〜3) を返す。未登録ソースは 3 を返す。"""
-    return FEED_TIERS.get(source_name, 3)
+    return READER_CONTEXT_TIERS.get(source_name, FEED_TIERS.get(source_name, 3))
 
 # AI関連キーワード（フィルタリング用）- 拡充版
 AI_KEYWORDS = [
@@ -354,3 +366,10 @@ def _load_external_feeds():
 _external = _load_external_feeds()
 if _external is not None:
     RSS_FEEDS = _external
+
+
+def morning_feeds() -> list[dict]:
+    """朝刊の標準媒体とAI関連に限定する媒体を合わせる。外部指定は従来どおり全体を置き換える。"""
+    if _external is not None:
+        return list(RSS_FEEDS)
+    return [*RSS_FEEDS, *READER_CONTEXT_FEEDS]

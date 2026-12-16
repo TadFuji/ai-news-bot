@@ -9,21 +9,39 @@ window.renderEditorial = function (data, container) {
     const articles = data.articles || [];
     const headlines = document.getElementById('headlines');
     if (!articles.length || !headlines) return;
-    headlines.replaceChildren(node('h2', articles.length >= 3 ? '今朝の3大ニュース' : '今朝の注目ニュース'));
-    articles.slice(0, 3).forEach((a, i) => {
-        const jump = node('a');
-        jump.href = '#rank-' + (i + 1);
-        jump.append(node('span', '0' + (i + 1)), node('strong', a.one_liner || a.title));
+    const guided = articles.map((a, i) => ({a, i})).filter(({a}) => a.guide && a.guide.audience && a.guide.point).slice(0, 4);
+    const picks = guided.length ? guided : articles.slice(0, 3).map((a, i) => ({a, i}));
+    headlines.replaceChildren(node('h2', guided.length ? 'あなたに合ったニュース' : (articles.length >= 3 ? '今朝の3大ニュース' : '今朝の注目ニュース')));
+    const addJump = (i, content, target, css) => {
+        const jump = node('a', '', css);
+        jump.href = '#' + target;
+        jump.append(...content);
         jump.addEventListener('click', () => {
-            document.querySelector('.filter-btn[data-filter="all"]').click();
-            if (container.classList.contains('bookmarks-only')) document.querySelector('[data-mode="full"]').click();
-            const card = document.getElementById('rank-' + (i + 1));
-            card.classList.add('expanded');
-            card.tabIndex = -1;
-            card.focus({preventScroll: true});
+            document.querySelector('.filter-btn[data-filter="all"]')?.click();
+            if (container.classList.contains('bookmarks-only')) document.querySelector('[data-mode="full"]')?.click();
+            document.getElementById('rank-' + (i + 1))?.classList.add('expanded');
+            const dest = document.getElementById(target);
+            if (dest) {
+                dest.tabIndex = -1;
+                dest.focus({preventScroll: true});
+            }
         });
         headlines.append(jump);
+    };
+    picks.forEach(({a, i}) => {
+        const headline = node('div');
+        if (guided.length) headline.append(node('b', a.guide.audience), node('div', a.guide.point));
+        else headline.append(node('strong', a.one_liner || a.title));
+        addJump(i, [node('span', String(i + 1).padStart(2, '0')), headline], 'rank-' + (i + 1));
     });
+    const lessonIndex = articles.findIndex(a => a.mini_lesson?.prompt);
+    const perspectiveIndex = articles.findIndex(a => a.perspective?.body && a.perspective.angle);
+    for (const [i, type, label, text] of [
+        [lessonIndex, 'practice', '今日のイチオシ実践', articles[lessonIndex]?.mini_lesson.label],
+        [perspectiveIndex, 'view', '編集部の視点', articles[perspectiveIndex]?.perspective.angle],
+    ]) {
+        if (i >= 0) addJump(i, [node('b', label), node('div', (text || '詳しく読む') + ' →')], type + '-' + (i + 1), 'editorial-jump');
+    }
     articles.forEach((a, i) => {
         const card = document.getElementById('rank-' + (i + 1));
         if (!card) return;
@@ -106,6 +124,27 @@ window.renderEditorial = function (data, container) {
                 panel.append(status);
             }
         }
+        if (i === perspectiveIndex) {
+            const p = a.perspective;
+            const panel = box('編集部の視点　' + p.angle);
+            panel.id = 'view-' + (i + 1);
+            if (p.title && /^\d{4}-\d{2}-\d{2}$/.test(p.date)) {
+                const link = node('a', p.date + ' 掲載　' + p.title);
+                link.href = '?json=' + p.date + '.json';
+                panel.append(link);
+            }
+            panel.append(node('p', p.body));
+        }
+        if (a.decision && a.decision.label && a.decision.reason) {
+            const panel = box(a.decision.label);
+            panel.classList.add('decision');
+            panel.append(node('p', a.decision.reason));
+            card.querySelector('.news-summary').after(panel);
+        }
+        if (a.unknown) box('まだ分かっていないこと').append(node('p', a.unknown));
+        if (a.lesson_from_case) box('事例から学ぶこと').append(node('p', a.lesson_from_case));
+        const why = card.querySelector('.news-why');
+        if (why && a.why_important && (a.guide || a.decision || a.unknown || perspectiveIndex >= 0)) why.textContent = '編集部の見方　' + a.why_important;
         const r = a.reaction;
         if (r && /^https:\/\/(?:news\.ycombinator\.com\/item\?id=\d+|www\.reddit\.com\/comments\/[a-z0-9]+\/_\/[a-z0-9]+\/)$/.test(r.url)) {
             const discussion = box(r.source + ' のコメントから');
@@ -115,7 +154,8 @@ window.renderEditorial = function (data, container) {
             discussion.append(node('p', r.topic + 'に触れたコメントがありました。投稿者個人の意見です。'), link);
         }
         if (a.mini_lesson && typeof a.mini_lesson.prompt === 'string') {
-            const practice = box('今日のミニ実習　' + a.mini_lesson.label);
+            const practice = box((i === lessonIndex ? '今日のイチオシ実践　' : '今日のミニ実習　') + (a.mini_lesson.label || ''));
+            practice.id = 'practice-' + (i + 1);
             const example = node('p', a.mini_lesson.prompt, 'lesson-text');
             const copy = node('button', 'プロンプトをコピー', 'card-action-btn');
             copy.type = 'button';
@@ -134,6 +174,7 @@ window.renderEditorial = function (data, container) {
                 }
             });
             practice.append(example, copy);
+            if (a.mini_lesson.check) practice.append(node('h3', '結果の確認'), node('p', a.mini_lesson.check));
         }
         if (a.access) {
             const terms = box(a.service ? a.service + ' の利用条件' : '利用条件');

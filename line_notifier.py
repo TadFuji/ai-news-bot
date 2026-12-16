@@ -168,6 +168,42 @@ def create_share_message(top_article: dict | None = None) -> FlexMessage:
     )
 
 
+def _reader_guides(articles):
+    result = []
+    for rank, article in enumerate(articles[:10], 1):
+        guide = article.get("guide")
+        if not isinstance(guide, dict):
+            continue
+        audience, point = guide.get("audience"), guide.get("point")
+        if isinstance(audience, str) and audience.strip() and isinstance(point, str) and point.strip():
+            result.append(f"{rank}位｜{_clip_text(audience.strip(), 24)}：{_clip_text(point.strip(), 60)}")
+        if len(result) == 4:
+            break
+    return result
+
+
+def _reader_notes(article, rank):
+    lines = []
+    decision = article.get("decision")
+    if isinstance(decision, dict) and all(isinstance(decision.get(k), str) and decision[k].strip() for k in ("label", "reason")):
+        lines.append(f"{rank}位 判断　{_clip_text(decision['label'].strip(), 20)}｜{_clip_text(decision['reason'].strip(), 75)}")
+    unknown = article.get("unknown")
+    if isinstance(unknown, str) and unknown.strip():
+        lines.append(f"{rank}位 未確認　{_clip_text(unknown.strip(), 60)}")
+    return lines
+
+
+def _reader_extra(articles):
+    lines = []
+    for field, caption, name in (("mini_lesson", "今日のイチオシ実践", "label"), ("perspective", "編集部の視点", "angle")):
+        for rank, article in enumerate(articles[:10], 1):
+            value = article.get(field)
+            if isinstance(value, dict) and isinstance(value.get(name), str) and value[name].strip():
+                lines.append(f"{caption}（{rank}位）　{_clip_text(value[name].strip(), 40)}")
+                break
+    return lines
+
+
 def _build_news_carousel(
     articles: list[dict],
     theme: str = "",
@@ -206,7 +242,11 @@ def _build_news_carousel(
             top3_lines.append(
                 FlexText(text=f"{idx}. {_clip_text(headline, 60)}", size="xs", color="#222222", wrap=True, margin="sm")
             )
-    if top3_lines:
+    guides = _reader_guides(articles)
+    if guides:
+        cover_contents.append(FlexText(text="あなたに合ったニュース", weight="bold", size="sm", color="#155448", margin="md"))
+        cover_contents.extend(FlexText(text=line, size="xs", color="#222222", wrap=True, margin="sm") for line in guides)
+    elif top3_lines:
         label = "今朝の3大ニュース" if len(top3_lines) == 3 else "今朝の注目ニュース"
         cover_contents.append(FlexText(text=label, weight="bold", size="sm", color="#155448", margin="md"))
         cover_contents.extend(top3_lines)
@@ -214,6 +254,9 @@ def _build_news_carousel(
         cover_contents.append(
             FlexText(text="今朝の注目AIニュースをお届けします。", size="xs", color="#222222", wrap=True, margin="sm")
         )
+
+    for line in _reader_extra(articles):
+        cover_contents.append(FlexText(text=line, size="xs", color="#555555", wrap=True, margin="sm"))
 
     bubbles = [
         FlexBubble(
@@ -277,6 +320,8 @@ def _build_news_carousel(
             body_contents.append(
                 FlexText(text=_clip_text(summary, summary_limit), size="xs", color="#666666", wrap=True, margin="sm")
             )
+        for line in _reader_notes(a, rank):
+            body_contents.append(FlexText(text=line, size="xs", color="#155448", wrap=True, margin="sm"))
         if rank == 1 and a.get("editor_reason"):
             body_contents.append(FlexText(text="編集長の視点　" + _clip_text(a["editor_reason"], 80),
                                          size="xs", color="#155448", wrap=True, margin="sm"))
@@ -345,6 +390,8 @@ def _build_news_carousel(
             list_contents.append(
                 FlexText(text=f"{rank}. {_clip_text(headline, 50)}", size="xs", color="#222222", wrap=True, margin="sm")
             )
+            for line in _reader_notes(a, rank):
+                list_contents.append(FlexText(text=line, size="xs", color="#155448", wrap=True, margin="sm"))
         more_label = f"Webで6〜{end_rank}位を読む" if max_cards == 5 and end_rank > 6 else "Webで続きを読む"
         bubbles.append(
             FlexBubble(
@@ -501,6 +548,16 @@ def format_news_for_line(articles: list[dict], max_articles: int = 3) -> str:
         ""
     ]
     
+    guides = _reader_guides(articles)
+    if guides:
+        lines[0] = "🤖 AI ニュース TOP10"
+        lines.extend(["あなたに合ったニュース", *guides, ""])
+        lines.extend(_reader_extra(articles))
+        for rank, a in enumerate(articles[:10], 1):
+            lines.extend(_reader_notes(a, rank))
+        lines.extend(["", "👇 全記事はこちら", "https://tadfuji.github.io/ai-news-bot/"])
+        return "\n".join(lines)
+
     # 各記事（LINE では文字数制限を考慮し上位3件のみ）
     for i, article in enumerate(articles[:max_articles], 1):
         title = article.get("title_ja", article.get("title", "タイトルなし"))
@@ -526,6 +583,9 @@ def format_news_for_line(articles: list[dict], max_articles: int = 3) -> str:
         lines.append("👇 最新アーカイブはこちら")
         lines.append("https://tadfuji.github.io/ai-news-bot/")
     
+    lines.extend(_reader_extra(articles))
+    for rank, a in enumerate(articles[:10], 1):
+        lines.extend(_reader_notes(a, rank))
     return "\n".join(lines)
 
 

@@ -4,9 +4,12 @@ import json
 import time
 import datetime
 import tempfile
-from rss_client import collect_from_rss_feeds
+from threading import Lock
+
+import rss_client
 from ai_client import process_with_gemini
 from article_extractor import enrich_with_full_text
+from reader_feeds import reader_feed_signals
 from config import (
     NEWS_BOT_OUTPUT_DIR,
     AI_KEYWORDS,
@@ -15,6 +18,8 @@ from config import (
     STAGE1_OUTPUT_MAX_ARTICLES,
     TIER_MIN_QUOTAS,
     MAX_PER_SOURCE_IN_POOL,
+    READER_CONTEXT_SOURCES,
+    morning_feeds,
     get_feed_tier,
 )
 from dotenv import load_dotenv
@@ -79,18 +84,22 @@ def score_articles(
     for a in articles:
         title = a.get('title', '') or ''
         summary = a.get('summary', '') or ''
-        text = f"{title} {summary}"
-        matches = _KEYWORD_PATTERN.findall(text)
-        rel = len(matches)
+        source = a.get("source", "")
+        if source in READER_CONTEXT_SOURCES:
+            rel, title_match, reader_bonus = reader_feed_signals(title, summary)
+        else:
+            rel = len(_KEYWORD_PATTERN.findall(f"{title} {summary}"))
+            title_match = bool(_KEYWORD_PATTERN.search(title))
+            reader_bonus = reader_feed_signals(title, summary)[2] if rel else 0.0
         a['_relevance'] = rel
 
         if rel == 0:
             a['_priority_score'] = 0.0
         else:
-            tier = get_feed_tier(a.get('source', ''))
+            tier = get_feed_tier(source)
             tier_bonus = _TIER_BONUSES.get(tier, 0.0)
             rel_score = min(rel, 5) * 0.8
-            title_bonus = 1.5 if _KEYWORD_PATTERN.search(title) else 0.0
+            title_bonus = 1.5 if title_match else 0.0
             pub = a.get('published')
             if isinstance(pub, datetime.datetime):
                 pub_aware = pub if pub.tzinfo is not None else pub.replace(tzinfo=datetime.timezone.utc)
@@ -98,7 +107,7 @@ def score_articles(
                 freshness = max(0.0, 1.0 - age_hours / 24.0) * 3.0
             else:
                 freshness = 0.0
-            a['_priority_score'] = tier_bonus + rel_score + title_bonus + freshness
+            a['_priority_score'] = tier_bonus + rel_score + title_bonus + freshness + reader_bonus
 
         scored.append(a)
 
@@ -134,7 +143,10 @@ def select_tiered_candidates(
         reverse=True,
     )
     relevant = [(idx, a) for idx, a in ordered if a.get("_relevance", 0) > 0]
-    non_relevant = [(idx, a) for idx, a in ordered if a.get("_relevance", 0) <= 0]
+    non_relevant = [
+        (idx, a) for idx, a in ordered
+        if a.get("_relevance", 0) <= 0 and a.get("source", "") not in READER_CONTEXT_SOURCES
+    ]
 
     selected: list[dict] = []
     selected_set: set[int] = set()
@@ -193,6 +205,22 @@ def select_tiered_candidates(
         reverse=True,
     )
     return selected
+
+
+_collection_lock = Lock()
+
+
+def collect_from_rss_feeds(health_dir=None):
+    """Collect both groups in one pass, with a single feed health report."""
+    # The daily collector runs in its own process. The shared RSS client reads
+    # its configuration at module level, before dispatching per-feed workers.
+    with _collection_lock:
+        previous = rss_client.RSS_FEEDS
+        try:
+            rss_client.RSS_FEEDS = morning_feeds()
+            return rss_client.collect_from_rss_feeds(health_dir=health_dir)
+        finally:
+            rss_client.RSS_FEEDS = previous
 
 
 def main():

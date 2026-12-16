@@ -280,6 +280,14 @@ def inject_ogp_and_prerender(docs_dir: Path):
             else ""
         )
         act_label = takeaway_labels.get(tt, "👉 今日の行動：")
+        extra = ""
+        choice = x.get("decision")
+        if isinstance(choice, dict) and choice.get("label") and choice.get("reason"):
+            extra += (f'<section class="edition-box decision"><h3>{txt(choice["label"])}</h3>'
+                      f'<p>{txt(choice["reason"])}</p></section>')
+        for key, caption in (("unknown", "まだ分かっていないこと"), ("lesson_from_case", "事例から学ぶこと")):
+            if isinstance(x.get(key), str) and x[key]:
+                extra += f'<section class="edition-box"><h3>{caption}</h3><p>{txt(x[key])}</p></section>'
         card = (
             f'<article class="news-card" id="rank-{i}" data-category="{attr(cat)}" data-tier="{attr(tier)}">'
             '<div style="display:flex;flex-direction:column;">'
@@ -299,6 +307,7 @@ def inject_ogp_and_prerender(docs_dir: Path):
             + (f'<div class="news-jargon">📘 用語メモ：{txt(jargon)}</div>' if jargon else "")
             + (f'<div class="news-why">📌 なぜ重要？ {txt(why)}</div>' if why else "")
             + (f'<div class="news-action" data-takeaway="{attr(tt)}">{act_label}{txt(act)}</div>' if act else "")
+            + extra
             + '<div class="news-meta">'
             f'<span class="news-source">📰 {txt(x.get("source", ""))}</span>'
             f'<span class="news-link"><a href="{attr(_safe_http_url(x.get("url", "")))}" target="_blank" rel="noopener">→ 元記事を読む</a></span>'
@@ -469,7 +478,8 @@ def build_pages(*, illustrate_report=None):
                 sig = _sanitize_community_signal(a.get("community_signal"))
                 if sig is not None:
                     item["community_signal"] = sig
-                for key in ("previous_date", "previous_summary", "service", "access", "reaction", "mini_lesson", "comparison", "editor_reason"):
+                for key in ("previous_date", "previous_summary", "service", "access", "reaction", "mini_lesson", "comparison", "editor_reason",
+                            "guide", "decision", "unknown", "perspective", "lesson_from_case"):
                     if a.get(key):
                         item[key] = a[key]
                 exported_articles.append(item)

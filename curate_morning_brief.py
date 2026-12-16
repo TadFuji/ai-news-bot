@@ -34,6 +34,8 @@ from dedup import (
 )
 from automation.collection_runner import collect_in_subprocess
 from news_history import history_line
+from reader_ranking import priority, weighted_score, batch_priority
+from reader_perspective import add_perspective
 from reader_feedback import private_report, break_ties
 from editorial_review import review_selection, editorial_rules, valid_header
 
@@ -44,7 +46,7 @@ DOCS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs")
 EVIDENCE_LEVELS = ("公式発表", "実測・論文", "報道", "未検証の主張")
 EDITORIAL_TIERS = ("lead", "standard", "quick")
 TAKEAWAY_TYPES = ("try_prompt", "benchmark_or_cost", "watch_point")
-_INTERNAL_ARTICLE_KEYS = ("_past_match", "_priority_score", "_relevance", "primary_urls", "_source_text", "full_text")
+_INTERNAL_ARTICLE_KEYS = ("_reader_scores", "reader_scores", "_past_match", "_priority_score", "_relevance", "primary_urls", "_source_text", "full_text")
 _DATE_PATTERN = re.compile(r"(?<!\d)\d{4}-\d{2}-\d{2}(?!\d)")
 
 
@@ -144,6 +146,10 @@ def get_recent_brief_articles(days=7, docs_dir=None, now=None):
                     "url": article.get("url", ""),
                     "summary": article.get("summary") or article.get("summary_ja") or "",
                     "theme": theme,
+                    "primary_url": article.get("primary_url") or "",
+                    "evidence_level": article.get("evidence_level") or "",
+                    "angle": (article.get("perspective") or {}).get("angle", "") if isinstance(article.get("perspective"), dict) else "",
+                    "lesson": (article.get("mini_lesson") or {}).get("label", "") if isinstance(article.get("mini_lesson"), dict) else "",
                     "access": article.get("access") or {},
                     "service": article.get("service") or "",
                 })
@@ -284,7 +290,7 @@ def rebalance_by_source(selected, pool, max_per_source=2, target=10):
     """同一ソース偏重を是正する。
 
     Gemini 出力後・保存前に実行する純Python処理。同一 source が
-    max_per_source を超えたら、その超過分を次点（importance_score 降順）の
+    max_per_source を超えたら、その超過分を次点（読者への価値の降順）の
     別ソース記事と差し替える。プロンプト依存を減らし多様性を確実化する。
     """
     by_source = {}
@@ -301,7 +307,7 @@ def rebalance_by_source(selected, pool, max_per_source=2, target=10):
     kept_urls = {a.get("url", "") for a in kept}
     replacements = sorted(
         [a for a in pool if a.get("url", "") not in kept_urls],
-        key=lambda x: x.get("importance_score", 0),
+        key=batch_priority(pool),
         reverse=True,
     )
     for a in replacements:
@@ -343,6 +349,7 @@ def curate_with_gemini(candidates, past_articles=None):
     )
 
     # 候補記事をテキスト化
+    score_for_batch = batch_priority(candidates)
     articles_text = ""
     for i, a in enumerate(candidates[:STAGE1_MAX_ARTICLES], 1):
         title = a.get("title_ja", a.get("title", "No Title"))
@@ -355,6 +362,10 @@ def curate_with_gemini(candidates, past_articles=None):
         primary_urls = a.get("primary_urls") or []
 
         extra_lines = ""
+        if weighted_score(a.get("_reader_scores")) is not None:
+            extra_lines += f"\n読者への価値: {priority(a)}/100"
+        elif score_for_batch(a) < 0:
+            extra_lines += "\n読者評価は未採点。採点済みの候補を優先し、旧スコアと比較しない。"
         if a.get("_source_text"):
             extra_lines += "\n照合用原文: " + a["_source_text"][:480]
         if isinstance(past_match, dict) and past_match.get("date"):
@@ -411,11 +422,14 @@ URL: {url}{extra_lines}
   - ビジネス・市場動向: 2〜3本
   - リスク・規制: 1〜2本
   - 日本・中国AI動向: 1〜2本
-- テーマとの関連性（ストーリーの一貫性）
+- 100点の読者評価（影響30・実用性20・新規性15・信頼性15・日本との関連10・長期的影響10）を優先し、高得点から配列に並べる。
+- 国内の中小企業・個人事業・行政の実例、予算超過や導入を見送った検証例は、読者が工程や判断を応用できるものを積極的に選ぶ。裏付けのない失敗を作らない。
+- 同じ発表を引用した記事は一件にまとめ、一次資料と実測を優先する。別媒体の転載を独立した検証とみなさない。
+- テーマとの関連性は同程度の候補を比べる際に使う。
 - 読者の「今日の試し方・判断」を変える実用価値
 - ソースの多様性（同じメディアに偏らない。同一ソースは最大2件まで）
 - 速報性（既に広く知られた情報は下位に）
-- 中国AI（DeepSeek / Qwen / Baidu / ByteDance / Moonshot 等）の動向を、候補にあれば1件以上含める
+- 中国AIを含め地域を広く見る。地域だけを理由に実用性や信頼性の低い記事を採用しない。
 - **過去7日重複と続報の扱い**: 候補に `[過去類似: YYYY-MM-DD「...」]` が付いている、または過去7日間の既報タイトル一覧と同一事象を扱う候補は、**新数値・新決定・具体的な進展がある場合のみ**採用し、`follow_up_of` に変化点を記述してください。単なる別メディアの後追い・焼き直しは採用しないでください。
 
 ## Step 3: 新聞1面型の階層編集と付加価値を追加
@@ -423,7 +437,10 @@ URL: {url}{extra_lines}
 - **tier**: 紙面の強弱を `lead`（1〜2本：今日の看板記事）, `standard`（5〜6本：通常解説）, `quick`（2〜3本：簡潔な短報、`summary_ja` は1〜2文で端的に）の3択から選択。
 - **deep_context**: `tier` が `lead` の記事のみ、背景・技術や市場の構造・制約や反論を2〜4文で厚く記述（`standard` と `quick` は空文字 ""）。
 - **one_liner**: ニュースの核心を20文字以内で表現（例: '推論コスト半減の新モデル公開'）
-- **why_important**: 読者の活用・開発・判断にどう影響するか（1-2文）
+- **summary_ja**: 発表元・測定主体に帰属させた事実と比較条件を書く。効果の予測を混ぜない。
+- **why_important**: 編集部の見解。読者の判断がどう変わるかを1文で。試験成績から実務の速度・費用・安全を断定しない。
+- **open_question**: 実務での効果など、今回の資料だけでは答えられない具体的な問いがあれば1つ、数字・新事実を足さず40字以内、疑問形で。不要なら空欄。
+- **action_item**: 失敗事例は原因が資料で明らかな場合だけ示し、予防や発見のための確認方法を書く。提供予定や条件不明の製品の導入を勧めない。
 - **takeaway_type**: 記事に最も合う「今日試せる一手」の型を `try_prompt`（そのまま試せる一言レシピ・プロンプト例）, `benchmark_or_cost`（比較数字・価格・導入判断軸）, `watch_point`（今後の注目点）の3択から1つ選択。
 - **action_item**: `takeaway_type` に沿った具体的な「今日試せる一手」（例: try_prompt ならそのまま試せる短い指示文、benchmark_or_cost なら料金・性能の比較数値や判断基準、watch_point なら次に見るべき発表・指標）。「社内で確認してください」等の定型文は避けてください。
 - **jargon_note**: MoE、量子化、MCP、RLHF などの専門用語を含む記事のみ、非エンジニアにもわかる平易な1行補足を記述（平易な記事や不要な場合は空文字 ""）。
@@ -457,6 +474,7 @@ URL: {url}{extra_lines}
     curated_article_schema = types.Schema(
         type=types.Type.OBJECT,
         properties={
+            "open_question": types.Schema(type=types.Type.STRING, description="資料だけでは答えられない問い。不要なら空欄"),
             "rank_reason": types.Schema(type=types.Type.STRING, description="この記事を上位に推す理由。60字以内の編集部の見解"),
             "access_quote": types.Schema(type=types.Type.STRING, description="主機能の提供条件の原文を連続で抜粋。最大240字。"),
             "service": types.Schema(type=types.Type.STRING, description="製品の場合だけ原文のサービス名をそのまま転記"),
@@ -575,6 +593,14 @@ URL: {url}{extra_lines}
                 {a.get("url", "") for a in candidates},
             )
             original_urls = [a.get("url") for a in curated_articles]
+            # Count the publisher from the feed before enforcing source limits.
+            by_url = {c["url"]: c for c in candidates if c.get("url")}
+            for row in curated_articles:
+                source = by_url.get(row.get("url"), {}).get("source")
+                if source:
+                    row["source"] = source
+            if any(weighted_score(c.get("_reader_scores")) is not None for c in candidates):
+                curated_articles.sort(key=lambda a: score_for_batch(by_url.get(a.get("url"), {})), reverse=True)
             result["articles"] = curated_articles
             elapsed = time.time() - start
             print(f"✅ 2次キュレーション完了（{elapsed:.1f}秒）")
@@ -589,7 +615,7 @@ URL: {url}{extra_lines}
                     a for a in candidates if a.get("url", "") not in curated_urls
                 ]
                 remaining.sort(
-                    key=lambda x: x.get("importance_score", 0), reverse=True
+                    key=score_for_batch, reverse=True
                 )
                 needed = 10 - len(curated_articles)
                 supplement = remaining[:needed]
@@ -613,7 +639,8 @@ URL: {url}{extra_lines}
                 result["articles"], candidates, past_articles, sanitize_curated_articles
             )
             if not valid_header(result, original_urls, candidates):
-                result["theme"] = "本日のAI注目ニュース"
+                first = (result["articles"] or [{}])[0]
+                result["theme"] = first.get("one_liner") or "本日のAI注目ニュース"
                 result["morning_comment"] = ""
             final_count = len(result.get('articles', []))
             if final_count < 10:
@@ -635,7 +662,7 @@ URL: {url}{extra_lines}
     print(f"❌ Gemini 2次キュレーション失敗（全{max_retries + 1}回, {elapsed:.1f}秒）: {last_error}")
     # フォールバック: 1次スコア上位10件を使用（翻訳済みフィールドを優先）
     raw_fallback = sorted(
-        candidates, key=lambda x: x.get("importance_score", 0), reverse=True
+        candidates, key=score_for_batch, reverse=True
     )[:10]
     fallback_articles = []
     for a in raw_fallback:
@@ -799,7 +826,10 @@ def main():
 
     # 3.8. 過去7日間の既報読み込み・類似候補への目印付け（即時削除はしない）
     print("\n📚 過去7日間の既報との照合中...")
-    past_articles = get_recent_brief_articles(days=7)
+    today = datetime.datetime.now(JST)
+    archive = get_recent_brief_articles(days=30, now=today)
+    cutoff = (today.date() - datetime.timedelta(days=7)).isoformat()
+    past_articles = [a for a in archive if a["date"] >= cutoff]
     candidates = annotate_past_overlaps(candidates, past_articles)
 
     _, preferred = private_report(DOCS_DIR, datetime.datetime.now(JST).date())
@@ -815,6 +845,9 @@ def main():
     if not brief or not brief.get("articles"):
         print("❌ 検査を通った記事がないため、配信前に停止します。")
         sys.exit(1)
+
+    # The longer archive is used locally, never as extra input to generation.
+    add_perspective(brief["articles"], archive, today.date())
 
     # 4.5. Gemini 完全失敗時の警告
     is_degraded = brief.get("_fallback", False)

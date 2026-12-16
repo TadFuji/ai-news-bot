@@ -40,3 +40,16 @@
     .edition-box { padding: .8rem; }
     .compare th, .compare td { padding: .4rem .15rem; font-size: .8rem; }
 }
+
+#headlines b { display: block; font-size: .86rem; color: var(--accent); }
+#headlines a > div { min-width: 0; line-height: 1.65; }
+#headlines .editorial-jump { flex-wrap: wrap; gap: .2rem 1rem; align-items: center; }
+.edition-box.decision { border-left: .25rem solid var(--accent); }
+.edition-box[id] { scroll-margin-top: 1.2rem; }
+.edition-box[id^="practice-"] h3:not(:first-child) { margin-top: 1rem; }
+.edition-box[id^="view-"] p { margin-top: .6rem; }
+@media (max-width: 480px) {
+    #headlines:not(:empty) { padding: .85rem; }
+    #headlines a { font-size: .92rem; gap: .6rem; }
+    #headlines .editorial-jump b { flex-basis: 100%; }
+}

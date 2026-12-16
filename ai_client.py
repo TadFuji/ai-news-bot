@@ -75,6 +75,9 @@ def is_fatal_key_error(exc: Exception, *, use_flex: bool) -> bool:
     return (not use_flex) and ("INVALID_ARGUMENT" in msg)
 
 
+from reader_ranking import RUBRIC, weighted_score, batch_priority
+
+
 def source_excerpt(article):
     """Keep the same evidence as stage 1 only in private, temporary candidates."""
     body = article.get("full_text") or article.get("summary") or ""
@@ -146,6 +149,10 @@ URL: {url}
 ## Step 2: Importance Scoring (Target Audience: Broad AI Readers)
 抽出したAIニュースを、以下の読者像に基づいて評価し、1-10の重要度（importance_score）を算出してください。
 
+{RUBRIC}
+各軸を0〜5で必ず整数6個の配列 reader_scores に記録。importance_score は100点を10段階に換算して併記する。
+測った事実は出典の主語・比較条件・母数を簡潔に入れる。製品側の主張は発表元に帰属させ、推測は要約に入れない。
+
 ### 👤 Target Audience Profile
 - **対象:** AIに関心がある幅広い読者（業務でのAI活用者、エンジニア・開発者、リサーチャー、個人のパワーユーザー）。
 - **関心事（High Priority）:**
@@ -185,6 +192,10 @@ Stage 2 編集用の一次選別のため、`summary_ja` は100〜140字を目�
         type=types.Type.OBJECT,
         properties={
             "index": types.Schema(type=types.Type.INTEGER, description="元の記事番号"),
+            "reader_scores": types.Schema(
+                type=types.Type.ARRAY, min_items=6, max_items=6,
+                items=types.Schema(type=types.Type.INTEGER, minimum=0, maximum=5),
+                description="影響・実用性・新規性・信頼性・日本との関連・長期的影響の順に0〜5を6個"),
             "title_ja": types.Schema(type=types.Type.STRING, description="日本語タイトル"),
             "summary_ja": types.Schema(
                 type=types.Type.STRING,
@@ -282,6 +293,11 @@ Stage 2 編集用の一次選別のため、`summary_ja` は100〜140字を目�
                     article["category"] = result.get("category", "未分類")
                     article["importance_score"] = result.get("importance_score", 5)
                     article["reason"] = result.get("reason", "")
+                    axes = result.get("reader_scores")
+                    total = weighted_score(axes)
+                    if total is not None:
+                        article["_reader_scores"] = axes
+                        article["importance_score"] = max(1, (total + 5) // 10)
 
                     # Convert datetime to string for JSON serialization
                     if isinstance(article.get('published'), datetime.datetime):
@@ -292,7 +308,10 @@ Stage 2 編集用の一次選別のため、`summary_ja` は100〜140字を目�
                     print(f"   ⚠️ index {idx + 1} が範囲外（記事数: {len(target_articles)}）— スキップ")
 
             # スコアで降順ソート
-            processed.sort(key=lambda x: x.get("importance_score", 0), reverse=True)
+            missing = sum(weighted_score(a.get("_reader_scores")) is None for a in processed)
+            if missing:
+                print(f"   ⚠️ 読者評価なし {missing}/{len(processed)} 件。全件が旧形式の時のみ10段階の点数を使用")
+            processed.sort(key=batch_priority(processed), reverse=True)
 
             elapsed = time.time() - start
             print(f"✅ Gemini 処理完了: {len(processed)} 件（{elapsed:.1f}秒）")
