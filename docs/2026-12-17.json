@@ -1,0 +1,255 @@
+{
+  "updated": "2026年12月17日",
+  "theme": "実務の検証とコスト統制が本格化",
+  "morning_comment": "性能競争から、検証とコスト管理の実装へ。",
+  "has_infographic": true,
+  "articles": [
+    {
+      "title": "Google、サイバー防御特化の「Gemini Titanium」発表　48時間で100件超の未知の脆弱性を発見",
+      "category": "リスク・規制",
+      "summary": "米Googleはサイバーセキュリティ特化モデル「Gemini Titanium」を発表した。脆弱性発見ベンチマーク「SEC-bench Pro」で92.2％、リバースエンジニアリング「SRE-Bench」で99.2％を記録し、外部研究者への48時間限定提供では100件超のゼロデイ脆弱性を発見した。API料金は100万トークン当たり入力6ドル、出力30ドル。",
+      "one_liner": "Gemini Titaniumがゼロデイ100件超発見",
+      "why_important": "汎用モデルとは別枠で高度な防御特化モデルが提供され、セキュリティ組織の脆弱性調査体制を見直す契機になる。",
+      "action_item": "",
+      "source": "ITmedia AI+",
+      "url": "https://www.itmedia.co.jp/news/article/2612/17/2000004100/",
+      "follow_up_of": "",
+      "evidence_level": "報道",
+      "primary_url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/",
+      "tier": "lead",
+      "deep_context": "Googleは汎用モデル「Gemini 4」系とは別に、安全上の制約から一般公開できない高度なサイバー能力を持つ専用モデルを切り出した。AIを悪用した攻撃が増える中、防御側へ先行提供する戦略である。ただし利用は社内チームや審査を通過した防御組織に限られており、一般企業への波及時期は未定だ。",
+      "takeaway_type": "watch_point",
+      "jargon_note": "ゼロデイ脆弱性：開発元がまだ把握・修正していない未知のセキュリティ上の欠陥のこと。",
+      "community_signal": {
+        "source": "HN",
+        "label": "HNでも話題",
+        "url": "https://note.com/fujikawa/n/ne46549ca5ede"
+      },
+      "editor_reason": "汎用モデルとは別枠で高度な防御特化モデルが提供され、セキュリティ組織の脆弱性調査体制を見直す契機になる。",
+      "guide": {
+        "audience": "モデルを比較する方",
+        "point": "Gemini Titaniumがゼロデイ100件超発見　評価条件と実務の違いを確認"
+      },
+      "decision": {
+        "label": "知っておけば十分",
+        "reason": "評価課題と実際に任せる仕事の違いを確かめてから比較しましょう。"
+      },
+      "unknown": "この試験の結果だけでは、人の確認や手戻りを含む実務の総費用は分かりません。",
+      "perspective": {
+        "date": "2026-12-13",
+        "title": "GPT-6.3 Astraの詳細判明：タスク単価10分の1、API速度も25%向上",
+        "angle": "AIの料金は仕事一件あたりで比べる",
+        "body": "同じ仕事を終えるまでの呼び出し回数とやり直しを合計すれば、単価表だけでは見えない費用を比較できます。"
+      }
+    },
+    {
+      "title": "LLMに合否を決めさせない品質ゲート「verifyrig」の設計と実装",
+      "category": "日本市場",
+      "summary": "AIコーディングエージェントによるテストのスキップや契約破壊を防ぐため、Python標準ライブラリのみで動作する2層検証キット「verifyrig」が公開された。論文「LLM-as-a-Verifier」を基に、評価観点の分解や反復評価をCLI向けに実装している。",
+      "one_liner": "verifyrigがAI開発の品質劣化を防止",
+      "why_important": "AIの自己申告レビューに頼らず機械的な品質ゲートを設けることで、継続開発でのテスト弱体化を防げる。",
+      "action_item": "GitHubからverifyrigを取得し、手元のAIコーディング環境に2層検証のCLIを組み込んでみる。",
+      "source": "Zenn LLM",
+      "url": "https://zenn.dev/komattaka/articles/verifyrig-dual-layer-verification",
+      "follow_up_of": "",
+      "evidence_level": "実測・論文",
+      "primary_url": "https://github.com/komattaka/verifyrig",
+      "tier": "lead",
+      "deep_context": "Claude CodeやCodexなどのコーディングエージェントは初速が速い一方、数週間後の継続開発ではテストのスキップや指示ファイルの肥大化によるルール無視が起きやすい。プロンプトで丁寧に検証を促すだけでは劣化を止められないため、評価と合否判定をLLMから切り離す設計が有効になる。",
+      "takeaway_type": "try_prompt",
+      "jargon_note": "LLM-as-a-Verifier：AIの出力を別のAIや検証ルールで多角的にチェックする品質保証の枠組み。",
+      "mini_lesson": {
+        "label": "自動化する前に、人が確認する箇所を決める",
+        "prompt": "来月の社内勉強会を準備します。候補日を集め、会議室を予約し、招待を送るまでの手順を表にしてください。各手順に、AIに任せる作業と人が承認する点を記入してください。実際の予約や送信はしないでください。",
+        "check": "予約と送信の直前に、人が日時と宛先を確認できるか見てください。"
+      },
+      "guide": {
+        "audience": "開発者",
+        "point": "verifyrigがAI開発の品質劣化を防止　開発環境と費用への影響を確認"
+      }
+    },
+    {
+      "title": "Google、リアルタイム音声・映像対話モデル「Gemini Live 1」と「Duplex 1」を発表",
+      "category": "対話型AI",
+      "summary": "Google DeepMindはGemini 4 Liveを基盤とする「Gemini Live 1」と「Gemini Live Duplex 1」を発表した。Live 1は70以上の言語と2000以上の音声に対応しツール実行中の発話が滑らかになり、Duplex 1は視聴と発話を同時に行う全二重対話に対応する。Google AI StudioとLive Interactions APIで利用できる。",
+      "one_liner": "Gemini Live 1とDuplex 1が全二重対話",
+      "why_important": "画面共有やカメラ映像を見ながら割り込み可能な音声対話がAPIで組めるようになり、対話UIの設計が変わる。",
+      "action_item": "Google AI StudioでLive Interactions APIを開き、リアルタイム映像・音声の応答遅延をテストする。",
+      "source": "DeepMind Blog",
+      "url": "https://deepmind.google/blog/introducing-gemini-live-duplex-1-and-gemini-live-1/",
+      "follow_up_of": "",
+      "evidence_level": "公式発表",
+      "primary_url": "",
+      "tier": "standard",
+      "deep_context": "",
+      "takeaway_type": "watch_point",
+      "jargon_note": "全二重対話：相手が話している最中でも同時に聞き取りや割り込み応答ができる双方向通信のこと。",
+      "community_signal": {
+        "source": "HN",
+        "label": "HNでも話題",
+        "url": "https://note.com/fujikawa/n/ne46549ca5ede"
+      }
+    },
+    {
+      "title": "ローカルLLMに論文と特許356本を読ませたら、別のLLMがコードのバグを見つけた",
+      "category": "日本市場",
+      "summary": "メモリ32GBのMac mini上でOllamaを用い、論文・特許356本から熱設計の数値を抽出するパイプラインを構築した実録。LLMにSI単位換算をさせると1000回が6283ラジアンになるなどの静かなバグが起きるため、LLMには原文抽出のみを任せ、換算と次元検査はPythonのPintライブラリで行う構成へ改善した。",
+      "one_liner": "ローカルLLMの単位換算をPintで代替",
+      "why_important": "数値抽出パイプラインではLLMに計算をさせず、確定的なライブラリへ処理を分離する設計判断が不可欠だとわかる。",
+      "action_item": "LLMに単位変換を含む抽出をさせる際は「原文の数値と単位のみJSON出力し、換算はPythonのPintで行う」構成にする。",
+      "source": "Zenn LLM",
+      "url": "https://zenn.dev/rdagentlabs/articles/llm-silent-unit-bugs-local",
+      "follow_up_of": "",
+      "evidence_level": "実測・論文",
+      "primary_url": "https://github.com/rdagentlabs/zenn-content/blob/main/articles/llm-silent-unit-bugs-local.md",
+      "tier": "standard",
+      "deep_context": "",
+      "takeaway_type": "try_prompt",
+      "jargon_note": ""
+    },
+    {
+      "title": "DeepSeek V4.1 Flash 1214、コーディングベンチマークでSonnet 5.5やGPT-6 Astraに並ぶ",
+      "category": "中国AI",
+      "summary": "RequestyのGoバックエンド改修129課題のベンチマークで、DeepSeek V4.1 Flash 1214が87.6％（113問）を解決し、Claude Sonnet 5.5やGPT-6 Astraと4位タイとなった。全課題の実行費用は14.86ドル（1問あたり0.13ドル）で、上位3モデルより7.7〜30倍安価だった。",
+      "one_liner": "DeepSeek Flashが上位と同等で30倍安",
+      "why_important": "バックエンド改修の定型タスクにおいて、最高価格帯のモデルを選ばずとも同等の解決率を低コストで得られる可能性を示している。",
+      "action_item": "",
+      "source": "Hacker News AI",
+      "url": "https://www.requesty.ai/blog/deepseek-v4-1-flash-1214-coding-benchmark",
+      "follow_up_of": "2026-12-15「DeepSeek-V4.1-Flash-1214公開、PC操作と並列ツール呼び出しに対応」からの進展: Goバックエンド改修129課題で87.6%を解決し、1問0.13ドルで上位モデルより7.7〜30倍安価と実測された。",
+      "evidence_level": "実測・論文",
+      "primary_url": "",
+      "tier": "standard",
+      "deep_context": "",
+      "takeaway_type": "watch_point",
+      "jargon_note": "",
+      "community_signal": {
+        "source": "HN",
+        "label": "HNでも話題",
+        "url": "https://note.com/fujikawa/n/ne46549ca5ede"
+      },
+      "previous_date": "2026-12-15",
+      "previous_summary": "MITライセンスのオープンモデル「DeepSeek-V4.1-Flash-1214」が公開された。デスクトップ操作と並列ツール呼び出しに対応し、Terminal-Bench 4.1のスコアが従来の39.2から61.1へ大幅に向上した。API価格は据え置きで提供される。",
+      "reaction": {
+        "source": "HN",
+        "url": "https://news.ycombinator.com/item?id=50923012",
+        "topic": "費用"
+      },
+      "decision": {
+        "label": "知っておけば十分",
+        "reason": "評価課題と実際に任せる仕事の違いを確かめてから比較しましょう。"
+      },
+      "unknown": "この試験の結果だけでは、人の確認や手戻りを含む実務の総費用は分かりません。"
+    },
+    {
+      "title": "Google Workspace BusinessプランにGeminiエージェントと管理機能を追加",
+      "category": "ビジネス活用",
+      "summary": "GoogleはWorkspaceのBusiness StandardおよびBusiness Plusプランに「Gemini for business」を含めると発表した。GmailのスレッドやDriveのファイルからレポートを作成し、Deep Researchや再利用可能なスキルの構築が可能になる。企業向けプライバシー保護と管理者制御も備える。",
+      "one_liner": "Workspace BusinessにGemini統合",
+      "why_important": "中小企業向けの標準プランに管理統制付きのAIエージェントが組み込まれ、追加契約なしでの業務自動化が進む。",
+      "action_item": "WorkspaceのBusiness Standard以上を利用中なら、管理コンソールでGeminiエージェントの有効化状況と権限設定を確認する。",
+      "source": "Google Workspace Updates",
+      "url": "http://workspaceupdates.googleblog.com/2026/12/bringing-gemini-agent-and-new-admin-controls-to-Google-Workspace-Business-plans.html",
+      "follow_up_of": "",
+      "evidence_level": "報道",
+      "primary_url": "",
+      "tier": "standard",
+      "deep_context": "",
+      "takeaway_type": "watch_point",
+      "jargon_note": ""
+    },
+    {
+      "title": "Google、米FTCと10億ドルで和解　学校向けにAIなし検索の選択権を提供",
+      "category": "リスク・規制",
+      "summary": "Googleは米連邦取引委員会（FTC）との和解により、10億ドルの支払いと、学校および保護者がAIモードを無効にした検索エンジンを利用できる選択肢の提供に合意した。学校アカウントで検索内蔵のAIチャットボットをオフにできない点への批判を受けた措置。",
+      "one_liner": "GoogleがFTCと和解しAIなし検索提供",
+      "why_important": "教育現場や未成年向けサービスでは、AI機能の強制適用が規制リスクとなりオプトアウト設計が必須になりつつある。",
+      "action_item": "教育機関や若年層向けプロダクトに関わる場合、AI機能を完全に無効化できる設定が用意されているか点検する。",
+      "source": "SCMP Technology",
+      "url": "https://www.scmp.com/news/world/united-states-canada/article/3378384/google-pay-us1-billion-let-schools-opt-out-ai-mode-us-settlement",
+      "follow_up_of": "",
+      "evidence_level": "報道",
+      "primary_url": "",
+      "tier": "standard",
+      "deep_context": "",
+      "takeaway_type": "watch_point",
+      "jargon_note": "",
+      "guide": {
+        "audience": "教育関係者",
+        "point": "GoogleがFTCと和解しAIなし検索提供　授業や学習での利用範囲を確認"
+      }
+    },
+    {
+      "title": "放射線科医不要論から10年、AIは実務のCT読影レポート作成で81〜93％失敗",
+      "category": "研究・技術",
+      "summary": "X線・CT・MRI計356スキャンを用いた独立ベンチマーク「RadAIBench」で8つの主要・医療特化AIモデルを評価した結果、狭いチェックリスト課題では高精度を示す一方、実際のCT読影レポート全体では81〜93％で失敗することが判明した。",
+      "one_liner": "医療AIはCT読影全体で81〜93％失敗",
+      "why_important": "単一タスクのベンチマーク高得点が実務全体の自動化を意味しないことを示し、医療以外の業務導入でも全体工程での検証が必要だとわかる。",
+      "action_item": "",
+      "source": "Hacker News AI",
+      "url": "https://radaibench.org/articles/why-impressive-radiology-ai-scores-fall-apart-on-real-ct-reports/",
+      "follow_up_of": "",
+      "evidence_level": "実測・論文",
+      "primary_url": "",
+      "tier": "standard",
+      "deep_context": "",
+      "takeaway_type": "watch_point",
+      "jargon_note": "",
+      "decision": {
+        "label": "知っておけば十分",
+        "reason": "評価課題と実際に任せる仕事の違いを確かめてから比較しましょう。"
+      },
+      "unknown": "この試験の結果だけでは、人の確認や手戻りを含む実務の総費用は分かりません。"
+    },
+    {
+      "title": "Google、ステム編集対応の音楽生成モデル「Lyria 4」を公開",
+      "category": "画像・動画AI",
+      "summary": "Googleは音楽生成モデル「Lyria 4」をリリースした。楽曲全体を再生成することなく、特定のセクション、ステム（楽器パート）、歌詞のみを部分編集できる。最大5分の楽曲生成に対応し、Gemini APIでの利用料金は1リクエストあたり0.10ドル。",
+      "one_liner": "Lyria 4が楽器パート別の部分編集対応",
+      "why_important": "1リクエスト0.10ドルで楽器パート単位の修正が可能になり、動画制作やアプリのBGM調整コストが下がる。",
+      "action_item": "1リクエスト0.10ドルの単価を前提に、Gemini APIで既存楽曲の特定パート差し替えを試す。",
+      "source": "MarkTechPost",
+      "url": "https://www.marktechpost.com/2026/12/16/google-lyria-4-music-model-stem-editing/",
+      "follow_up_of": "",
+      "evidence_level": "報道",
+      "primary_url": "",
+      "tier": "quick",
+      "deep_context": "",
+      "takeaway_type": "benchmark_or_cost",
+      "jargon_note": "ステム（Stem）：楽曲を構成するボーカル、ドラム、ベースなどの楽器パート別の音声トラックのこと。",
+      "guide": {
+        "audience": "コンテンツ制作者",
+        "point": "Lyria 4が楽器パート別の部分編集対応　制作工程のどこに取り入れられるか"
+      }
+    },
+    {
+      "title": "Meta、社内AIコスト抑制のため1月から従業員に月間トークン予算を導入",
+      "category": "ビジネス活用",
+      "summary": "The Informationが入手した社内メモによると、Metaは1月からフルタイム従業員に対し、エンジニアリングや製品・デザインなど5つの職種カテゴリ別に月間のAIトークン利用予算を設定する。",
+      "one_liner": "Metaが社員に職種別AIトークン予算制",
+      "why_important": "無制限のAI利用から職種別の予算配分へ移行する動きは、社内AIコスト管理の現実的な基準となる。",
+      "action_item": "自社のAI利用コストが膨らんでいる場合、職種別に月間トークン上限を設ける運用設計を検討する。",
+      "source": "The Information",
+      "url": "https://www.theinformation.com/articles/meta-roll-ai-token-budgets-january-rein-costs",
+      "follow_up_of": "",
+      "evidence_level": "報道",
+      "primary_url": "",
+      "tier": "quick",
+      "deep_context": "",
+      "takeaway_type": "watch_point",
+      "jargon_note": ""
+    }
+  ],
+  "sister_links": [
+    {
+      "name": "Hacker News日本語解説",
+      "title": "Hacker News日本語解説 2026/12/17｜今日の目玉はAnna's Archiveが終了を発表",
+      "url": "https://note.com/fujikawa/n/ne46549ca5ede"
+    },
+    {
+      "name": "Reddit日本語解説",
+      "title": "Reddit日本語解説 2026/12/16｜今日の目玉はPC操作AI Skydiveに賛否両論",
+      "url": "https://note.com/fujikawa/n/n29daaebe8004"
+    }
+  ]
+}
