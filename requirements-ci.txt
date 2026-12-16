@@ -17,16 +17,13 @@ python-dotenv>=1.2.2
 # LINE Messaging API
 line-bot-sdk>=3.23.1
 
-# X (Twitter) API
-tweepy>=4.16.0,<5.0.0
-
 # HTTP リクエスト
 requests>=2.34.2
 
 # 記事本文抽出（RSS要約より厚い判断材料を取得）
 trafilatura>=2.1.0,<3.0.0
 
-# OGP/SNS 画像カード生成（infographic_maker.py）
+# Web 図解生成（infographic_maker.py）
 Pillow
 
 # テスト（tests.yml で実行）

@@ -4,14 +4,14 @@
 
 ## 2026-10-10: 収集異常からの回復
 
-主run内の収集は独立Pythonで最大2試行、各600秒。native abort・非ゼロ終了・timeoutは収集だけをやり直し、朝刊全体/SNSはやり直さない。各試行の前後にJST日付と当日のdocs/開始記録を確認する。候補が残っていれば既存の選定へ進み、候補0件はexit 1。候補JSONはatomic replace。timeoutは子孫を含むprocess groupを停止する。追加生成費用が発生する可能性があり、収集予算（計約20分）によりGemini内部のtimeout/retryより先に停止する場合がある。
+主run内の収集は独立Pythonで最大2試行、各600秒。native abort・非ゼロ終了・timeoutは収集だけをやり直し、朝刊全体/LINEはやり直さない。各試行の前後にJST日付と当日のdocs/開始記録を確認する。候補が残っていれば既存の選定へ進み、候補0件はexit 1。候補JSONはatomic replace。timeoutは子孫を含むprocess groupを停止する。追加生成費用が発生する可能性があり、収集予算（計約20分）によりGemini内部のtimeout/retryより先に停止する場合がある。
 
 `-u -X faulthandler` により次の失敗時は最後の処理とPythonスタックを確認できる。core dumpは秘密を含み得るため保存しない。収集子の使用量は自身がflushし、強制終了までの未flush分は欠ける可能性がある。GitHubの予備scheduleには依然として遅延/欠落があり、時刻保証ではない。根因の判明度・復旧方法は `HISTORY.md` の2026-10-10項を参照。
 
 対象repo: `TadFuji/ai-news-bot` / branch: `main` / workflow: `daily_rss_gemini.yml`。
-**主起動と同runの監視は OpenAI dot（どっちゃん）の定時タスクが担当する。AIニュースは毎日07:07 JST。** これはユーザー確認済みの運用であり、収集・生成・LINE/X配信・Pages保存はGitHub Actionsが担当する。GitHub予備scheduleは07:37 JSTを維持。VPSのHN/AI起動cron2行を2026-10-01にコメント化した切替記録は下記に保全するが、現在のVPS稼働は今回再確認していない。
+**主起動と監視は news-clock が担当する。AIニュースは毎日07:07 JST以降を5分刻みで確認し、通常07:10頃に起動する。** これはユーザー確認済みの運用であり、収集・生成・LINE配信・Pages保存はGitHub Actionsが担当する。GitHub予備scheduleは07:37 JSTを維持。VPSのHN/AI起動cron2行を2026-10-01にコメント化した切替記録は下記に保全するが、現在のVPS稼働は今回再確認していない。
 
-dotは同日request・公開JSON・配信開始記録・実行中runを照会してから一意pathを追加し、そのcommitと同じrunを監視する。応答不明なら同じpath・commit・runを読む。曖昧な再送やforceは禁止。送信境界前の失敗が確実な場合だけ、下記の復旧条件を満たす同じrunの失敗jobを1回再実行し、結果を報告する。開始記録がある日は先にrun/attemptとSNSログを調べる。
+news-clockは同日request・公開JSON・配信開始記録・実行中runを照会してから一意pathを追加し、そのcommitと同じrunを監視する。応答不明なら同じpath・commit・runを読む。曖昧な再送やforceは禁止。送信境界前の失敗が確実な場合だけ、下記の復旧条件を満たす同じrunの失敗jobを1回再実行し、結果を報告する。開始記録がある日は先にrun/attemptとLINEログを調べる。
 
 ## 10/7の確認と記録の読み方
 
@@ -21,7 +21,7 @@ dotは同日request・公開JSON・配信開始記録・実行中runを照会し
 - 実行: [37538737603](https://github.com/TadFuji/ai-news-bot/actions/runs/37538737603)、event=`push`、`head_sha` が上記commitと一致、conclusion=`success`。
 - commit title: `Daily request 2026-10-07 by dot`。GitHub actorは `TadFuji`。OpenAI dotへの帰属はユーザー確認済みの運用情報によるもので、actor名だけからは推定しない。
 
-request作成・run成功・当日公開JSON・LINE/X実着信は別々の確認。開始記録も送信成功の証明ではない。今回の文書整備では実着信を再確認していない。Cloud Runは [移行準備](../../cloud-run-migration/handoff.md) の段階で、本番移管済みではない。
+request作成・run成功・当日公開JSON・LINE実着信は別々の確認。開始記録も送信成功の証明ではない。今回の文書整備では実着信を再確認していない。Cloud Runは [移行準備](../../cloud-run-migration/handoff.md) の段階で、本番移管済みではない。
 
 作業者は [AGENTS.md](../AGENTS.md) に従い毎回 [handoff.md](../handoff.md) を更新する。起動の正本はこの文書、入口判定は [daily_gate.py](daily_gate.py)、送信前記録は [delivery_guard.py](delivery_guard.py)、呼出し順は [curate_morning_brief.py](../curate_morning_brief.py)、配線は [daily_rss_gemini.yml](../.github/workflows/daily_rss_gemini.yml)。
 
@@ -38,7 +38,7 @@ Contents API の create_file で **新規ファイル1件だけ** mainへ追加�
 - JSONは上記キーのみ、最大1024 bytes。重複キー、未知のmode、任意force入力、日付/path不一致を拒否。
 - 信号の内容はpush eventのcommit SHAから読み、当日成果物は最新mainで確認。競合したpush/schedule/dispatchは既存concurrencyで直列化。
 
-no-opはcheckoutと入口検証だけ。依存導入・API生成・SNS配信・結果commit/pushを全て省く。no-op用ファイルの新規commit自体は残る。
+no-opはcheckoutと入口検証だけ。依存導入・API生成・LINE配信・結果commit/pushを全て省く。no-op用ファイルの新規commit自体は残る。
 
 日次信号は一日1つ。create_fileの応答が不明なら同じpathのfile/commit/runを読む。別名のdaily信号や更新、無条件rerunで再送しない。既存fileがあることは成功の証明ではない。
 
@@ -47,21 +47,21 @@ no-opはcheckoutと入口検証だけ。依存導入・API生成・SNS配信・�
 1. create_fileが返したcommit SHAと同じ `head_sha`、event=`push`、workflow=`daily_rss_gemini.yml` のrunを探す。見つからない場合は未確認。これだけでは生成/配信成功とはしない。
 2. runのstatus/conclusionとjobのstepsを見る。入口だけ成功で後続がskippedならno-op/既に生成済み。run全体の緑だけで新規成果物の完成とは判定しない。
 3. mainに当日の `docs/YYYY-MM-DD.json` があるか確認する。HNはGenerate digestとCommit results、AIはStage2と最終保存ステップの結果も見る。
-4. AIの公開JSONはSNS実着信の証明ではない。LINE/Xの送信結果はStage2ログで確認。片方失敗・fallbackでもrunは赤になり得る。SNS送信を含むrunの全件rerunは自動で行わない。
+4. AIの公開JSONはLINE実着信の証明ではない。LINEの送信結果はStage2ログで確認。LINEの送信失敗やGeminiのフォールバック時は、Web更新を試みた後にrunが失敗する。LINE送信を含むrunの全件rerunは自動で行わない。
 
 ## 同日ガードと失敗時の判断
 
 HN専用の成果物・時間窓・再生成判断は [HN側の運用README](../../Hacker-News/automation/README.md#同日ガードと失敗時の判断) を正本とする。
 
-AI: 当日docsの存在を従来どおり保護。非強制実行は7時前・22時以降に開始しない。SNS直前に `automation/delivery-state/YYYY-MM-DD.json`（date/state/run_id/run_attemptのみ）を **mainへpushしてから** SNSを呼ぶ。git操作の失敗・応答不明なら送信に進まない。開始記録だけ残る日は自動入口を赤で止める。
+AI: 当日docsの存在を従来どおり保護。非強制実行は7時前・22時以降に開始しない。LINE直前に `automation/delivery-state/YYYY-MM-DD.json`（date/state/run_id/run_attemptのみ）を **mainへpushしてから** LINE APIを呼ぶ。git操作の失敗・応答不明なら送信に進まない。開始記録だけ残る日は自動入口を赤で止める。
 
-- docsがある: 自動再配信しない。SNS欠配が疑われるときも、全体を再送せず該当チャネルのログを確認。
+- docsがある: 自動再配信しない。LINE欠配が疑われるときも、全体を再送せずLINE送信ログを確認。
 - docsなし・開始記録あり: 記録のrun_idとrun_attemptを調べる。送信成功/開始後の中断/成否不明は人の判断を待つ。
 - docsなし・開始記録なし: Stage2が送信境界へ到達していないことをsteps/logsでも確認してから、非強制のdispatchで当日を回復できる。dispatchも同じガードを通る。
 - 開始記録のpush失敗: 送信前停止をログで確認。最終always保存によりローカルの開始記録が後からpushされる場合もあるので、main上の状態を改めて確認する。
-- AIの手動 `force_redeliver=true` は従来どおり明示操作として残す。当日docs・開始記録・時間窓のガードを迂回し、既存の開始記録を上書きして配信済みチャネルまで再配信し得る。チャネル限定再送ではない。送信境界後のrunを自動force/rerunせず、request・docs・開始記録を削除して回復しない。新しい秘密や権限は不要。
+- AIの手動 `force_redeliver=true` は従来どおり明示操作として残す。当日docs・開始記録・時間窓のガードを迂回し、既存の開始記録を上書きしてLINEを二重送信し得る。送信境界後のrunを自動force/rerunせず、request・docs・開始記録を削除して回復しない。新しい秘密や権限は不要。
 
-開始記録は再送を安全側へ止めるための記録で、LINE/X APIとの原子的なトランザクションではない。チャネル別の成否不明を完全解消する仕組みではない。
+開始記録は再送を安全側へ止めるための記録で、LINE APIとの原子的なトランザクションではない。送信結果が不明な場合は、開始記録を残して自動再送を止める。
 
 ## バックアップと復旧
 

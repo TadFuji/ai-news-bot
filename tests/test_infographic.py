@@ -1,4 +1,4 @@
-"""X 投稿画像の組み立てを検証する（画像生成 API は呼ばない）。"""
+"""Web 図解の組み立てを検証する（画像生成 API は呼ばない）。"""
 
 import io
 import os
@@ -6,7 +6,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from generators.infographic_maker import POST_SIZE, _save_for_x, build_prompt
+from generators.infographic_maker import CARD_SIZE, _save_card, build_prompt
 
 
 def test_prompt_carries_all_ten_ranks():
@@ -70,16 +70,24 @@ def test_prompt_marks_article_text_as_data_not_instructions():
 
 
 def test_ogp_image_reuses_the_generated_card(tmp_path, monkeypatch):
-    """サイト用カード画像は X 投稿用の画像を縮小して流用する（二重生成すると費用が倍になる）。"""
+    """Web 用の図解は1枚だけ生成し、JPEG に縮小する。"""
     import build_pages
     from generators.infographic_maker import CARD_FILENAME
 
     monkeypatch.setattr(build_pages, "output_dir_path", str(tmp_path))
-    Image.new("RGB", POST_SIZE, "navy").save(tmp_path / CARD_FILENAME)
+    buf = io.BytesIO()
+    Image.new("RGB", CARD_SIZE, "navy").save(buf, format="PNG")
+    prompts = []
+    monkeypatch.setattr("generators.infographic_maker._generate_image",
+                        lambda prompt: prompts.append(prompt) or buf.getvalue())
     docs = tmp_path / "docs"
     docs.mkdir()
 
-    build_pages.generate_ogp_image(docs)
+    issue = {"articles": [{"title": "今日の見出し"}], "theme": "朝刊テーマ"}
+    assert build_pages.generate_ogp_image(docs, issue, "2026-12-01")
+    assert len(prompts) == 1
+    assert all(text in prompts[0] for text in ("今日の見出し", "朝刊テーマ", "2026-12-01"))
+    assert (tmp_path / CARD_FILENAME).exists()
 
     out = Image.open(docs / build_pages.OGP_FILENAME)
     assert out.size == build_pages.OGP_SIZE
@@ -128,20 +136,22 @@ def test_ogp_image_kept_when_card_missing(tmp_path, monkeypatch):
     docs.mkdir()
     (docs / build_pages.OGP_FILENAME).write_bytes(b"previous")
 
-    build_pages.generate_ogp_image(docs)
+    monkeypatch.setattr("generators.infographic_maker._generate_image", lambda prompt: None)
+    issue = {"articles": [{"title": "ニュース"}]}
+    assert not build_pages.generate_ogp_image(docs, issue, "2026-12-01")
 
     assert (docs / build_pages.OGP_FILENAME).read_bytes() == b"previous"
 
 
-def test_saved_image_matches_x_recommended_size(tmp_path):
-    """保存後の画像は X 推奨の 1600x900 で、5MB 上限内に収まる。"""
+def test_saved_image_matches_web_card_size(tmp_path):
+    """保存後の画像は 1600x900 で、5MB 上限内に収まる。"""
     buf = io.BytesIO()
     Image.new("RGB", (2560, 1440), "navy").save(buf, format="PNG")
 
-    out = _save_for_x(buf.getvalue(), str(tmp_path / "card.png"))
+    out = _save_card(buf.getvalue(), str(tmp_path / "card.png"))
 
     # 定数と突き合わせるだけだと、定数が壊れたときに気づけない
-    assert Image.open(out).size == (1600, 900) == POST_SIZE
+    assert Image.open(out).size == (1600, 900) == CARD_SIZE
     assert os.path.getsize(out) < 5 * 1024 * 1024
 
 
@@ -156,10 +166,10 @@ def test_generated_aspect_is_cropped_not_squashed(tmp_path):
             src.putpixel((x, y), (255, 255, 255))
     src.save(buf, format="PNG")
 
-    out = _save_for_x(buf.getvalue(), str(tmp_path / "card.png"))
+    out = _save_card(buf.getvalue(), str(tmp_path / "card.png"))
     img = Image.open(out)
 
-    assert img.size == POST_SIZE
+    assert img.size == CARD_SIZE
     # 縮小だけなら端に白帯が残る。中央 2730px に切ってから縮めれば黒のまま。
     assert img.getpixel((1, 450))[0] < 60, "左端が切り出されていない（横に潰れている）"
     assert img.getpixel((1598, 450))[0] < 60, "右端が切り出されていない（横に潰れている）"
@@ -170,7 +180,7 @@ def test_saved_image_is_lit_from_the_upper_left(tmp_path):
     buf = io.BytesIO()
     Image.new("RGB", (1600, 900), (128, 128, 128)).save(buf, format="PNG")
 
-    out = _save_for_x(buf.getvalue(), str(tmp_path / "card.png"))
+    out = _save_card(buf.getvalue(), str(tmp_path / "card.png"))
     img = Image.open(out)
 
     upper_left = img.getpixel((40, 40))[0]

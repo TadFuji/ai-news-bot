@@ -1,6 +1,6 @@
 > 🇺🇸 [English README](README_EN.md)
 
-運用・改修の前に [handoff.md](handoff.md) と [日次起動・監視・復旧](automation/README.md) を読む。主起動はOpenAI dotの07:07 JST定時タスク、実処理はGitHub Actions。変更担当者は [AGENTS.md](AGENTS.md) に従い毎回引き継ぎを更新する。
+運用・改修の前に [handoff.md](handoff.md) と [日次起動・監視・復旧](automation/README.md) を読む。主起動はnews-clock（07:07 JST以降、5分刻みで確認し通常07:10頃起動）、実処理はGitHub Actions。変更担当者は [AGENTS.md](AGENTS.md) に従い毎回引き継ぎを更新する。
 
 <p align="center">
   <h1 align="center">🤖 AI News Bot</h1>
@@ -32,10 +32,10 @@
 
 <p align="center">
   <img src="https://tadfuji.github.io/ai-news-bot/ogp_latest.jpg" alt="毎朝自動生成される朝刊カード" width="640">
-  <br><sub>▲ 毎朝自動生成される朝刊カード（OGP画像・実データ）</sub>
+  <br><sub>▲ 朝刊で生成したWeb用の図解（実データ）</sub>
 </p>
 
-**サーバー維持費ゼロ** — GitHub Actions 上で完結し、GitHub Pages・LINE・X (Twitter) の3チャネルへ毎朝自動配信します。
+**サーバー維持費ゼロ** — GitHub Actions 上で完結し、GitHub Pages・LINEへ毎朝自動配信します。
 
 ### パイプライン概要
 
@@ -44,14 +44,13 @@
 | **収集** | 07:07のStage 2内 | 58の RSSフィードをクロール、3層Tier＋鮮度・キーワードで55件を抽出（独立Stage 1の03:00自動起動は停止、手動のみ） | 候補記事 |
 | **1次分析** | 07:07のStage 2内 | 上位30件の本文・表・一次URLを抽出し、Gemini で最大35件へ翻訳・分類・スコアリング・So What分析 | スコアリング済み候補 |
 | **2次キュレーション** | 07:07 | Gemini 編集キュレーション（過去7日記憶・続報リンク・確度ラベル・重複排除・原文照合後に最大10件） | **朝刊 Top 10** |
-| **配信** | 07:07 | マルチチャネル同時配信 | Web / LINE / X |
-| **週刊コラム** | 日曜 09:47（schedule、遅延あり） | 「今週のAI通信簿」を生成・保存・配信 | コラム + LINE Flex + X スレッド |
+| **配信** | 07:07 | LINEを送信し、Webを更新 | Web / LINE |
+| **週刊コラム** | 日曜 09:47（schedule、遅延あり） | 「今週のAI通信簿」を生成・保存・配信 | コラム + LINE Flex |
 
 ### 配信チャネル
 
-- 🌐 **[GitHub Pages ポータル](https://tadfuji.github.io/ai-news-bot/)** — 30秒スキャン（コンパクト／フル切替）・新聞1面型階層レイアウト・全文検索アーカイブ・図解パネル・ブックマーク／1タップ共有・姉妹 note 連携・静的プリレンダリング対応
+- 🌐 **[GitHub Pages ポータル](https://tadfuji.github.io/ai-news-bot/)** — 30秒スキャン（コンパクト／フル切替）・新聞1面型階層レイアウト・全文検索アーカイブ・図解パネル・ブックマーク／URLコピー／LINE共有・姉妹 note 連携・静的プリレンダリング対応
 - 📱 **LINE** — 1通完結の 8バブル Flex Carousel 朝刊（表紙＋Top1〜5カード＋6〜10位一覧＋Web全文＆同僚シェア、障害時はテキスト自動フォールバック）
-- 🐦 **X (Twitter)** — 保存導線フック付き長文 or 1ツイ目リンク排除スレッド（`X_THREAD_MODE` 切替・最終リプライで当日パーマリンク＋LINE導線）＋ PIL ブランド帯入り OGP 図解カード
 
 ---
 
@@ -89,13 +88,12 @@ graph TD
 
     subgraph "出力生成"
         BUILD["build_pages.py<br/>JSON + latest.json 生成"]
-        DIST["distribute_daily.py<br/>LINE + X 配信"]
+        DIST["distribute_daily.py<br/>LINE 配信"]
     end
 
     subgraph "配信チャネル"
         WEB["GitHub Pages"]
         LINE["LINE Messaging API"]
-        X["X / Twitter"]
     end
 
     RSS --> COLLECT --> SCORE --> GEMINI1
@@ -105,14 +103,12 @@ graph TD
     GEMINI2 -->|"morning_brief_*.json"| DIST
     BUILD --> WEB
     DIST --> LINE
-    DIST --> X
 
     style RSS fill:#1e293b,color:#e2e8f0
     style GEMINI1 fill:#4f46e5,color:#fff
     style GEMINI2 fill:#4f46e5,color:#fff
     style WEB fill:#059669,color:#fff
     style LINE fill:#06c755,color:#fff
-    style X fill:#1d9bf0,color:#fff
 ```
 
 ### 耐障害設計
@@ -149,7 +145,7 @@ ai-news-bot/
 ├── collect_ai_news.py          # xAI Grok 経由のX調査収集（実験的・未自動化）
 │
 ├── build_pages.py              # 静的サイト生成（GitHub Pages 用 JSON/HTML）
-├── distribute_daily.py         # マルチチャネル配信オーケストレーター
+├── distribute_daily.py         # 朝刊をLINEへ配信
 ├── line_notifier.py            # LINE Messaging API（Flex Message 対応）
 │
 ├── generate_weekly_column.py   # 週刊コラム（AIエッセイ）生成
@@ -159,7 +155,7 @@ ai-news-bot/
 ├── monitor_models.py           # 月次AIモデルリリース監視
 │
 ├── app.py                      # Streamlit ダッシュボード（管理用）
-├── generators/                 # OGP画像・PDFレポート・動画生成
+├── generators/                 # 図解・PDFレポート・動画生成
 ├── utils/                      # 補助スクリプト（PDF変換等）
 ├── tests/                      # pytest テストスイート
 ├── ai_news.db                  # SQLite データベース（蓄積記事）
@@ -210,13 +206,10 @@ cp .env.example .env
 | `GOOGLE_API_KEY` | ✅ | Google AI Studio の API キー（Gemini 用） |
 | `LINE_CHANNEL_ACCESS_TOKEN` | 任意 | LINE Messaging API アクセストークン |
 | `LINE_USER_ID` | 任意 | LINE 配信先ユーザー/グループ ID |
-| `X_CONSUMER_KEY` | 任意 | X (Twitter) API コンシューマーキー |
-| `X_CONSUMER_SECRET` | 任意 | X (Twitter) API コンシューマーシークレット |
-| `X_ACCESS_TOKEN` | 任意 | X (Twitter) アクセストークン |
-| `X_ACCESS_TOKEN_SECRET` | 任意 | X (Twitter) アクセストークンシークレット |
+| `GEMINI_IMAGE_API_KEY` | 任意 | 当日のWeb用図解を生成する鍵。未設定なら図解を省略 |
 | `XAI_API_KEY` | 任意 | xAI (Grok) API キー（X調査収集を使う場合） |
 
-> **補足**: `X_THREAD_MODE` は秘密情報ではなくリポジトリ変数（Settings → Secrets and variables → Variables）です。`1` を設定するとX投稿をスレッド形式に切り替えます（未設定なら従来の単一投稿）。
+朝刊・日曜版ともXへの投稿は行いません。Webの図解は朝刊の配信時に生成します。サイトだけを再構築するときは画像生成APIを呼びません。
 
 ### ローカル実行
 
@@ -238,8 +231,8 @@ streamlit run app.py
 
 1. このリポジトリを Fork
 2. **Settings → Secrets → Actions** で `GOOGLE_API_KEY` を設定
-3. （任意）LINE / X のクレデンシャルを追加
-4. この運用ではdotの定時タスクが毎日07:07 JSTに専用JSONをmainへ追加し、Stage 2を起動します。予備scheduleは07:37 JST、独立Stage 1は手動のみ。Forkだけではdotの主起動タスクは作成されません。[起動契約](automation/README.md)を確認してください。
+3. LINE配信用の認証情報を追加し、図解を使う場合は `GEMINI_IMAGE_API_KEY` も設定
+4. この運用ではnews-clockが07:07 JST以降5分刻みで確認し、通常07:10頃にStage 2を起動します。予備scheduleは07:37 JST、独立Stage 1は手動のみ。Forkだけではnews-clockの主起動は設定されません。[起動契約](automation/README.md)を確認してください。
 
 ---
 
@@ -273,7 +266,7 @@ AIが**編集長**として、最大35件の分析済み候補と過去7日間�
 - **既報と続報**　`news_history.py` が過去7日分の見出し・要約・製品名・数字を比較する。既報の言い換えは除き、元の号と見出しが確認できた続報には、前回の要約と当日版へのリンクを付ける。
 - **原文との照合**　`ai_client.py` は候補の見出しと本文冒頭（本文がなければRSS要約）を一時ファイルに保持する。`editorial_review.py` は数値の単位・対象、日付、料金、対応言語などを規則で照合する。抜粋のない旧候補では原文照合を省略する。全文や全主張の真偽を保証するものではない。照合用の原文と条件の抜粋は公開用データに渡さない。
 - **掲載数**　見出しや要約に疑義があれば次候補を検査し、補足欄だけの問題なら該当欄を外す。差し替え、候補補充、生成失敗時の代替記事にも同じ検査を適用する。媒体の分散を優先し、検査を通った記事で最大10件をそろえる。不足時は実数を案内し、0件なら配信開始記録の前に異常終了する。
-- **朝刊**　Web・LINE・Xの冒頭で上位3件を紹介し、1位の選定理由には編集部の見解と明記する。Webの見出しは該当記事に移動できる。条件の表示や比較は掲載時点の情報に限る。
+- **朝刊**　WebとLINEの冒頭で上位3件を紹介し、1位の選定理由には編集部の見解と明記する。Webの見出しは該当記事に移動できる。条件の表示や比較は掲載時点の情報に限る。
 - **利用条件と比較**　`service_terms.py` は原文と一致する抜粋を検査し、日本での提供、言語、料金、端末、対象、時期を分ける。曖昧な条件は「未確認」とする。`daily_extras.py` は同じ用途の別製品に共通の確認項目がある場合だけ、当日・直近7日の記事から日付と出典を付けた比較表を1件作る。コピーして試せるミニ実習も毎号1件作る。
 - **読者の議論**　`sister_signals.py` の姉妹媒体表示とは別に、`discussion.py` が記事URL・投稿・コメントの対応を確認する。Hacker NewsとRedditの公開コメントから話題とリンクを紹介する。Redditは投稿URL自体が一致する場合に限る。確認できない日や取得失敗時は表示しない。コメント本文や投稿者名は保存しない。
 - **日曜版**　`weekly_followup.py` は7・30・90日前の号から、本紙が明示した続報を日付と見出しでたどる。号がない期間は省略する。追跡できなかった場合は、本紙での続報の有無だけを伝える。

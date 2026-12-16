@@ -4,7 +4,7 @@
 - LINE テキスト 5,000 字上限の切り詰め（超過は API 400 で配信全損になるため）
 - Gemini 出力 URL の候補照合（モデルの URL 改変が配信・再配信事故になるため）
 - 週刊コラムの同日二重配信ガード（朝刊側と同じ方式の移植）
-- X 投稿関数がチャネル成否を戻り値で返すこと（欠配の無音化を防ぐ配線の前提）
+- LINE の送信前記録と送信失敗時の Web 更新、異常終了
 """
 
 import datetime
@@ -138,57 +138,41 @@ class TestWeeklyGuardWiring:
 
 
 # ============================================================
-# distribute_daily.py — チャネル成否の戻り値
+# 朝刊の配信順序と LINE 失敗時の扱い
 # ============================================================
 
-class TestXPostReturnsStatus:
 
-    def _clear_creds(self, monkeypatch):
-        for key in (
-            "X_CONSUMER_KEY", "X_CONSUMER_SECRET",
-            "X_ACCESS_TOKEN", "X_ACCESS_TOKEN_SECRET",
-        ):
-            monkeypatch.delenv(key, raising=False)
+@pytest.mark.parametrize("line_ok", [True, False])
+def test_daily_records_before_line_and_updates_web_even_on_failure(tmp_path, monkeypatch, line_ok):
+    import build_pages
+    import curate_morning_brief as cm
+    import distribute_daily as dd
+    import line_notifier
+    import sister_signals
+    from automation import delivery_guard
 
-    def test_single_returns_false_without_credentials(self, monkeypatch):
-        import distribute_daily as dd
+    monkeypatch.setattr(cm, "DOCS_DIR", str(tmp_path))
+    monkeypatch.setattr(cm, "NEWS_BOT_OUTPUT_DIR", str(tmp_path))
+    monkeypatch.setenv("FORCE_REDELIVER", "0")
+    monkeypatch.setenv("DELIVERY_GUARD", "1")
+    monkeypatch.setattr(delivery_guard, "started_today", lambda: False)
+    items = [{"title_ja": "ニュース", "url": "https://example.com/news"}]
+    monkeypatch.setattr(cm, "load_candidates", lambda: items)
+    monkeypatch.setattr(cm, "collect_in_subprocess", lambda: None)
+    monkeypatch.setattr(cm, "dedup_articles", lambda rows: rows)
+    monkeypatch.setattr(cm, "curate_with_gemini", lambda rows: {"articles": rows})
+    monkeypatch.setattr(sister_signals, "enrich_brief_with_sister_signals", lambda issue: issue)
+    calls = []
+    monkeypatch.setattr(delivery_guard, "persist_before_send", lambda: calls.append("persist"))
+    monkeypatch.setattr(dd, "send_news_to_line", lambda articles, **kw: calls.append("line") or line_ok)
+    monkeypatch.setattr(line_notifier, "send_to_line", lambda text: calls.append("extra alert"))
+    monkeypatch.setattr(build_pages, "build_pages", lambda *, illustrate_report: calls.append(illustrate_report))
 
-        self._clear_creds(monkeypatch)
-        assert dd.post_to_x_single([{"title_ja": "t"}]) is False
-
-    def test_thread_returns_false_without_credentials(self, monkeypatch):
-        import distribute_daily as dd
-
-        self._clear_creds(monkeypatch)
-        assert dd.post_to_x_thread([{"title_ja": "t"}]) is False
-
-
-class TestXPostClosing:
-    """長文投稿の末尾に、いいね・フォローのお願いの結びが入る（送信はしない）。"""
-
-    def test_single_post_contains_closing(self, monkeypatch):
-        import distribute_daily as dd
-
-        for key in ("X_CONSUMER_KEY", "X_CONSUMER_SECRET",
-                    "X_ACCESS_TOKEN", "X_ACCESS_TOKEN_SECRET"):
-            monkeypatch.setenv(key, "dummy")
-        sent = []
-
-        class FakeClient:
-            def __init__(self, **kwargs):
-                pass
-
-            def create_tweet(self, **kwargs):
-                sent.append(kwargs)
-                return type("R", (), {"data": {"id": str(len(sent))}})()
-
-        monkeypatch.setattr(dd.tweepy, "Client", FakeClient)
-        monkeypatch.setattr(dd, "_upload_card_media", lambda *a, **k: None)
-        monkeypatch.setattr(dd.time, "sleep", lambda s: None)
-
-        assert dd.post_to_x_single([{"title_ja": "t", "summary_ja": "s"}]) is True
-        main_text = sent[0]["text"]
-        assert dd.X_CLOSING in main_text
-        assert main_text.index(dd.X_CLOSING) < main_text.index("（詳しくはリプライ欄")
-        assert main_text.endswith("#AI #Tech #AINews")
-        assert dd.X_CLOSING not in sent[1]["text"]
+    if line_ok:
+        cm.main()
+    else:
+        with pytest.raises(SystemExit) as exc:
+            cm.main()
+        assert exc.value.code == 1
+    report, = tmp_path.glob("morning_brief_*.json")
+    assert calls == ["persist", "line", str(report)]

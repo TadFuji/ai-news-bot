@@ -17,11 +17,10 @@ from config import NEWS_BOT_OUTPUT_DIR as output_dir_path
 
 # 公開ポータルのベースURL
 WEB_BASE = "https://tadfuji.github.io/ai-news-bot/"
-# SNS シェア用のカード画像。毎日コミットされるため JPEG に縮小して履歴の肥大を抑える
+# Web に表示する朝刊の図解。毎日コミットされるため JPEG に縮小して履歴の肥大を抑える
 OGP_FILENAME = "ogp_latest.jpg"
 OGP_SIZE = (1200, 675)
-# リンクプレビュー用は日替わりにしない。X は一度読んだカードを使い回すうえ、
-# 投稿はページ更新より先に走るため、日替わり画像を指すと必ず前日以前の絵が出る。
+# リンクプレビューには日付の入らない固定画像を使う。
 OGP_CARD_FILENAME = "ogp_card.jpg"
 
 
@@ -144,27 +143,24 @@ def _json_for_script(obj) -> str:
     return out
 
 
-def generate_ogp_image(docs_dir: Path) -> bool:
-    """X 投稿用に生成済みの画像を縮小して SNS シェア用カード画像にする。
-
-    画像生成は distribute_daily.py 側で1日1回だけ行う（同じ絵を2度生成すると
-    生成 API の費用が倍になるため）。まだ生成されていなければ前回の画像を残す。
-
-    Returns:
-        今回 ogp_latest.jpg を新規生成/更新できた場合 True、元画像が無ければ False。
-    """
+def generate_ogp_image(docs_dir: Path, issue: dict, day: str) -> bool:
+    """当日の記事から図解を生成する。失敗時は前回の画像を採用しない。"""
     from PIL import Image
+    from generators.infographic_maker import CARD_FILENAME, create_infographic
 
-    from generators.infographic_maker import CARD_FILENAME
-
-    src = Path(output_dir_path) / CARD_FILENAME
-    if not src.exists():
-        print(f"ℹ️ {CARD_FILENAME} が無いため {OGP_FILENAME} は据え置き")
-        return False
-    Image.open(src).convert("RGB").resize(OGP_SIZE, Image.LANCZOS).save(
-        docs_dir / OGP_FILENAME, format="JPEG", quality=85, optimize=True
+    src = create_infographic(
+        issue["articles"][:10],
+        theme=issue.get("theme", ""),
+        date_str=day,
+        output_path=str(Path(output_dir_path) / CARD_FILENAME),
     )
-    print(f"✅ {OGP_FILENAME} 更新（X 投稿画像を縮小して流用）")
+    if not src:
+        return False
+    with Image.open(src) as image:
+        image.convert("RGB").resize(OGP_SIZE, Image.LANCZOS).save(
+            docs_dir / OGP_FILENAME, format="JPEG", quality=85, optimize=True
+        )
+    print(f"✅ {OGP_FILENAME} 更新（{day} の図解）")
     return True
 
 
@@ -401,10 +397,8 @@ def generate_feed(docs_dir: Path):
     print(f"✅ feed.xml 更新 ({len(items)} 記事)")
 
 
-def build_pages():
-    """
-    GitHub Pages 用のファイルを生成する
-    """
+def build_pages(*, illustrate_report=None):
+    """GitHub Pages を更新する。朝刊の配信処理から渡された号だけ図解を生成する。"""
     script_dir = Path(__file__).parent
     output_dir = Path(output_dir_path)
     docs_dir = script_dir / "docs"
@@ -412,13 +406,6 @@ def build_pages():
     # docs ディレクトリを確保
     docs_dir.mkdir(exist_ok=True)
 
-    # 当日の図解画像（x_card.png → ogp_latest.jpg）が今回生成・コピーできたかを先に確定する
-    has_infographic = False
-    try:
-        has_infographic = bool(generate_ogp_image(docs_dir))
-    except Exception as e:
-        print(f"⚠️ OGP画像 生成スキップ: {e}")
-    
     # output 内の全 Markdown ファイルを取得（旧形式 + 新形式）
     md_files_old = sorted(output_dir.glob("ai_news_*.md"), reverse=True)
     md_files_new = sorted(output_dir.glob("morning_brief_*.md"), reverse=True)
@@ -491,7 +478,7 @@ def build_pages():
                 "updated": date_str,
                 "theme": data.get("theme", ""),
                 "morning_comment": data.get("morning_comment", ""),
-                "has_infographic": bool(has_infographic),
+                "has_infographic": False,
                 "articles": exported_articles,
                 "sister_links": _sanitize_sister_links(data.get("sister_links")),
             }
@@ -558,18 +545,22 @@ def build_pages():
         latest_date = archives[0]["path"]
         latest_json_path = docs_dir / latest_date
         if latest_json_path.exists():
-            # curate_morning_brief 後の2回目実行（distribute_daily 完了後）で差分スキップされた場合も
-            # has_infographic フラグだけは最新の生成結果に同期する
-            try:
+            # 単独のサイト再構築では画像 API を呼ばない。古い号に最新の図解を紐付けない。
+            day = latest_json_path.stem
+            expected = output_dir / f"morning_brief_{day.replace('-', '')}.json"
+            if illustrate_report and expected.is_file() and Path(illustrate_report).resolve() == expected.resolve():
                 latest_data = json.loads(latest_json_path.read_text(encoding="utf-8"))
-                if isinstance(latest_data, dict) and latest_data.get("has_infographic") != bool(has_infographic):
-                    latest_data["has_infographic"] = bool(has_infographic)
+                try:
+                    has_infographic = generate_ogp_image(docs_dir, latest_data, day)
+                except Exception as e:
+                    print(f"⚠️ 図解生成をスキップ: {e}")
+                    has_infographic = False
+                if latest_data.get("has_infographic") != has_infographic:
+                    latest_data["has_infographic"] = has_infographic
                     latest_json_path.write_text(
                         json.dumps(latest_data, ensure_ascii=False, indent=2),
                         encoding="utf-8",
                     )
-            except Exception:
-                pass
             shutil.copy(latest_json_path, docs_dir / "latest.json")
             print("✅ latest.json 更新")
 

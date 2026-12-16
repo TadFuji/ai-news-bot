@@ -1,13 +1,3 @@
-from distribute_daily import _headlines, _build_thread_hook
-
-
-def test_three_after_reordering():
-    rows = [{"one_liner": i+"の進展 https://bad.com/xyz"} for i in "丁乙甲丙"]
-    assert _headlines(rows, 48).splitlines() == ["今朝の3大ニュース", "1. 丁の進展", "2. 乙の進展", "3. 甲の進展"]
-    assert "3大" not in _headlines(rows[:1], 48)
-    hook = _build_thread_hook(rows, morning_comment="あ"*300, hashtags="#AI")
-    assert len(hook) <= 140 and "http" not in hook and "甲の進展" in hook
-
 def test_curate_to_pages_and_channel_previews(tmp_path, monkeypatch):
     from pathlib import Path
     from types import SimpleNamespace
@@ -17,7 +7,6 @@ def test_curate_to_pages_and_channel_previews(tmp_path, monkeypatch):
     import build_pages
     import curate_morning_brief as cm
     import line_notifier
-    from distribute_daily import _format_thread_article_block
 
     quote = "Gemini for Mac is available now in Japan for free."
     candidate = dict(title_ja="GeminiのPC操作", summary_ja="Geminiが日本で提供開始。",
@@ -32,8 +21,8 @@ def test_curate_to_pages_and_channel_previews(tmp_path, monkeypatch):
     issue = cm.curate_with_gemini([candidate])
     assert not issue.get("_fallback")
     article, = issue["articles"]
-    assert "編集長の視点" in _format_thread_article_block(1, article)
     carousel = line_notifier.create_news_carousel([article])
+    assert article["editor_reason"] in json.dumps(carousel.to_dict(), ensure_ascii=False)
     assert carousel.contents.contents[0].footer.contents[0].action.label == "Webで全1件を読む"
 
     output, docs = tmp_path / "output", tmp_path / "docs"

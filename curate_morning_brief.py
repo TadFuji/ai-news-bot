@@ -832,10 +832,10 @@ def main():
 
     # 5. 保存
     print("\n💾 Morning Brief を保存中...")
-    save_morning_brief(brief)
+    report_path = save_morning_brief(brief)
 
     # Persist BEFORE entering the exception handler: if git push fails, abort
-    # without calling distribute_daily or any SNS notification fallback.
+    # without calling distribute_daily or any LINE notification fallback.
     persist_before_send()
 
     # 6. 配信（失敗してもサイト更新は継続）
@@ -843,7 +843,7 @@ def main():
     delivery = None
     try:
         import distribute_daily
-        delivery = distribute_daily.main()
+        delivery = distribute_daily.main(report_path)
     except Exception as e:
         print(f"  ⚠️ 配信エラー（サイト更新は続行）: {e}")
 
@@ -851,39 +851,14 @@ def main():
     print("\n🌐 GitHub Pages 更新中...")
     try:
         import build_pages
-        build_pages.build_pages()
+        build_pages.build_pages(illustrate_report=report_path)
     except Exception as e:
         print(f"  ⚠️ サイト更新エラー: {e}")
 
-    # 7.5. 配信結果の判定 — 欠配・片肺を無音で終わらせない
-    line_ok = bool(delivery and delivery.get("line"))
-    x_ok = bool(delivery and delivery.get("x"))
-    if not line_ok and not x_ok:
-        # 全チャネル失敗: サイトは更新済みだが、緑のまま「配信済み」扱いに
-        # なると欠配が固定される。run を赤にして気づける状態にする
-        # （やり直しは手動実行で「今日の分をやり直す」= FORCE_REDELIVER）
-        print("\n🚨 配信が全チャネル（LINE・X）で失敗しました。")
-        print("   サイト更新は完了しています。Actions のログを確認し、")
-        print("   手動実行の「今日の分をやり直す」で再配信してください。")
+    # LINE の欠配を見逃さず、タイムアウトなど成否不明の場合も自動再送しない。
+    if not (delivery and delivery.get("line")):
+        print("🚨 LINE の配信に失敗しました。送信結果を確認してください。自動で再送しません。")
         sys.exit(1)
-    # 判定は distribute_daily 側のスキップ条件（4鍵すべて）と同じにする
-    x_configured = all(os.environ.get(k) for k in (
-        "X_CONSUMER_KEY", "X_CONSUMER_SECRET",
-        "X_ACCESS_TOKEN", "X_ACCESS_TOKEN_SECRET",
-    ))
-    if line_ok and not x_ok and x_configured:
-        # X だけ失敗: これまで Actions ログでしか見えなかった片肺を LINE で通知
-        # （X の鍵を設定していない構成では通知しない = 意図的な X 停止を騒がない）
-        try:
-            from line_notifier import send_to_line
-            send_to_line(
-                "⚠️ AI News Bot: X への投稿に失敗しました。\n"
-                "LINE とウェブサイトは配信済みです。\n"
-                "詳細は GitHub Actions のログを確認してください。"
-            )
-            print("  📱 X 失敗の LINE 通知を送信しました")
-        except Exception as e:
-            print(f"  ⚠️ X 失敗通知の送信失敗: {e}")
 
     # 8. ヘルスチェック — フォールバック発動時にLINE障害通知 + exit(1)
     if is_degraded:

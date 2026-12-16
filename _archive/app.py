@@ -6,7 +6,6 @@ import sys
 import time
 from datetime import datetime
 import subprocess
-import traceback
 
 from config import PROJECT_ROOT as BOT_DIR, NEWS_BOT_OUTPUT_DIR
 
@@ -114,15 +113,8 @@ with st.sidebar:
                 
                 log_output = "✅ ニュース収集完了 (Gemini Top 10)\n" + result.stdout[-500:] 
                 
-                # 2. Site Generation (build_pages.py) & Git Sync
-                # Note: build_pages.py currently expects MD files in 'output/'
-                # But collect_rss_gemini.py outputs JSON/MD in 'output/'
-                # We might need to adjust build_pages.py later or skip it for now if focus is X/LINE.
-                # For now, let's keep the hook but be aware it might not find new files if logic mismatch.
-                # User priority is X posting.
-                
                 if sync_github:
-                     pass # Skip for now as file structure changed, focus on X post logic first.
+                    pass  # この旧画面では同期未実装
 
                 st.success(log_output)
                 st.cache_data.clear()
@@ -141,52 +133,6 @@ with st.sidebar:
     st.caption(f"監視フォルダ:\n{NEWS_BOT_OUTPUT_DIR}")
 
 # --- Helper Functions ---
-
-def post_update(text, reply_text=None):
-    """Post to X via tweepy (same pattern as distribute_daily.py)"""
-    import tweepy
-    consumer_key = os.environ.get("X_CONSUMER_KEY")
-    consumer_secret = os.environ.get("X_CONSUMER_SECRET")
-    access_token = os.environ.get("X_ACCESS_TOKEN")
-    access_token_secret = os.environ.get("X_ACCESS_TOKEN_SECRET")
-
-    if not all([consumer_key, consumer_secret, access_token, access_token_secret]):
-        return False, "X API credentials missing"
-
-    client = tweepy.Client(
-        consumer_key=consumer_key, consumer_secret=consumer_secret,
-        access_token=access_token, access_token_secret=access_token_secret
-    )
-    resp = client.create_tweet(text=text)
-    tweet_id = resp.data['id']
-    if reply_text:
-        time.sleep(2)
-        client.create_tweet(text=reply_text, in_reply_to_tweet_id=tweet_id)
-    return True, tweet_id
-
-@st.cache_data(show_spinner="🤖 Grokking the news... (Generating Post)")
-def generate_x_posts(articles):
-    if not articles:
-        return {"Professional": "ニュースがありません", "ReplyURL": ""}
-    # Generate X post content using inline template (grok_poster removed in cleanup)
-    top = articles[0]
-    post_content = f"【AIニュース速報】\n{top['title_ja']}\n\n{top['summary_ja']}\n\n#AI #TechNews"
-
-    # URL for reply
-    registration_url = "https://lin.ee/gTGnitS"
-    reply_text = f"""
-    【詳細・他のニュース】
-    以下のリンクからレポート全文を無料配布中。
-    1秒で届きます👇
-    {registration_url}
-    
-    🔗 記事URL: {top['url']}
-    """.strip()
-
-    return {
-        "Professional": post_content, 
-        "ReplyURL": reply_text
-    }
 
 def generate_note_draft(articles):
     if not articles:
@@ -266,14 +212,6 @@ def generate_video_script(articles):
 """
     return script
 
-def generate_reply_text(articles):
-    top = articles[0]
-    return {
-        "Agreement": f"まさに仰る通りです！\\nちなみに今日の「{top['title_ja']}」でも、同様の傾向が見られましたね。\\n情報の陳腐化が早すぎて、追うのが大変ですが、この流れは止まらなそうです。",
-        "Insight": f"これ、視点が鋭いですね。\\n実は直近の「{top['title_ja']}」にも関連する話で、今後はXXの分野が伸びていく予感がします。\\n毎日AIニュースを追っていますが、この変化は特筆すべきです。",
-        "Question": f"非常に勉強になります！\\n一方で、「{top['title_ja']}」のような動きについてはどうお考えですか？\\n個人的には、今後ますますXXが重要になると感じています！"
-    }
-
 def generate_press_release(articles):
     date_str = datetime.now().strftime("%Y年%m月%d日")
     pr = f"""
@@ -324,49 +262,20 @@ if not articles:
 else:
     st.success("✅ 最新データを読み込みました")
     
-    # 7 Tabs
-    tab1, tab2, tab3, tab4, tab5, tab6, tab7 = st.tabs([
-        "📢 X (Twitter)", 
-        "📝 Note", 
-        "📺 Video (New)", 
-        "⚡ Reply (New)",
+    note_tab, video_tab, pr_tab, ogp_tab, giveaway_tab = st.tabs([
+        "📝 Note",
+        "📺 Video (New)",
         "📰 PR (New)",
         "🖼️ OGP (Beta)",
         "🎁 Giveaway (New)"
     ])
-    
-    with tab1:
-        st.header("X (Twitter) Post Generator")
-        st.caption("⚠️ アルゴリズム対策: URLは「リプライ」にぶら下げます (Auto-Thread機能)")
-        posts = generate_x_posts(articles)
-        reply_url = posts["ReplyURL"]
-        
-        st.subheader("👔 Professional List (10 News Items)")
-        st.text_area("X Post Content (Copy or Auto-Post):", value=posts["Professional"], height=400)
-        
-        if st.button("🔴 AUTO-POST (API Mode)", key="auto_a"):
-            with st.spinner("🤖 Posting via X API..."):
-                try:
-                    success, result = post_update(posts["Professional"], reply_text=reply_url)
-                    if success:
-                        st.success(f"✅ Posted successfully! Tweet ID: {result}")
-                    else:
-                        st.error(f"Failed to post: {result}")
-                except Exception as e:
-                    st.error(f"Failed: {e}")
-                    with st.expander("詳細エラーログ (Traceback)"):
-                        st.code(traceback.format_exc())
-        
-        st.markdown("---")
-        st.subheader("🔗 Managed Reply (Algorithm Strategy)")
-        st.text_area("Thread Reply Content:", value=reply_url, height=150)
-            
-    with tab2:
+
+    with note_tab:
         st.header("Note Article Generator")
         note_draft = generate_note_draft(articles)
         st.text_area("Markdown Draft", value=note_draft, height=600)
     
-    with tab3:
+    with video_tab:
         st.header("📺 TikTok / Shorts Video Generator (Project Hollywood)")
         st.caption("AI音声 + 字幕で MP4動画を完全自動生成します。")
         video_script = generate_video_script(articles)
@@ -388,110 +297,53 @@ else:
                 except Exception as e:
                      st.error(f"Render Error: {e}")
         
-    with tab4:
-        st.header("⚡ Influencer Reply Generator (Newsjacking)")
-        st.caption("有名人のAI関連ツイートにぶら下げるための「賢いリプライ」です。")
-        replies = generate_reply_text(articles)
-        
-        r_col1, r_col2, r_col3 = st.columns(3)
-        with r_col1:
-            st.subheader("🤝 共感・同意")
-            st.text_area("Agreement", value=replies["Agreement"], height=200)
-        with r_col2:
-            st.subheader("💡 補足・考察")
-            st.text_area("Insight", value=replies["Insight"], height=200)
-        with r_col3:
-            st.subheader("🙋‍♂️ 質問・議論")
-            st.text_area("Question", value=replies["Question"], height=200)
-
-    with tab5:
+    with pr_tab:
         st.header("📰 PR Times Press Release")
         st.caption("メディア掲載を狙うための、プロ仕様プレスリリース原稿です。")
         pr_draft = generate_press_release(articles)
         st.text_area("Press Release Draft", value=pr_draft, height=600)
 
-    with tab6:
+    with ogp_tab:
         st.header("OGP Image Generator")
         st.info("この機能は現在開発中です。GeminiのImagen 3を使って、その日のトップニュースに合わせたアイキャッチ画像を生成する予定です。")
         st.image("https://placehold.co/600x400?text=Antigravity+OGP+Generator", caption="Future OGP Image")
 
-    with tab7:
+    with giveaway_tab:
         st.header("🎁 Giveaway Generator (Tactical Weapon)")
         st.caption("「ニュース」ではなく「特典（PDFレポート）」を配ってリストを取ります。")
         
-        col_pdf, col_promo = st.columns([1, 2])
-        
-        with col_pdf:
-             st.subheader("Step 1: Create PDF")
-             if st.button("📄 Generate PDF Report", key="gen_pdf"):
-                 with st.spinner("Rendering PDF... (No Browser Required)"):
-                     try:
-                         # 1. Generate PDF
-                         from generators.pdf_maker import create_pdf_report
-                         pdf_filename = f"report_{datetime.now().strftime('%Y%m%d')}.pdf"
-                         pdf_path = create_pdf_report(articles, os.path.join(NEWS_BOT_OUTPUT_DIR, pdf_filename))
-                         
-                         # 2. Auto-Deploy to Public Drive Folder
-                         if pdf_path:
-                             import shutil
-                             public_dir = os.path.join(BOT_DIR, "public_reports")
-                             if not os.path.exists(public_dir):
-                                 os.makedirs(public_dir)
-                             
-                             public_path = os.path.join(public_dir, pdf_filename)
-                             shutil.copy2(pdf_path, public_path)
-                             
-                             # 3. Create "Latest" Copy (For fixed link)
-                             # Overwrite this file so the sharing link never changes, but content updates
-                             latest_pdf_path = os.path.join(public_dir, "Antigravity_Latest_Report.pdf")
-                             shutil.copy2(pdf_path, latest_pdf_path)
-                             
-                             st.success(f"✅ Generated & Deployed: {pdf_filename}")
-                             st.info(f"📂 Saved to Public Drive: {public_path}")
-                             st.success("🔗 Fixed Link Updated: Antigravity_Latest_Report.pdf")
-                             st.caption("💡 User Strategy: Share the link to 'Antigravity_Latest_Report.pdf'. It always updates to the newest content!")
-                         else:
-                             st.error("Failed to generate PDF.")
-                     except Exception as e:
-                         st.error(f"Error: {e}")
-        
-        with col_promo:
-            st.subheader("Step 2: Promo Tweet")
-            
-            top_a = articles[0]
-            promo_text = f"""
-【無料配布】
-今週のAIトレンドをまとめた「Antigravity Weekly Report ({datetime.now().strftime('%m/%d')}号)」が完成しました。
+        st.subheader("Create PDF")
+        if st.button("📄 Generate PDF Report", key="gen_pdf"):
+            with st.spinner("Rendering PDF... (No Browser Required)"):
+                try:
+                    # 1. Generate PDF
+                    from generators.pdf_maker import create_pdf_report
+                    pdf_filename = f"report_{datetime.now().strftime('%Y%m%d')}.pdf"
+                    pdf_path = create_pdf_report(articles, os.path.join(NEWS_BOT_OUTPUT_DIR, pdf_filename))
 
-TOPIC:
-・{top_a['title_ja']}
-...他5選。
+                    # 2. Auto-Deploy to Public Drive Folder
+                    if pdf_path:
+                        import shutil
+                        public_dir = os.path.join(BOT_DIR, "public_reports")
+                        if not os.path.exists(public_dir):
+                            os.makedirs(public_dir)
 
-正直、これさえ読めば今の流れは全部わかります。
-欲しい人は「いいね & RT」してください。
+                        public_path = os.path.join(public_dir, pdf_filename)
+                        shutil.copy2(pdf_path, public_path)
 
-↓
-配布は【LINE】で自動化しました。
-リプ欄のリンクから「1秒」でDLできます。
-(DM待たなくてOKです)
+                        # 3. Create "Latest" Copy (For fixed link)
+                        # Overwrite this file so the sharing link never changes, but content updates
+                        latest_pdf_path = os.path.join(public_dir, "Antigravity_Latest_Report.pdf")
+                        shutil.copy2(pdf_path, latest_pdf_path)
 
-#AI #Gemini #無料配布
-"""
-            st.text_area("Giveaway Promo Tweet", value=promo_text, height=250)
-            if st.button("🔴 AUTO-POST (Promo)", key="auto_promo"):
-                 with st.spinner("🤖 Posting via X API..."):
-                    try:
-                        # Promotional strategy: Link to LINE in reply
-                        promo_reply = "【受取リンク】\nこちらのLINEで「レポート」と送ると、このPDFが自動で届きます！\n(友だち追加して待っててね)\n👇\nhttps://lin.ee/gTGnitS"
-                        success, result = post_update(promo_text, reply_text=promo_reply)
-                        if success:
-                            st.success(f"✅ Posted promotion thread! Tweet ID: {result}")
-                        else:
-                             st.error(f"Failed to post: {result}")
-                    except Exception as e:
-                        st.error(f"Failed: {e}")
-                        with st.expander("詳細エラーログ (Traceback)"):
-                            st.code(traceback.format_exc())
+                        st.success(f"✅ Generated & Deployed: {pdf_filename}")
+                        st.info(f"📂 Saved to Public Drive: {public_path}")
+                        st.success("🔗 Fixed Link Updated: Antigravity_Latest_Report.pdf")
+                        st.caption("💡 User Strategy: Share the link to 'Antigravity_Latest_Report.pdf'. It always updates to the newest content!")
+                    else:
+                        st.error("Failed to generate PDF.")
+                except Exception as e:
+                    st.error(f"Error: {e}")
 
 st.markdown("---")
 st.caption("Powered by Antigravity Marketing Engine v3.1 (Dominator Edition)")

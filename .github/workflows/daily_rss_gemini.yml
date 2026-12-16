@@ -64,16 +64,11 @@ jobs:
       env:
         GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
         XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
-        # X 投稿用インフォグラフィックの生成（gemini-nano-banana-2.1）。
+        # Web 用インフォグラフィックの生成（gemini-nano-banana-2.1）。
         # 文章生成用の GOOGLE_API_KEY とは別の鍵。未設定なら画像なしで配信継続
         GEMINI_IMAGE_API_KEY: ${{ secrets.GEMINI_IMAGE_API_KEY }}
         LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
         LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
-        X_CONSUMER_KEY: ${{ secrets.X_CONSUMER_KEY }}
-        X_CONSUMER_SECRET: ${{ secrets.X_CONSUMER_SECRET }}
-        X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
-        X_ACCESS_TOKEN_SECRET: ${{ secrets.X_ACCESS_TOKEN_SECRET }}
-        X_THREAD_MODE: ${{ vars.X_THREAD_MODE }}
         # 同日二重配信の防止。手動実行で「今日の分をやり直す」を選んだときだけ 1
         FORCE_REDELIVER: ${{ github.event_name == 'workflow_dispatch' && inputs.force_redeliver && '1' || '0' }}
         DELIVERY_GUARD: '1'
@@ -97,4 +92,3 @@ jobs:
       with:
         commit_message: "Morning Brief delivered [skip ci]"
         branch: main
-

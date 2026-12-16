@@ -1,6 +1,6 @@
 > 🇯🇵 [日本語版 README はこちら](README.md)
 
-Before operating or changing this repository, read [handoff.md](handoff.md) and the [daily trigger, monitoring, and recovery guide](automation/README.md). OpenAI dot starts the daily workflow at 07:07 JST; GitHub Actions performs the processing. Follow [AGENTS.md](AGENTS.md) and update the handoff after every change.
+Before operating or changing this repository, read [handoff.md](handoff.md) and the [daily trigger, monitoring, and recovery guide](automation/README.md). news-clock checks every five minutes from 07:07 JST and normally starts the daily workflow around 07:10 JST. GitHub Actions performs the processing. Follow [AGENTS.md](AGENTS.md) and update the handoff after every change.
 
 <p align="center">
   <h1 align="center">🤖 AI News Bot</h1>
@@ -32,7 +32,7 @@ AI News Bot is a **serverless, multi-stage news curation pipeline** that transfo
 
 <p align="center">
   <img src="https://tadfuji.github.io/ai-news-bot/ogp_latest.jpg" alt="Auto-generated daily brief card" width="640">
-  <br><sub>▲ The daily brief card, auto-generated every morning (real data, OGP image)</sub>
+  <br><sub>▲ Daily infographic from the website</sub>
 </p>
 
 ### What It Does
@@ -42,14 +42,13 @@ AI News Bot is a **serverless, multi-stage news curation pipeline** that transfo
 | **Discovery** | Within 07:07 Stage 2 | Crawl 58 RSS feeds and score candidates (standalone 03:00 Stage 1 is manual only) | Raw candidates |
 | **1st Pass** | Within 07:07 Stage 2 | Gemini analysis: translate, score, classify | Scored candidates |
 | **2nd Pass** | 07:07 | Editorial curation: theme, commentary, dedup | Final Top 10 brief |
-| **Delivery** | 07:07 | Multi-channel distribution | Web, LINE, X (Twitter) |
+| **Delivery** | 07:07 | Send via LINE and update the website | Web, LINE |
 | **Weekly** | Sun 09:47 schedule (may be delayed) | AI-written essay-style column | Column + LINE push |
 
 ### Delivery Channels
 
 - 🌐 **[GitHub Pages Portal](https://tadfuji.github.io/ai-news-bot/)** — Dark-mode archive with OGP images, sitemap.xml, RSS feed, JSON-LD structured data, and static prerendering
-- 📱 **LINE** — Top 3 Flex Carousel cards (per-article buttons, action items, share)
-- 🐦 **X (Twitter)** — Thread format + OGP image card (toggle via `X_THREAD_MODE`)
+- 📱 **LINE** — A single Flex carousel with headlines, article cards and links to the website
 
 ---
 
@@ -75,13 +74,12 @@ graph TD
 
     subgraph "Output Generation"
         BUILD["build_pages.py<br/>JSON + latest.json + global_latest.json"]
-        DIST["distribute_daily.py<br/>LINE + X Distribution"]
+        DIST["distribute_daily.py<br/>LINE Distribution"]
     end
 
     subgraph "Delivery Channels"
         WEB["GitHub Pages"]
         LINE["LINE Messaging API"]
-        X["X / Twitter"]
     end
 
     RSS --> COLLECT --> SCORE --> GEMINI1
@@ -91,14 +89,12 @@ graph TD
     GEMINI2 -->|"morning_brief_*.json"| DIST
     BUILD --> WEB
     DIST --> LINE
-    DIST --> X
 
     style RSS fill:#1e293b,color:#e2e8f0
     style GEMINI1 fill:#4f46e5,color:#fff
     style GEMINI2 fill:#4f46e5,color:#fff
     style WEB fill:#059669,color:#fff
     style LINE fill:#06c755,color:#fff
-    style X fill:#1d9bf0,color:#fff
 ```
 
 ### Resilience Design
@@ -132,7 +128,7 @@ ai-news-bot/
 ├── collect_ai_news.py          # xAI Grok-based X research collection (experimental)
 │
 ├── build_pages.py              # Static site generator (JSON/HTML for Pages)
-├── distribute_daily.py         # Multi-channel distribution orchestrator
+├── distribute_daily.py         # Daily LINE delivery
 ├── line_notifier.py            # LINE Messaging API (Flex Message support)
 │
 ├── generate_weekly_column.py   # AI-written weekly essay column
@@ -142,7 +138,7 @@ ai-news-bot/
 ├── monitor_models.py           # Monthly AI model release tracker
 │
 ├── app.py                      # Streamlit dashboard (local admin UI)
-├── generators/                 # OGP image, PDF report & video generators
+├── generators/                 # Web infographic, PDF report & video generators
 ├── tests/                      # pytest test suite
 ├── ai_news.db                  # SQLite database (accumulated articles)
 ├── docs/                       # GitHub Pages (published directory)
@@ -191,13 +187,9 @@ cp .env.example .env
 | `GOOGLE_API_KEY` | ✅ | Google AI Studio API key for Gemini |
 | `LINE_CHANNEL_ACCESS_TOKEN` | Optional | LINE Messaging API token |
 | `LINE_USER_ID` | Optional | LINE target user/group ID |
-| `X_CONSUMER_KEY` | Optional | X (Twitter) API consumer key |
-| `X_CONSUMER_SECRET` | Optional | X (Twitter) API consumer secret |
-| `X_ACCESS_TOKEN` | Optional | X (Twitter) access token |
-| `X_ACCESS_TOKEN_SECRET` | Optional | X (Twitter) access token secret |
+| `GEMINI_IMAGE_API_KEY` | Optional | Generate an infographic for the daily web edition |
 | `XAI_API_KEY` | Optional | xAI (Grok) API key (for X research collection) |
 
-> **Note**: `X_THREAD_MODE` is a repository **variable** (Settings → Secrets and variables → Variables), not a secret. Set it to `1` to switch X posts to thread format (default is single post).
 
 ### Run Locally
 
@@ -219,8 +211,8 @@ streamlit run app.py
 
 1. Fork this repository
 2. Set `GOOGLE_API_KEY` in **Settings → Secrets → Actions**
-3. (Optional) Add LINE / X credentials for multi-channel delivery
-4. In this deployment, dot's scheduled task adds the daily request JSON to main at 07:07 JST. The fallback schedule is 07:37 JST; standalone Stage 1 is manual only. Forking does not create dot's scheduled task. Read the [trigger contract](automation/README.md).
+3. Add LINE credentials for delivery and optionally set `GEMINI_IMAGE_API_KEY` for the daily infographic.
+4. In this deployment, news-clock checks every five minutes from 07:07 JST and normally starts the daily run around 07:10 JST. The fallback schedule is 07:37 JST. Standalone Stage 1 is manual only. Forking does not configure news-clock. Read the [trigger contract](automation/README.md).
 
 ---
 

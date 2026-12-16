@@ -1,5 +1,5 @@
 # 週刊コラム生成（weekly_column.yml）に必要な最小限の依存
-# Gemini でコラムを生成し LINE へ配信するのみ。RSS/X/画像系は不要。
+# Gemini でコラムを生成し LINE へ配信するのみ。RSS/画像系は不要。
 
 # Google Gemini API
 google-genai>=2.10.0
@@ -9,6 +9,3 @@ python-dotenv>=1.2.2
 
 # LINE Messaging API
 line-bot-sdk>=3.23.1
-
-# X (Twitter) 投稿用
-tweepy>=4.16.0,<5.0.0

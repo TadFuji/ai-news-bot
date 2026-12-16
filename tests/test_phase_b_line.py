@@ -297,8 +297,6 @@ class TestDistributeDailyLineWiring:
             encoding="utf-8",
         )
         monkeypatch.setattr(dd, "get_latest_report", lambda: str(report_file))
-        monkeypatch.delenv("X_CONSUMER_KEY", raising=False)
-        monkeypatch.delenv("X_THREAD_MODE", raising=False)
 
         captured = {}
 
@@ -312,7 +310,7 @@ class TestDistributeDailyLineWiring:
         monkeypatch.setattr(dd, "send_news_to_line", fake_send)
         res = dd.main()
 
-        assert res["line"] is True
+        assert res == {"line": True}
         assert captured == {
             "count": 6,
             "theme": "テストテーマ",

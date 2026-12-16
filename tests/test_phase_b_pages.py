@@ -159,7 +159,7 @@ def test_build_pages_exports_phase_b_fields_and_archive_index(tmp_path, monkeypa
 
 
 def test_build_pages_tracks_has_infographic_across_runs(tmp_path, monkeypatch):
-    """x_card.png 未生成時は has_infographic=False、後から生成された再実行時は True になる。"""
+    """当日号に限り図解を生成し、画像生成失敗時は古い画像を表示しない。"""
     from PIL import Image
 
     from generators.infographic_maker import CARD_FILENAME
@@ -192,17 +192,36 @@ def test_build_pages_tracks_has_infographic_across_runs(tmp_path, monkeypatch):
     monkeypatch.setattr(build_pages, "output_dir_path", str(output_dir))
     monkeypatch.setattr(build_pages, "__file__", str(tmp_path / "build_pages.py"))
 
-    # 1回目（x_card.png なし）→ has_infographic=False、前日画像は上書きされない
+    report = output_dir / "morning_brief_20261201.json"
+    card = output_dir / CARD_FILENAME
+    Image.new("RGB", (1600, 900), "navy").save(card)
+    calls = []
+
+    def fake_create(articles, *, theme, date_str, output_path):
+        calls.append((articles[0]["title"], theme, date_str, output_path))
+        return output_path if len(calls) == 1 else None
+
+    monkeypatch.setattr("generators.infographic_maker.create_infographic", fake_create)
+    latest = docs_dir / "latest.json"
+
+    # 単独ビルドと別の日付の指定では、生成 API を呼ばず古い画像も採用しない。
     build_pages.build_pages()
-    assert json.loads((docs_dir / "latest.json").read_text(encoding="utf-8"))["has_infographic"] is False
+    build_pages.build_pages(illustrate_report=output_dir / "morning_brief_20261130.json")
+    assert calls == []
+    assert json.loads(latest.read_text())["has_infographic"] is False
     assert (docs_dir / build_pages.OGP_FILENAME).read_bytes() == b"stale-yesterday"
 
-    # distribute_daily 後に x_card.png が生成された 2回目（morning_brief の mtime は古いまま差分スキップ）
-    Image.new("RGB", (1600, 900), "navy").save(output_dir / CARD_FILENAME)
+    build_pages.build_pages(illustrate_report=report)
     build_pages.build_pages()
-    assert json.loads((docs_dir / "2026-12-01.json").read_text(encoding="utf-8"))["has_infographic"] is True
-    assert json.loads((docs_dir / "latest.json").read_text(encoding="utf-8"))["has_infographic"] is True
+    assert calls == [("記事1", "テーマ", "2026-12-01", str(card))]
+    assert json.loads((docs_dir / "2026-12-01.json").read_text())["has_infographic"] is True
+    assert json.loads(latest.read_text())["has_infographic"] is True
     assert (docs_dir / build_pages.OGP_FILENAME).read_bytes() != b"stale-yesterday"
+
+    build_pages.build_pages(illustrate_report=report)
+    assert len(calls) == 2
+    assert json.loads(latest.read_text())["has_infographic"] is False
+    assert json.loads((docs_dir / "2026-12-01.json").read_text())["has_infographic"] is False
 
 
 def test_web_pages_design_and_unified_nav_contracts():
@@ -414,13 +433,15 @@ const context = {
     )
     assert res1["fetchedUrls"] == ["latest.json"]
     assert res1["infoDisplay"] == ""
-    assert 'src="ogp_latest.jpg"' in res1["infoHtml"]
+    assert 'src="ogp_latest.jpg?day=20261201"' in res1["infoHtml"]
     assert "compact-mode" in res1["compactClasses"]
     assert "bookmarks-only" in res1["bmClasses"]
     assert "保存済みの記事はまだありません" in res1["emptyMsg"]
     assert "https://openai.com/lead" in res1["bookmarkStorage"]
 
     html1 = res1["newsHtml"]
+    assert "intent/tweet" not in html1 and "𝕏 シェア" not in html1
+    assert "https://line.me/R/msg/text/" in html1 and "copy-btn" in html1
     assert 'id="rank-1"' in html1 and 'id="rank-4"' in html1
     assert '<span class="news-tier" data-tier="lead">注目・深掘り</span>' in html1
     assert '<span class="news-tier" data-tier="quick">速報</span>' in html1

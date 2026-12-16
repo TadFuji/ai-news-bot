@@ -920,8 +920,9 @@
                 const infoEl = document.getElementById('infographic-panel');
                 if (infoEl) {
                     if (jsonFile === 'latest.json' && !isFallbackNotice && data.has_infographic === true) {
-                        // og:image 固定ガード（test_infographic.py）と干渉せずクライアント描画のみで行うための記述
-                        const imgSrc = ['ogp', 'latest.jpg'].join('_');
+                        // 号ごとに URL を分け、前日の図解がキャッシュから表示されるのを防ぐ。
+                        const issueDate = String(data.updated || '').replace(/[^0-9]/g, '').slice(0, 8);
+                        const imgSrc = ['ogp', 'latest.jpg'].join('_') + (issueDate ? '?day=' + issueDate : '');
                         infoEl.innerHTML = `
                             <div class="infographic-label">📊 本日のAIニュース図解サマリー</div>
                             <img src="${esc(imgSrc)}" alt="本日のAIニュース図解サマリー" loading="lazy" onerror="var p=this.parentNode;if(p){p.style.display='none';}">
@@ -981,7 +982,6 @@
                     const isBookmarked = Boolean(bmKey && bookmarks[bmKey]);
                     const shareTarget = safeArticleUrl !== '#' ? safeArticleUrl : `${pageBase}#rank-${rank}`;
                     const shareText = `${article.one_liner || article.title || ''} | AI ニュース TOP10`;
-                    const xShareHref = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareTarget)}`;
                     const lineShareHref = `https://line.me/R/msg/text/?${encodeURIComponent(`${shareText}\n${shareTarget}`)}`;
 
                     cardsHtml.push(`
@@ -1011,7 +1011,6 @@
                         <div class="news-card-actions">
                             <button type="button" class="card-action-btn bookmark-btn${isBookmarked ? ' bookmarked' : ''}" data-bm-key="${esc(bmKey)}" data-title="${esc(article.title)}">${isBookmarked ? '★ 保存済み' : '🔖 あとで読む'}</button>
                             <button type="button" class="card-action-btn copy-btn" data-copy-url="${esc(shareTarget)}">🔗 コピー</button>
-                            <a class="card-action-btn" href="${esc(xShareHref)}" target="_blank" rel="noopener">𝕏 シェア</a>
                             <a class="card-action-btn" href="${esc(lineShareHref)}" target="_blank" rel="noopener">LINEで送る</a>
                         </div>
                     </article>

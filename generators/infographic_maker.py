@@ -1,4 +1,4 @@
-"""X 投稿用のインフォグラフィック画像を Gemini gemini-nano-banana-2.1 で生成する。
+"""Web 用のインフォグラフィック画像を Gemini gemini-nano-banana-2.1 で生成する。
 
 トップ10記事の中身をそのまま画像生成モデルへ渡し、1枚で全体像がつかめる
 日本語のインフォグラフィックを描かせる（x-morning-brief のバナー生成と同じ手法・同じ画風）。
@@ -18,11 +18,11 @@ MODEL = os.environ.get("GEMINI_IMAGE_MODEL", "gemini-nano-banana-2.1")
 # 文章生成用の GOOGLE_API_KEY とは別にする（画像の費用を分けて追えるようにするため。
 # また、この鍵だけ外せば文章生成を止めずに画像生成だけ止められる）
 API_KEY_ENV = "GEMINI_IMAGE_API_KEY"
-# distribute_daily.py が書き出し、build_pages.py が OGP 画像として流用するファイル名
-CARD_FILENAME = "x_card.png"
+# build_pages.py が当日の図解を JPEG に変換する前の一時ファイル名
+CARD_FILENAME = "web_card.png"
 GEN_ASPECT = "16:9"      # Gemini がネイティブに返す比率
 GEN_IMAGE_SIZE = "2K"    # 16:9 / 2K は 2752x1536。正確な 16:9 ではないので後で切り出す
-POST_SIZE = (1600, 900)  # X 推奨サイズ（16:9 はタイムラインで切られず最大表示）
+CARD_SIZE = (1600, 900)
 MAX_ATTEMPTS = 3
 RETRY_BASE_WAIT = 3  # 秒。試行回数を掛けて待つ
 # SDK の既定はタイムアウト無しで、応答が返らないと朝の自動処理ごと止まる
@@ -266,20 +266,17 @@ def _draw_brand_band(img, date_str: str = ""):
     return img
 
 
-def _save_for_x(png_bytes, output_path, date_str: str = ""):
-    """正確な 16:9 に切り出し、X 推奨サイズへ縮小し、ブランド帯と陰影を付けて保存する。
+def _save_card(png_bytes, output_path, date_str: str = ""):
+    """正確な 16:9 に切り出し、1600×900へ縮小し、ブランド帯と陰影を付けて保存する。
 
     Gemini の 16:9 / 2K は 2752x1536（比 1.792）で厳密な 16:9 ではないため、
     無条件に縮小すると横に潰れる。先に中央で切り出してから縮小する。
-
-    1600x900 の PNG は最悪ケース（乱数ノイズ）でも約 4.1MB で、X の
-    アップロード上限 5MB に収まるため、JPEG への退避は用意しない。
     """
     from PIL import Image
 
     img = Image.open(io.BytesIO(png_bytes)).convert("RGB")
     w, h = img.size
-    ratio = POST_SIZE[0] / POST_SIZE[1]
+    ratio = CARD_SIZE[0] / CARD_SIZE[1]
     if w / h > ratio:  # 横に広すぎる: 左右を落とす
         keep = int(h * ratio)
         img = img.crop(((w - keep) // 2, 0, (w - keep) // 2 + keep, h))
@@ -287,15 +284,15 @@ def _save_for_x(png_bytes, output_path, date_str: str = ""):
         keep = int(w / ratio)
         img = img.crop((0, (h - keep) // 2, w, (h - keep) // 2 + keep))
 
-    img = img.resize(POST_SIZE, Image.LANCZOS)
+    img = img.resize(CARD_SIZE, Image.LANCZOS)
     img = _draw_brand_band(img, date_str=date_str)
     img = _add_panel_lighting(img)
     img.save(output_path, format="PNG", optimize=True)
     return output_path
 
 
-def create_infographic(articles, theme="", date_str=None, output_path="x_card.png"):
-    """トップ10記事から X 投稿用画像を生成し、保存先パスを返す（失敗時 None）。"""
+def create_infographic(articles, theme="", date_str=None, output_path=CARD_FILENAME):
+    """トップ10記事から Web 用画像を生成し、保存先パスを返す（失敗時 None）。"""
     if not articles:
         return None
     if not date_str:
@@ -306,7 +303,7 @@ def create_infographic(articles, theme="", date_str=None, output_path="x_card.pn
     if not png_bytes:
         return None
 
-    path = _save_for_x(png_bytes, output_path, date_str=date_str)
+    path = _save_card(png_bytes, output_path, date_str=date_str)
     print(f"🖼️ インフォグラフィックを保存: {path}")
     return path
 
@@ -325,5 +322,5 @@ if __name__ == "__main__":
     create_infographic(
         data.get("articles", []),
         theme=data.get("theme", ""),
-        output_path="output/x_card_test.png",
+        output_path="output/web_card_test.png",
     )

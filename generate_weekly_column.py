@@ -8,7 +8,6 @@ Weekly AI Column Generator
 """
 
 import os
-import re
 import sys
 import json
 import glob
@@ -27,7 +26,6 @@ from linebot.v3.messaging import (
     URIAction,
 )
 import line_notifier
-from line_notifier import send_to_line
 from config import JST, GEMINI_MODEL
 from weekly_followup import followup_section
 from reader_feedback import private_report
@@ -48,10 +46,7 @@ DOCS_DIR = os.path.join(PROJECT_ROOT, "docs")
 
 COLUMN_WEB_URL = "https://tadfuji.github.io/ai-news-bot/column.html"
 ARCHIVE_WEB_URL = "https://tadfuji.github.io/ai-news-bot/archive.html"
-LINE_ADD_FRIEND_URL = "https://lin.ee/gTGnitS"
 _WEEKLY_ALT_TEXT_MAX_LEN = 380
-_WEEKLY_TWEET_MAX_LEN = 260
-_WEEKLY_HOOK_MAX_LEN = 270
 
 
 def already_generated_today(columns_dir=None, now=None):
@@ -339,179 +334,6 @@ def send_weekly_to_line(full_msg: str, column_text: str, date_display: str) -> b
     return line_notifier.send_to_line(full_msg)
 
 
-def _clean_paragraph_for_x(text: str) -> str:
-    lines = []
-    for raw in (text or "").splitlines():
-        line = re.sub(r"^#{1,6}\s*", "", raw.strip())
-        line = line.replace("**", "")
-        line = re.sub(r"https?://\S+", "", line).strip()
-        if line:
-            lines.append(line)
-    return " ".join(lines).strip()
-
-
-def _split_sentences_jp(text: str) -> list[str]:
-    parts = re.split(r"(?<=[。！？!?])\s*", (text or "").strip())
-    return [p.strip() for p in parts if p.strip()]
-
-
-def _pack_sentences_for_tweet(sentences: list[str], limit: int) -> list[str]:
-    chunks: list[str] = []
-    current = ""
-    for sent in sentences:
-        if len(sent) > limit:
-            if current:
-                chunks.append(current)
-                current = ""
-            chunks.append(_clip_weekly_text(sent, limit))
-            continue
-        candidate = f"{current}\n{sent}" if current else sent
-        if len(candidate) <= limit:
-            current = candidate
-        else:
-            if current:
-                chunks.append(current)
-            current = sent
-    if current:
-        chunks.append(current)
-    return _merge_short_chunks(chunks, limit)
-
-
-def _merge_short_chunks(chunks: list[str], limit: int, min_len: int = 40) -> list[str]:
-    """極短断片（例: 40字未満の見出し）を前後チャンクへ結合し、不自然な短文ツイートを防ぐ。"""
-    merged = list(chunks)
-    changed = True
-    while changed and len(merged) > 1:
-        changed = False
-        for idx, chunk in enumerate(merged):
-            if len(chunk) >= min_len:
-                continue
-            if idx > 0 and len(merged[idx - 1]) + 1 + len(chunk) <= limit:
-                merged[idx - 1] = f"{merged[idx - 1]}\n{chunk}"
-                merged.pop(idx)
-                changed = True
-                break
-            if idx + 1 < len(merged) and len(chunk) + 1 + len(merged[idx + 1]) <= limit:
-                merged[idx + 1] = f"{chunk}\n{merged[idx + 1]}"
-                merged.pop(idx)
-                changed = True
-                break
-    return merged
-
-
-def _split_weekly_thread(column_text: str, date_display: str) -> list[str]:
-    """コラム本文を Gemini 追加呼び出しなしで 3〜4連の X スレッド用テキストに分割する。"""
-    clean_date = (date_display or "").strip()
-    hook_prefix = f"📊 今週のAI通信簿（{clean_date}）\n\n" if clean_date else "📊 今週のAI通信簿\n\n"
-    hook_suffix = "\n\n👇 今週の変化をスレッドで整理"
-
-    paragraphs = [
-        _clean_paragraph_for_x(p)
-        for p in re.split(r"\n\s*\n+", (column_text or "").strip())
-    ]
-    paragraphs = [p for p in paragraphs if p]
-    if not paragraphs:
-        return []
-
-    para0_sentences = _split_sentences_jp(paragraphs[0])
-    if not para0_sentences:
-        return []
-
-    # 1ツイ目（フック）: 冒頭段落（結論）のみから構築。リンクなし、140字目安（上限 270字）
-    max_hook_body = max(20, _WEEKLY_HOOK_MAX_LEN - len(hook_prefix) - len(hook_suffix))
-    hook_target = min(140, max_hook_body)
-    hook_sentences: list[str] = []
-    used_in_para0 = 0
-    has_more_paragraphs = len(paragraphs) > 1
-
-    for idx, sent in enumerate(para0_sentences):
-        # 1段落のみのときも後続ツイート用に最低1文残す
-        if not has_more_paragraphs and idx > 0 and idx >= len(para0_sentences) - 1:
-            break
-        joined = "".join(hook_sentences + [sent])
-        if idx == 0:
-            hook_sentences.append(_clip_weekly_text(sent, max_hook_body))
-            used_in_para0 = 1
-            if len(hook_sentences[0]) >= hook_target:
-                break
-        elif len(joined) <= hook_target:
-            hook_sentences.append(sent)
-            used_in_para0 = idx + 1
-        else:
-            break
-
-    hook_body = "".join(hook_sentences)
-    hook_tweet = _clip_weekly_text(f"{hook_prefix}{hook_body}{hook_suffix}", _WEEKLY_HOOK_MAX_LEN)
-
-    # 2〜3ツイ目（本文要点・最大2本、各 260字以内）
-    remaining_sentences: list[str] = list(para0_sentences[used_in_para0:])
-    for para in paragraphs[1:]:
-        remaining_sentences.extend(_split_sentences_jp(para))
-    body_tweets = _pack_sentences_for_tweet(remaining_sentences, _WEEKLY_TWEET_MAX_LEN)[:2]
-    # 末尾に短い見出し断片だけが単独で残った場合は切り捨てる（1本以上は維持）
-    if (
-        len(body_tweets) >= 2
-        and len(body_tweets[-1]) < 40
-        and not body_tweets[-1].endswith(("。", "！", "？", "!", "?"))
-    ):
-        body_tweets.pop()
-
-    # 最終リプライ（全文URL＋LINE案内、260字以内）
-    cta_tweet = (
-        f"📖 今週のAI通信簿・全文はこちら\n{COLUMN_WEB_URL}\n\n"
-        f"📱 毎朝のAIニュースTOP10をLINEで受け取る\n{LINE_ADD_FRIEND_URL}\n\n"
-        "#AI #生成AI #AIニュース"
-    )
-    cta_tweet = _clip_weekly_text(cta_tweet, _WEEKLY_TWEET_MAX_LEN)
-
-    return [hook_tweet] + body_tweets + [cta_tweet]
-
-
-def post_weekly_to_x(column_text: str, date_display: str) -> bool:
-    """日曜の週刊コラムを X に 3〜4連スレッドで投稿する（非ブロッキング）。"""
-    if not (column_text or "").strip():
-        return False
-
-    consumer_key = os.environ.get("X_CONSUMER_KEY")
-    consumer_secret = os.environ.get("X_CONSUMER_SECRET")
-    access_token = os.environ.get("X_ACCESS_TOKEN")
-    access_token_secret = os.environ.get("X_ACCESS_TOKEN_SECRET")
-    if not all([consumer_key, consumer_secret, access_token, access_token_secret]):
-        print("⚠️ X API 認証情報が未設定のため、日曜 X スレッド投稿をスキップします。")
-        return False
-
-    try:
-        import tweepy
-    except ImportError:
-        print("⚠️ tweepy がインストールされていないため、日曜 X スレッド投稿をスキップします。")
-        return False
-
-    tweets = _split_weekly_thread(column_text, date_display)
-    if not tweets:
-        return False
-
-    try:
-        client = tweepy.Client(
-            consumer_key=consumer_key,
-            consumer_secret=consumer_secret,
-            access_token=access_token,
-            access_token_secret=access_token_secret,
-        )
-        parent_id = None
-        for idx, tweet_text in enumerate(tweets):
-            kwargs = {"text": tweet_text}
-            if parent_id is not None:
-                time.sleep(2)
-                kwargs["in_reply_to_tweet_id"] = parent_id
-            resp = client.create_tweet(**kwargs)
-            parent_id = resp.data["id"]
-        print(f"✅ 日曜 X スレッド投稿完了（{len(tweets)}ツイート）")
-        return True
-    except Exception as e:
-        print(f"⚠️ 日曜 X スレッド投稿失敗（LINE配信済みのため続行）: {e}")
-        return False
-
-
 def main():
     print("=== Weekly Column Generator Start ===")
 
@@ -589,9 +411,6 @@ def main():
         # 再実行時は FORCE_REDELIVER=1 でやり直す）
         print("❌ LINE送信に失敗しました。")
         sys.exit(1)
-
-    # X 日曜スレッド投稿（失敗・未設定でもジョブ全体は止めない）
-    post_weekly_to_x(column_text, date_display)
 
 
 if __name__ == "__main__":

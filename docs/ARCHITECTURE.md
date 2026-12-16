@@ -2,7 +2,7 @@
 
 This document describes the technical design and data flow of the AI News Bot — a serverless pipeline that turns the daily flood of global AI news into a curated Japanese morning brief, running entirely on GitHub Actions.
 
-Current operations (2026-10-07): OpenAI dot starts and monitors the daily run at 07:07 JST by adding the dedicated request JSON to main; GitHub Actions performs processing. The 07:37 JST schedule is a fallback and standalone Stage 1 is manual only. Read the [operations guide](../automation/README.md) and [handoff](../handoff.md) before making changes; follow [AGENTS.md](../AGENTS.md) to keep those records current.
+As of 2026-12-16, news-clock checks every five minutes from 07:07 JST and normally starts the daily run around 07:10 JST. GitHub Actions performs processing. The 07:37 JST schedule is a fallback and standalone Stage 1 is manual only. Read the [operations guide](../automation/README.md) and [handoff](../handoff.md) before making changes. Follow [AGENTS.md](../AGENTS.md) to keep those records current.
 
 ## 🏗 Design Principles
 
@@ -34,8 +34,9 @@ Current operations (2026-10-07): OpenAI dot starts and monitors the daily run at
 - Gemini then acts as **editor**: picks a daily theme, writes the morning comment, and selects the final **Top 10**. A source-diversity guardrail caps any single source at 3.
 
 ### 6. Build & distribution (`build_pages.py`, `distribute_daily.py`, `line_notifier.py`)
-- `build_pages.py` generates the GitHub Pages assets: per-day JSON, `latest.json`, `archive.json`, columns — plus an **OGP image** (`generators/infographic_maker.py`), **JSON-LD** structured data, **static prerendering** (crawler-visible HTML), **`sitemap.xml`**, and an **RSS `feed.xml`**. Externally-sourced strings are sanitized (`_json_for_script`, `_safe_http_url`) to prevent XSS in the public pages.
-- `distribute_daily.py` posts to X (single or threaded via `X_THREAD_MODE`, with an OGP image card); `line_notifier.py` sends a LINE **Flex Carousel** with per-article buttons.
+- `distribute_daily.py` sends the selected brief to LINE after the pre-send record has been saved. The weekly column uses its own LINE sender. Neither workflow posts to X.
+- The daily run passes the selected issue to `build_pages.py` for one infographic. Standalone rebuilds skip image generation. On failure, the site hides the previous image. Link previews use a separate, fixed card.
+- `build_pages.py` generates the GitHub Pages assets: per-day JSON, `latest.json`, `archive.json`, columns — plus a **daily infographic** (`generators/infographic_maker.py`), **JSON-LD** structured data, **static prerendering** (crawler-visible HTML), **`sitemap.xml`**, and an **RSS `feed.xml`**. Externally-sourced strings are sanitized (`_json_for_script`, `_safe_http_url`) to prevent XSS in the public pages.
 
 ## 🗄 State
 
@@ -53,7 +54,7 @@ sequenceDiagram
     participant TR as trafilatura
     participant GM as Google Gemini
     participant DB as docs/ (JSON data lake)
-    participant SNS as LINE / X / Web
+    participant LINE as LINE Messaging API
 
     Note over GH: Standalone Stage 1 — manual only (collect_candidates.yml)
     GH->>RSS: Parallel fetch (ThreadPoolExecutor)
@@ -66,16 +67,16 @@ sequenceDiagram
     GH->>GH: Merge + 3-day dedup + Jaccard dedup
     GH->>GM: 2nd pass — editorial Top 10
     GH->>GH: Push pre-send record to main (delivery-state)
-    GH->>SNS: Distribute (LINE / X)
-    GH->>DB: Generate day JSON + OGP image + sitemap.xml + feed.xml
-    GH->>GH: Always save to main; Pages publishes the saved data
+    GH->>LINE: Send daily brief
+    GH->>DB: Generate day JSON + daily infographic + sitemap.xml + feed.xml
+    GH->>GH: Always save to main. Pages publishes the saved data
 ```
 
 ## 🛡️ Operational Reliability
 
 - **Retry with backoff** — Gemini calls retry up to 2× with exponential backoff.
 - **Graceful fallback** — on failure, pre-translated `title_ja` / `summary_ja` are used, a LINE alert fires, and the job exits non-zero (red CI).
-- **Isolated failures** — OGP / sitemap / feed generation and image upload are wrapped so a failure never blocks delivery.
+- **Isolated failures** — Infographic, sitemap and feed generation are wrapped so a failure never blocks delivery.
 - **XSS hardening** — all externally-sourced strings are escaped before entering HTML, JSON-LD, or `href` attributes.
 
 ---

@@ -15,9 +15,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 最重要前提：これは「本番稼働中」の公開サービス
 
-- 毎日 GitHub Actions で自動実行され、実際に **LINE / X / GitHub Pages へ自動配信している現役の本番サービス**。リポジトリと `docs/`（GitHub Pages）は全世界に公開されている。
+- 毎日 GitHub Actions で自動実行され、実際に **LINE / GitHub Pages へ自動配信している現役の本番サービス**。リポジトリと `docs/`（GitHub Pages）は全世界に公開されている。
 - 停止・誤配信・データ消失は、そのまま実害になる。いかなる改善・修正も「**壊さないこと**」を最優先し、動いている挙動を変える前に影響範囲を平易な日本語で説明して藤川さんの承認を得る。
-- **ローカルで `curate_morning_brief.py`・`distribute_daily.py`・`generate_weekly_column.py` を実行しないこと。** `.env` には本物の鍵があり、実行すると本番の LINE / X へ実際に配信される。動作確認はテストとモックで行う。
+- **ローカルで `curate_morning_brief.py`・`distribute_daily.py`・`generate_weekly_column.py` を実行しないこと。** `.env` には本物の鍵があり、実行すると本番の LINE へ実際に配信される。動作確認はテストとモックで行う。
 
 ## コマンド
 
@@ -43,38 +43,38 @@ cd docs && python3 -m http.server 8765
 2段パイプライン。すべての実行主体は GitHub Actions（ランナーは UTC、日付キーはすべて `config.JST` 基準）。
 
 ```
-Stage 2（毎朝 7:07 JST, daily_rss_gemini.yml。主起動・run監視はOpenAI dot定時タスク → 専用JSON追加のpush（2026-10-02開始）。
+Stage 2（毎朝 7:07 JST, daily_rss_gemini.yml。主起動・監視はnews-clockが担当し、通常07:10頃起動。
         workflow の schedule 22:37 UTC = 7:37 JST は予備で、GitHub の遅延で数時間後に動き、配信済みガードで空振りする）
   curate_morning_brief.main()
     ├─ ガード: already_delivered_today()  … docs/{今日}.json の存在（配信開始記録だけ残る日は人の判断を待つ）
-    ├─ automation.collection_runner が収集子プロセスを起動（最大2回・各600秒、SNSは再試行しない）
+    ├─ automation.collection_runner が収集子プロセスを起動（最大2回・各600秒、LINEは再試行しない）
     │    collect_rss_gemini.py（58フィード並列取得 → 24hフィルタ
     │    → 3層Tier別優先度スコア・55件プール抽出 → 本文・表・一次URL抽出(article_extractor, top_n=30) → Gemini 1次: 翻訳+採点(最大35件)）
     ├─ 過去3日の配信済みURL除外 → dedup.py（過去7日既報照合 `_past_match` 付与＋見出し類似度で同一出来事を束ねる）
     ├─ Gemini 2次キュレーション（10件保証・階層編集 `lead`/`standard`/`quick`・`takeaway_type`別一手・`jargon_note`・過去7日記憶と `follow_up_of` 根拠照合・`evidence_level` / `primary_url` 検証・`sister_signals.py` による HN/Reddit 姉妹注目バッジ・ソース偏重是正 `max_per_source=2`〔不足時は件数優先で補完〕・URL候補照合 keep_known_urls）
-    ├─ distribute_daily.main() → {"line": bool, "x": bool} を返す
+    ├─ automation/delivery-state/{今日}.json を main に push。失敗時は送信前に停止
+    ├─ distribute_daily.main(report_path) → {"line": bool} を返す
     │    LINE: 1通完結の8バブル Flex Carousel（45KB段階縮退・タイムアウト非再送・非タイムアウト障害時テキストフォールバック）
-    │    X: 保存導線フック付き長文投稿 or 1ツイ目リンク排除スレッド(X_THREAD_MODE)＋リプライで当日Web/LINE導線 + gemini-nano-banana-2.1＋PIL濃色ブランド帯カード画像
-    └─ build_pages.build_pages() → docs/{今日}.json (`has_infographic` / `community_signal` / `sister_links` 含む), latest.json, archive.json (検索用 `theme`/`headlines` 含む),
-         OGP画像, index.html プリレンダ（30秒スキャン切替・姉妹導線・検索アーカイブ連携）, sitemap, feed.xml
-  → SNS直前に automation/delivery-state/{今日}.json を main に push。push失敗は送信前に停止
+    └─ build_pages.build_pages(illustrate_report=report_path) → docs/{今日}.json (`has_infographic` / `community_signal` / `sister_links` 含む), latest.json, archive.json (検索用 `theme`/`headlines` 含む),
+         Web図解, index.html プリレンダ（30秒スキャン切替・姉妹導線・検索アーカイブ連携）, sitemap, feed.xml
   → workflow 末尾の commit ステップ（if: always()）が docs/ を main へ push
 
 週次（日曜 0:47 UTC = 9:47 JST, weekly_column.yml）
-  generate_weekly_column.py … docs/ の直近7日分 → Gemini で「今週のAI通信簿」→ docs/columns/ → LINE（Flexカード＋失敗時テキストフォールバック）＋ X（3〜4連スレッド・非ブロッキング）
+  generate_weekly_column.py … docs/ の直近7日分 → Gemini で「今週のAI通信簿」→ docs/columns/ → LINE（Flexカード＋失敗時テキストフォールバック）
 Stage 1（collect_candidates.yml）は自動実行停止中（手動のみ）。
 ```
 
 **壊すと事故になる不変条件:**
 
 - `docs/YYYY-MM-DD.json` は「公開サイトのデータ」と「同日二重配信ガードの記録」を兼ねる。永続化は workflow の commit ステップだけが担うため、**commit ステップの `if: always()` と checkout の `ref: main` を外すと、失敗→再実行で二重配信が再発する**（過去に実際に起きた事故。`tests/test_daily_guard.py` が配線ごと守っている）。
-- `output/` は gitignore 対象で **CI のチェックアウトでは常に空**。「前回の実行の output/ が残っている」前提のコードは書けない。公開データと従来の同日ガードは `docs/`、送信前の永続記録は `automation/delivery-state/`。後者のmainへのpush成功前にはSNSを送らない。`usage/` も別途保存される。`health/feeds-YYYY-MM-DD.json`（各フィードの ok / empty / failed と連続失敗日数 `failed_streak`。GitHub Actions 上でだけ `rss_client.py` が書く）も同じ自動コミットで保存され、8:10 の点検（`../news-clock/cloud-check-prompt.md`）が読む。前日の記録から日数を数えるので、`health/` を消さない。
-- 配信失敗の可視化: 全チャネル失敗と Gemini 全滅（フォールバック配信）は `sys.exit(1)` で run を赤にする。X 単独失敗は LINE 通知。この「赤くする」動作を握りつぶさない。
+- `output/` は gitignore 対象で **CI のチェックアウトでは常に空**。「前回の実行の output/ が残っている」前提のコードは書けない。公開データと従来の同日ガードは `docs/`、送信前の永続記録は `automation/delivery-state/`。後者のmainへのpush成功前にはLINEを送らない。`usage/` も別途保存される。`health/feeds-YYYY-MM-DD.json`（各フィードの ok / empty / failed と連続失敗日数 `failed_streak`。GitHub Actions 上でだけ `rss_client.py` が書く）も同じ自動コミットで保存され、8:10 の点検（`../news-clock/cloud-check-prompt.md`）が読む。前日の記録から日数を数えるので、`health/` を消さない。
+- 配信失敗の可視化: LINE 失敗時も Web 更新を試みた後に異常終了する。Gemini 全滅（フォールバック配信）も run を赤にする。この「赤くする」動作を握りつぶさない。
 - `FORCE_REDELIVER` は workflow から `'1'` / `'0'` の**文字列**で渡る。判定は `!= "1"` であり、truthy 判定に書き換えると `'0'` でガードが無効化される。
 - Gemini のモデル名は `config.GEMINI_MODEL`、思考レベル・Flex 推論設定は `config.GEMINI_THINKING_LEVEL`（既定 `"LOW"`）・`config.GEMINI_SERVICE_TIER`（既定 `"flex"`、失敗時は Standard へ自動退避）・`config.GEMINI_FLEX_TIMEOUT_MS`（180秒）、Standard タイムアウトは `ai_client.GENAI_TIMEOUT_MS`（600秒）を全ファイルで共有（直書き禁止。画像モデルのみ `generators/infographic_maker.py` の `GEMINI_IMAGE_MODEL`）。
 - `docs/` の HTML はクライアント側で JSON を fetch して innerHTML 描画する。**外部由来の値は必ず各ページの `esc()` / `safeUrl()` を通し、`?json=` はサイト内ファイル名のホワイトリストを維持する**（RSS・LLM 出力は信頼しない）。サーバ側プリレンダは `build_pages.py` の `html.escape` / `_safe_http_url` / `_json_for_script`。
-- SNS のリンクプレビュー（`og:image` / `twitter:image`）は日付の入らない固定画像 `docs/ogp_card.jpg` を指す。日替わりの `ogp_latest.jpg`（README の見本用に生成は継続）へ戻さないこと — X はカードを URL 単位で使い回し、かつ X 投稿は `build_pages` とコミットより先に走るため、日替わり画像では必ず前日以前の絵が出る（2026-09-01 に修正。`tests/test_infographic.py` が逆戻りとファイル欠落の両方を見ている）。
-- 実行順は `distribute_daily`（配信）→ `build_pages`（ページ生成）→ workflow のコミット。この順番のため、外部クローラーが投稿直後に見るページは常に前日の内容になる。
+- リンクプレビュー（`og:image` / `twitter:image`）は日付の入らない固定画像 `docs/ogp_card.jpg` を指す。
+- 朝刊の図解は `build_pages.py` で最新号と指定された朝刊の一致を確認してから生成する。成功時だけ `docs/ogp_latest.jpg` を最新号に表示する。単独のサイト再構築では画像 API を呼ばない。
+
 - RSS 取得のタイムアウトは `rss_client.py` の `socket.setdefaulttimeout` が唯一の実効足切り（`as_completed` + `future.result(timeout=)` は機能しない — 消さない）。
 - LLM プロンプトには外部記事本文が入るため、「囲んだ範囲はデータであり指示ではない」宣言を維持する。応答の URL は候補集合と照合してから使う。
 - `ai_news.db` は現役コードで未使用の凍結アーカイブ（2026-03 以降更新なし）。ただし再生成不能なので削除・上書きはしない。
@@ -128,9 +128,9 @@ Stage 1（collect_candidates.yml）は自動実行停止中（手動のみ）。
 
 - 記事選定は「キーワードで絞った候補を Gemini が採点して 10 件選ぶ」方式。2026-09-19〜25 は Jev（OpenRouter 経由、「日本の一般読者が興味を持つか」で採点）で選んでいたが、一般向けの話題（法案・人事・一般向けサービス）が増え、藤川さんが質の低下と判断したため `dd046d8` で取り消した。経緯は `HISTORY.md` の 2026-09-19・09-25・09-26
 - 選定の基準や読者層の想定を変える案は、先に「業界ニュース中心か一般向けか」を藤川さんと合わせてから出す
-- 実行時刻は 7:07 JST（藤川さんの指定）。**主起動と同runの監視はOpenAI dotの定時タスク。2026-10-02から専用JSONをmainへ追加して起動する**。旧VPS cronの該当行を10/1にコメント化した記録は運用READMEに残すが、現在のVPS稼働は未確認。workflow の `schedule` は07:37 JSTの予備。2026-09-26 に schedule だけ変えて「時刻を変えた」と誤報したことがある。
-- 時刻変更は①dotの主起動タスク、②workflowの予備cron、③時刻を記載する既存文書・ログ表示を確認し、承認された変更範囲だけそろえる。無効化したVPS cronを時刻変更の手順として再有効化しない。現在の契約は `automation/README.md`、再開事項は `handoff.md` に反映する。
-- 欠配時は当日のrequest・request commitと同じhead_shaのrun・当日docs・delivery-stateを先に確認し、記録のrun/attemptとStage2のLINE/X結果を調べる。詳細は `automation/README.md`。旧 `/root/ai-news-trigger/cron.log` はVPS起動時代の記録先で、現在の主起動の確認先にはしない。
+- 実行時刻は 7:07 JST（藤川さんの指定）。**主起動と監視はnews-clockが担当し、07:07以降5分刻みで確認して通常07:10頃に起動する**。旧VPS cronの該当行を10/1にコメント化した記録は運用READMEに残すが、現在のVPS稼働は未確認。workflow の `schedule` は07:37 JSTの予備。2026-09-26 に schedule だけ変えて「時刻を変えた」と誤報したことがある。
+- 時刻変更は①news-clockの主起動設定、②workflowの予備cron、③時刻を記載する既存文書・ログ表示を確認し、承認された変更範囲だけそろえる。無効化したVPS cronを時刻変更の手順として再有効化しない。現在の契約は `automation/README.md`、再開事項は `handoff.md` に反映する。
+- 欠配時は当日のrequest・request commitと同じhead_shaのrun・当日docs・delivery-stateを先に確認し、記録のrun/attemptとStage2のLINE送信結果とWebの更新結果を調べる。詳細は `automation/README.md`。旧 `/root/ai-news-trigger/cron.log` はVPS起動時代の記録先で、現在の主起動の確認先にはしない。
 
 ## 補足
 
@@ -141,10 +141,10 @@ Stage 1（collect_candidates.yml）は自動実行停止中（手動のみ）。
 
 ## Contents push 入口（2026-10-01 実装・切替済み）
 
-mainへの専用JSON新規追加が日次workflowの入口。AIニュース07:07 JSTの主起動・同run監視はOpenAI dotが担当し、現在の確認は `automation/README.md` に記録する。VPS起動2行の無効化・他cron維持は10/1の切替履歴で、VPS現行状態の再確認とは区別する。
+mainへの専用JSON新規追加が日次workflowの入口。AIニュースの主起動・監視はnews-clockが担当し、07:07以降5分刻みで確認する。現在の運用は `automation/README.md` に記録する。VPS起動2行の無効化・他cron維持は10/1の切替履歴で、VPS現行状態の再確認とは区別する。
 
 - 契約・完了確認・復旧は `automation/README.md`。通常コードpushでは配信しない。
 - push / schedule / 非強制dispatchは同じconcurrencyとガードを通る。当日docsがあれば空振り。開始記録だけ残る日は赤で停止し、全件rerunや自動forceをしない。
-- 明示的な手動 `force_redeliver` は従来どおり利用可。ただし配信済みLINE/Xまで送り直し得るため、開始記録に記載されたrunのSNS結果を先に確認する。
-- no-opは依存導入・生成・SNS送信・結果コミットを全て省く。正常系は既存の `curate_morning_brief` → 配信 → Pages → always保存を維持する。
+- 明示的な手動 `force_redeliver` は従来どおり利用可。ただし配信済みLINEまで送り直し得るため、開始記録に記載されたrunのLINE結果を先に確認する。
+- no-opは依存導入・生成・LINE送信・結果コミットを全て省く。正常系は既存の `curate_morning_brief` → 配信 → Pages → always保存を維持する。
 
