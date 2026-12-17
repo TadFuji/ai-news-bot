@@ -1,0 +1,222 @@
+{
+  "updated": "2026年12月18日",
+  "theme": "AI駆動開発の要は決定論的検証へ",
+  "morning_comment": "",
+  "has_infographic": true,
+  "articles": [
+    {
+      "title": "AIに任せられる仕組みをつくる：2026年のAI駆動開発の動向と検証設計",
+      "category": "ビジネス活用",
+      "summary": "AnthropicやGoogle Cloud、Meta等の公開事例をもとに、AI駆動開発のボトルネックが「コードを書く工程」から「人間によるレビュー・検証工程」へ移行した現状を整理。確率的なLLMのゆらぎを決定論的なテストや自動検証ループで封じ込め、AIに任せる範囲を広げる実践手法を解説している。",
+      "one_liner": "AI駆動開発の要は決定論的検証へ",
+      "why_important": "開発現場の生産性向上には、モデルの賢さよりも自動テストや客観的証拠による検証設計が重要になる。",
+      "action_item": "既存プロジェクトのCIパイプラインに、AI生成コードの境界値テストや静的解析を自動実行するゲートを追加する。",
+      "source": "Zenn LLM",
+      "url": "https://zenn.dev/sompojapan_dx/articles/d5e883903a109b",
+      "follow_up_of": "",
+      "evidence_level": "実測・論文",
+      "primary_url": "https://www.anthropic.com/engineering/claude-code-auto-mode",
+      "tier": "lead",
+      "deep_context": "2026年はAIによるコード生成速度が劇的に向上した結果、人間によるプルリクエストの確認が追いつかない新たなボトルネックが顕在化した。大手テック各社は「人が読むPR」を減らすため、LLMの出力をそのまま信用せず、決定論的なテストや客観的な証拠出力を義務付ける仕組みへ注力している。同じ指摘を仕組みで潰す地道なループが、AIに任せられる範囲を広げる鍵となる。",
+      "takeaway_type": "watch_point",
+      "jargon_note": "決定論的：同じ入力に対して常に同じ結果を返す性質のこと（確率的に揺らぐLLMと対比して使われる）。",
+      "editor_reason": "開発現場の生産性向上には、モデルの賢さよりも自動テストや客観的証拠による検証設計が重要になる。"
+    },
+    {
+      "title": "Claudeデスクトップ版、あらゆるアプリに直接音声入力できる「Quick Write」を提供開始",
+      "category": "対話型AI",
+      "summary": "AnthropicはClaudeデスクトップアプリ（Mac/Windows/Linux）向けに、ショートカットキーで他アプリやWebサイトへ直接音声入力できるベータ機能「Quick Write」を開始した。AIが発話を自動で整形し、60言語の音声入力に対応。Free〜Ultraプランで利用可能（Team/Enterpriseやターミナル等は対象外）。",
+      "one_liner": "他アプリへ直接AI整形音声入力が可能に",
+      "why_important": "コピー＆ペーストの手間なく、メールやドキュメント作成の入力効率を大幅に引き上げられます。",
+      "action_item": "",
+      "source": "The Decoder",
+      "url": "https://the-decoder.com/claudes-new-quick-write-feature-lets-you-dictate-into-almost-any-desktop-app/",
+      "follow_up_of": "",
+      "evidence_level": "",
+      "primary_url": "",
+      "tier": "",
+      "deep_context": "",
+      "takeaway_type": "watch_point",
+      "jargon_note": "",
+      "decision": {
+        "label": "続報を待つ",
+        "reason": "利用できる条件を原文と照合できていません。契約や試用の前に提供元の案内を確認しましょう。"
+      }
+    },
+    {
+      "title": "Perplexity、321Bのオープンウェイト研究モデル「Hydra 1 Flash」を公開",
+      "category": "対話型AI",
+      "summary": "PerplexityがWeb調査向けのオープンウェイトMoEモデル「Hydra 1 Flash」（総パラメータ321B、推論時8/288エキスパート稼働、1Mコンテキスト）を公開した。単体または複数エージェントの協調動作に対応し、Vals AIの計測では法務調査タスクあたり0.09ドルと低コストを実現している。",
+      "one_liner": "低コストな321B調査用OSSモデル公開",
+      "why_important": "1Mコンテキストと高いコスト効率により、自社環境での高度な調査エージェント構築が現実的になります。",
+      "action_item": "公開された重みとVals AIのコスト試算を確認し、既存の調査ワークフローとの置き換えを検討してみてください。",
+      "source": "MarkTechPost",
+      "url": "https://www.marktechpost.com/2026/12/17/perplexity-releases-hydra-1-flash-a-321b-open-weight-research-model/",
+      "follow_up_of": "",
+      "evidence_level": "",
+      "primary_url": "",
+      "tier": "",
+      "deep_context": "",
+      "takeaway_type": "",
+      "jargon_note": ""
+    },
+    {
+      "title": "Google、医療・バイオ領域特化の軽量埋め込みモデル「EmbeddingGemma for Biomedicine」を公開",
+      "category": "研究・技術",
+      "summary": "GoogleがヘルスケアAI開発者向けのオープンな軽量マルチモーダル埋め込みモデル「EmbeddingGemma for Biomedicine」を公開した。医療画像、臨床テキスト、単一細胞遺伝子発現データを共通空間にマッピングし、MedGemma 2等と組み合わせて院内オンプレミス環境でのプライベートなRAG構築を可能にする。",
+      "one_liner": "オンプレ医療RAG向けの軽量埋め込みモデル",
+      "why_important": "機密性の高い医療データを外部に出さず、ローカル環境で高精度なマルチモーダル検索・分析が構築できます。",
+      "action_item": "医療・バイオ関連のデータ検索基盤を検討している場合、MedGemma 2との連携構成を確認してみてください。",
+      "source": "Google AI Blog",
+      "url": "https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed/",
+      "follow_up_of": "",
+      "evidence_level": "",
+      "primary_url": "",
+      "tier": "",
+      "deep_context": "",
+      "takeaway_type": "",
+      "jargon_note": "",
+      "guide": {
+        "audience": "開発者",
+        "point": "オンプレ医療RAG向けの軽量埋め込みモデル　開発環境と費用への影響を確認"
+      }
+    },
+    {
+      "title": "AWS、モデル最適化をエージェントが支援する「SageMaker AI optimizer」を提供開始",
+      "category": "ビジネス活用",
+      "summary": "AWSがAmazon SageMaker AI向けに、タスクと品質基準を伝えるだけでAIエージェントが最適化計画を提案する「SageMaker AI optimizer」を提供開始した。BedrockやJumpStartのモデル検証、評価指標の設計、プロンプト最適化からファインチューニングまでを支援し、リソース作成時は人間の承認を挟む。",
+      "one_liner": "AWSがモデル最適化エージェントを提供開始",
+      "why_important": "専門知識が必要なファインチューニングや評価設計の工数を削減し、ドメイン特化モデルの構築を加速できます。",
+      "action_item": "",
+      "source": "AWS Machine Learning",
+      "url": "https://aws.amazon.com/blogs/machine-learning/from-baseline-to-best-model-customizing-and-hosting-models-with-sagemaker-ai-optimizer/",
+      "follow_up_of": "",
+      "evidence_level": "",
+      "primary_url": "",
+      "tier": "",
+      "deep_context": "",
+      "takeaway_type": "watch_point",
+      "jargon_note": "",
+      "guide": {
+        "audience": "業務の自動化を進める方",
+        "point": "AWSがモデル最適化エージェントを提供開始　人が判断を引き取る場面を考える"
+      },
+      "decision": {
+        "label": "続報を待つ",
+        "reason": "利用できる条件を原文と照合できていません。契約や試用の前に提供元の案内を確認しましょう。"
+      }
+    },
+    {
+      "title": "Stability AI、独自音源で音楽モデルをカスタムできる「Signature Models」を発表",
+      "category": "画像・動画AI",
+      "summary": "Stability AIが、権利を保有する音楽や効果音を参照データとしてStable Audio 3を数分でファインチューニングできる「Signature Models」を発表した。Web上またはAPI経由で学習でき、複数のSignature Modelsをブレンドして新しいサウンドを生成することも可能。",
+      "one_liner": "独自音源でStable Audio 3をカスタム可能に",
+      "why_important": "画一的なAI音声ではなく、ブランドやクリエイター固有の音響スタイルを維持したまま量産・応用できます。",
+      "action_item": "StableAudio.comまたはAPIドキュメントを確認し、手持ちの音源でのファインチューニングを試してみてください。",
+      "source": "Stability AI Blog",
+      "url": "https://stability.ai/news-updates/introducing-stable-audio-signature-models",
+      "follow_up_of": "",
+      "evidence_level": "",
+      "primary_url": "",
+      "tier": "",
+      "deep_context": "",
+      "takeaway_type": "",
+      "jargon_note": ""
+    },
+    {
+      "title": "Google Vids、GoogleドキュメントやPDFから高品質なカスタム動画への変換機能を強化",
+      "category": "ビジネス活用",
+      "summary": "Google Workspaceの「Google Vids」がアップデートされ、GoogleドキュメントやPDFから動画を生成する際の種類・尺・見た目の制御性が向上した。元のドキュメント内の画像を直接動画に引き継ぐことも可能になり、資料の再現性が高まっている。",
+      "one_liner": "Google VidsがDoc/PDFからの動画化を強化",
+      "why_important": "既存の社内資料や企画書をベースに、そのまま説明動画や共有用コンテンツを素早く作成できます。",
+      "action_item": "Google Vidsを開き、手元のPDFやドキュメントを読み込ませて動画生成のカスタマイズ機能を試してみてください。",
+      "source": "Google Workspace Updates",
+      "url": "http://workspaceupdates.googleblog.com/2026/12/turn-google-docs-and-pdfs-into-higher-quality-customizable-videos-with-Google-Vids.html",
+      "follow_up_of": "",
+      "evidence_level": "",
+      "primary_url": "",
+      "tier": "",
+      "deep_context": "",
+      "takeaway_type": "",
+      "jargon_note": "",
+      "mini_lesson": {
+        "label": "別のAIに仕事を引き継ぐ",
+        "prompt": "次の架空の打ち合わせを別のAIに引き継ぎます。「決定事項」「見送った案と理由」「守るべきルール」「次の作業」の4項目に整理してください。書かれていないことは「未定」としてください。\n勉強会は金曜に開催。木曜は会場が空いていない。参加者の氏名は資料に載せない。次は案内文の下書きを作る。",
+        "check": "金曜に開催、木曜は会場が取れない、氏名を載せない、次は案内文の下書き。この4点が別々に残れば成功です。"
+      },
+      "guide": {
+        "audience": "チームでAIを使う方",
+        "point": "Google VidsがDoc/PDFからの動画化を強化　決定事項を次の担当にどう渡すか"
+      },
+      "perspective": {
+        "date": "2026-12-03",
+        "title": "別AIへの引き継ぎはなぜ失敗するのか：3.7万字の実会話で検証した引き継ぎスキル「hikitsugi」",
+        "angle": "別のAIに仕事を渡すとき、何を残すか",
+        "body": "引き継ぎの質は、次の担当が同じ案をもう一度検討せずに済むかで確かめられます。決定事項と一緒に、見送った案とその理由も残してみましょう。"
+      }
+    },
+    {
+      "title": "NVIDIA、フロンティアAIエージェント×Omniverseによるシミュレーション開発事例を公開",
+      "category": "画像・動画AI",
+      "summary": "NVIDIAが、GPT-6 AstraやClaude Opus 5.5などのフロンティアAIエージェントとOmniverseライブラリを組み合わせたシミュレーション開発事例を紹介。自然言語の指示で物理演算やレンダリング、ロボット制御用Isaac Sim拡張機能を構築するワークフローを示している。",
+      "one_liner": "AIエージェントが物理シミュレーションを構築",
+      "why_important": "3Dアセットや物理演算を伴う複雑なシミュレーション開発も、自然言語エージェントで高速にプロトタイピングできます。",
+      "action_item": "NVIDIA OmniverseやIsaac Simのドキュメントを確認し、コーディングエージェントとの連携可能性を探ってみてください。",
+      "source": "NVIDIA Blog",
+      "url": "https://blogs.nvidia.com/blog/developers-simulation-frontier-ai-agents/",
+      "follow_up_of": "",
+      "evidence_level": "",
+      "primary_url": "",
+      "tier": "",
+      "deep_context": "",
+      "takeaway_type": "",
+      "jargon_note": ""
+    },
+    {
+      "title": "Google、ポートフォリオ分析にAI回答を備えた「Google Finance」iOSアプリをグローバル公開",
+      "category": "ビジネス活用",
+      "summary": "GoogleがiOS版の「Google Finance」アプリをグローバルで公開した。リアルタイムの市場データやポートフォリオの集中リスク分析に加え、金融に関する疑問をAIに質問してWeb上の関連リンク付きで即座にインサイトを得られる機能を備えている。",
+      "one_liner": "AI金融分析機能付きGoogle Finance iOS版公開",
+      "why_important": "個人投資家やビジネスパーソンが、日々の市場動向や保有資産の背景をAIで素早く把握できます。",
+      "action_item": "App StoreからGoogle Financeアプリをダウンロードし、気になる銘柄や市場トレンドをAIに質問してみてください。",
+      "source": "Google AI Blog",
+      "url": "https://blog.google/products-and-platforms/products/search/google-finance-ios-app/",
+      "follow_up_of": "",
+      "evidence_level": "",
+      "primary_url": "",
+      "tier": "",
+      "deep_context": "",
+      "takeaway_type": "",
+      "jargon_note": ""
+    },
+    {
+      "title": "Mistral、中国勢のオープンAI優位に対抗する2つの新軽量モデルを発表",
+      "category": "対話型AI",
+      "summary": "フランスのMistralが、中国勢のオープンウェイトモデルに対抗する2つの新しい小型・高効率モデルを公開した。性能と推論効率の両面で競合に匹敵する水準を目指しており、オープンモデルの主導権争いが激化している。",
+      "one_liner": "Mistralが中国勢対抗の軽量OSS公開",
+      "why_important": "軽量かつ高性能なオープンモデルの選択肢が増え、ローカル実行や低コスト推論の設計幅が広がります。",
+      "action_item": "Mistralの公式発表でベンチマークとライセンス条件を確認し、既存モデルとの比較検証を行ってみてください。",
+      "source": "TechCrunch AI",
+      "url": "https://techcrunch.com/2026/12/17/mistral-takes-aim-at-chinas-open-ai-dominance-with-two-new-models/",
+      "follow_up_of": "",
+      "evidence_level": "",
+      "primary_url": "",
+      "tier": "",
+      "deep_context": "",
+      "takeaway_type": "",
+      "jargon_note": ""
+    }
+  ],
+  "sister_links": [
+    {
+      "name": "Hacker News日本語解説",
+      "title": "Hacker News日本語解説 2026/12/18｜今日の目玉は欧州市民運動Own Your Phone",
+      "url": "https://note.com/fujikawa/n/n9d0802804745"
+    },
+    {
+      "name": "Reddit日本語解説",
+      "title": "Reddit日本語解説 2026/12/17｜今日の目玉はシュレッダー文書20分復元の衝撃",
+      "url": "https://note.com/fujikawa/n/n4549ebb7550d"
+    }
+  ]
+}
