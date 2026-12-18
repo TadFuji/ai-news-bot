@@ -79,16 +79,26 @@ jobs:
         ulimit -c 0
         python -u -X faulthandler curate_morning_brief.py
 
-    # 配信は前ステップで完了済みのため、以降は失敗時も必ず実行する（if: always() && steps.guard.outputs.run == 'true'）。
-    # ここをスキップすると配信記録 (docs/YYYY-MM-DD.json) が残らず、
-    # 再実行時に二重配信ガードが素通りして同じ朝刊が2回届く
-    - name: Sync with origin/main before commit
+    # LINE 送信後は保存だけを行う。リモートの変更を取り込む前に公開用ファイルを退避する。
+    - name: Prepare public recovery files
+      id: recovery
       if: always() && steps.guard.outputs.run == 'true'
-      run: git pull --rebase --autostash origin main
+      env:
+        DAY: ${{ steps.guard.outputs.date }}
+      run: python3 automation/save_brief.py snapshot "$DAY"
 
-    - name: Commit and Push changes
+    - name: Save morning brief to main
+      id: save
       if: always() && steps.guard.outputs.run == 'true'
-      uses: stefanzweifel/git-auto-commit-action@b863ae1933cb653a53c021fe36dbb774e1fb9403 # v5
+      env:
+        DAY: ${{ steps.guard.outputs.date }}
+      run: python3 automation/save_brief.py publish "$DAY"
+
+    - name: Retain public files if saving failed
+      if: always() && steps.guard.outputs.run == 'true' && steps.save.outcome == 'failure' && steps.recovery.outputs.ready == 'true'
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
-        commit_message: "Morning Brief delivered [skip ci]"
-        branch: main
+        name: morning-brief-${{ steps.guard.outputs.date }}-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/morning-brief-recovery
+        retention-days: 7
+        if-no-files-found: error

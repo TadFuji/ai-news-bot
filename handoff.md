@@ -1,6 +1,14 @@
 # handoff.md — AIニュースの引き継ぎ
 
-最終確認: 2026-12-16。作業開始・終了時の更新ルールは [AGENTS.md](AGENTS.md)。2026-10-10の朝刊遅延と適用済み再発低減策（collection_runner など）は [automation/RECOVERY_HANDOFF.md](automation/RECOVERY_HANDOFF.md) を先に読む。現在の主起動は **時刻係（`news-clock`）、07:07 JST**、実処理はGitHub Actions。変更担当者は [AGENTS.md](AGENTS.md) に従い毎回引き継ぎを更新する。構成は [README.md](README.md)、過去の変更は [HISTORY.md](HISTORY.md)。
+最終確認: 2026-12-19。作業開始・終了時の更新ルールは [AGENTS.md](AGENTS.md)。2026-10-10の朝刊遅延と適用済み再発低減策（collection_runner など）は [automation/RECOVERY_HANDOFF.md](automation/RECOVERY_HANDOFF.md) を先に読む。現在の主起動は **時刻係（`news-clock`）、07:07 JST**、実処理はGitHub Actions。変更担当者は [AGENTS.md](AGENTS.md) に従い毎回引き継ぎを更新する。構成は [README.md](README.md)、過去の変更は [HISTORY.md](HISTORY.md)。
+
+## 2026-12-19 08:19 JST　LINE送信後のWeb版の復旧と保存処理の見直し
+
+- [朝刊の実行記録](https://github.com/TadFuji/ai-news-bot/actions/runs/50399026575) では07:17にLINE送信が成功し、最後のGitHubへのpushが約300秒でタイムアウト。main には配信開始記録だけが残った。配信の再実行は行わず、開始記録と起動要求はそのまま保持。
+- Web版を別コミットに分け、LINEの10件の順位・見出し、上位5件の記事リンク、読者別案内と実践を復元。表示が省略された要約と下位5件のリンクは配信内容と各出典から補った。元の図解、利用量、収集ログは回収できず、図解は非表示。有料の再生成はしていない。
+- `.github/workflows/daily_rss_gemini.yml` と `automation/save_brief.py` で保存時の通信だけを最大3回試行。保存に失敗したときに公開データを7日間残す手順は [運用文書](automation/README.md) を参照。
+- `tests/test_save_brief.py` で通信切断、応答だけの消失、競合、退避範囲を検証。全280件とサブテスト7件、Ruffが通過。復元した日付別JSONと最新版は一致し、索引の過去333件は変更なし。次回の通常配信で保存結果を確認する。実際の本番障害時の退避は未検証。
+- 切り戻す場合は保存処理の変更コミットだけを `git revert` する。公開済みの号と配信開始記録は保ち、内容の訂正は個別に反映する。
 
 ## 2026-12-16 11:07 JST　読者別の案内と選定の見直し
 
