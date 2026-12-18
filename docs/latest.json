@@ -1,222 +1,250 @@
 {
-  "updated": "2026年12月18日",
-  "theme": "AI駆動開発の要は決定論的検証へ",
-  "morning_comment": "",
+  "updated": "2026年12月19日",
+  "theme": "業務AIの標準化と安全・統制の両立",
+  "morning_comment": "主要ツールへの新モデル統合と、安全・コスト統制の実装が進みます。今朝のWeb版はLINEで配信した順位と見出しをもとに、各記事を確認して復元しました。",
   "has_infographic": false,
   "articles": [
     {
-      "title": "AIに任せられる仕組みをつくる：2026年のAI駆動開発の動向と検証設計",
-      "category": "ビジネス活用",
-      "summary": "AnthropicやGoogle Cloud、Meta等の公開事例をもとに、AI駆動開発のボトルネックが「コードを書く工程」から「人間によるレビュー・検証工程」へ移行した現状を整理。確率的なLLMのゆらぎを決定論的なテストや自動検証ループで封じ込め、AIに任せる範囲を広げる実践手法を解説している。",
-      "one_liner": "AI駆動開発の要は決定論的検証へ",
-      "why_important": "開発現場の生産性向上には、モデルの賢さよりも自動テストや客観的証拠による検証設計が重要になる。",
-      "action_item": "既存プロジェクトのCIパイプラインに、AI生成コードの境界値テストや静的解析を自動実行するゲートを追加する。",
-      "source": "Zenn LLM",
-      "url": "https://zenn.dev/sompojapan_dx/articles/d5e883903a109b",
-      "follow_up_of": "",
-      "evidence_level": "実測・論文",
-      "primary_url": "https://www.anthropic.com/engineering/claude-code-auto-mode",
-      "tier": "lead",
-      "deep_context": "2026年はAIによるコード生成速度が劇的に向上した結果、人間によるプルリクエストの確認が追いつかない新たなボトルネックが顕在化した。大手テック各社は「人が読むPR」を減らすため、LLMの出力をそのまま信用せず、決定論的なテストや客観的な証拠出力を義務付ける仕組みへ注力している。同じ指摘を仕組みで潰す地道なループが、AIに任せられる範囲を広げる鍵となる。",
-      "takeaway_type": "watch_point",
-      "jargon_note": "決定論的：同じ入力に対して常に同じ結果を返す性質のこと（確率的に揺らぐLLMと対比して使われる）。",
-      "editor_reason": "開発現場の生産性向上には、モデルの賢さよりも自動テストや客観的証拠による検証設計が重要になる。"
-    },
-    {
-      "title": "Claudeデスクトップ版、対応アプリに直接音声入力できる「Quick Write」をベータ提供",
-      "category": "対話型AI",
-      "summary": "AnthropicはClaudeデスクトップ版（Mac／Windows／Linux）で、対応するアプリやウェブサイトの入力欄に直接音声入力できる「Quick Write」をベータ提供。発話を整形でき、60言語に対応します。個人のFree、Pro、Max、Ultraが対象で、Team／Enterprise、ターミナル、パスワード欄では使えません。音声は保存されませんが、整形後の書き起こしや指示はテキストとして保存されます。",
-      "one_liner": "対応アプリの入力欄に、話した内容を整えて入力",
-      "why_important": "コピー＆ペーストの手間なく、メールやドキュメント作成の入力効率を大幅に引き上げられます。",
+      "title": "Microsoft Copilotで「GPT-6.3 Astra」が従量課金で利用可能に",
+      "category": "日本市場",
+      "summary": "MicrosoftはWord、Excel、PowerPointのCopilotおよびCopilot Cowork、Copilot Studioで「GPT-6.3 Astra」の選択提供を開始した。利用量に応じて料金がかかる。",
+      "one_liner": "CopilotでGPT-6.3 Astraが従量課金対応",
+      "why_important": "主要オフィス製品での最新モデル利用可否と課金形態の判断に直結するため。",
       "action_item": "",
-      "source": "The Decoder",
-      "url": "https://the-decoder.com/claudes-new-quick-write-feature-lets-you-dictate-into-almost-any-desktop-app/",
+      "source": "ITmedia AI＋",
+      "url": "https://www.itmedia.co.jp/aiplus/article/2612/18/2000004186/",
       "follow_up_of": "",
-      "evidence_level": "",
-      "primary_url": "https://claude.com/ja/resources/articles/talk-instead-of-type",
-      "tier": "",
-      "deep_context": "",
-      "takeaway_type": "watch_point",
-      "jargon_note": "",
-      "decision": {
-        "label": "対象と保存内容を確認",
-        "reason": "個人向けのベータです。入力先が対応しているか、テキストとして何が残るかを確認してから使いましょう。"
-      }
-    },
-    {
-      "title": "Perplexity、321Bのオープンウェイト研究モデル「Hydra 1 Flash」を公開",
-      "category": "対話型AI",
-      "summary": "PerplexityがWeb調査向けのオープンウェイトMoEモデル「Hydra 1 Flash」（総パラメータ321B、推論時8/288エキスパート稼働、1Mコンテキスト）を公開した。単体または複数エージェントの協調動作に対応し、Vals AIの計測では法務調査タスクあたり0.09ドルと低コストを実現している。",
-      "one_liner": "低コストな321B調査用OSSモデル公開",
-      "why_important": "1Mコンテキストと高いコスト効率により、自社環境での高度な調査エージェント構築が現実的になります。",
-      "action_item": "公開された重みとVals AIのコスト試算を確認し、既存の調査ワークフローとの置き換えを検討してみてください。",
-      "source": "MarkTechPost",
-      "url": "https://www.marktechpost.com/2026/12/17/perplexity-releases-hydra-1-flash-a-321b-open-weight-research-model/",
-      "follow_up_of": "",
-      "evidence_level": "",
+      "evidence_level": "報道",
       "primary_url": "",
-      "tier": "",
-      "deep_context": "",
-      "takeaway_type": "",
-      "jargon_note": ""
-    },
-    {
-      "title": "Google、医療・バイオ領域特化の軽量埋め込みモデル「EmbeddingGemma for Biomedicine」を公開",
-      "category": "研究・技術",
-      "summary": "GoogleがヘルスケアAI開発者向けのオープンな軽量マルチモーダル埋め込みモデル「EmbeddingGemma for Biomedicine」を公開した。医療画像、臨床テキスト、単一細胞遺伝子発現データを共通空間にマッピングし、MedGemma 2等と組み合わせて院内オンプレミス環境でのプライベートなRAG構築を可能にする。",
-      "one_liner": "オンプレ医療RAG向けの軽量埋め込みモデル",
-      "why_important": "機密性の高い医療データを外部に出さず、ローカル環境で高精度なマルチモーダル検索・分析が構築できます。",
-      "action_item": "医療・バイオ関連のデータ検索基盤を検討している場合、MedGemma 2との連携構成を確認してみてください。",
-      "source": "Google AI Blog",
-      "url": "https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed/",
-      "follow_up_of": "",
-      "evidence_level": "",
-      "primary_url": "",
-      "tier": "",
+      "tier": "lead",
       "deep_context": "",
       "takeaway_type": "",
       "jargon_note": "",
+      "editor_reason": "主要オフィス製品での最新モデル利用可否と課金形態の判断に直結するため。",
       "guide": {
         "audience": "開発者",
-        "point": "オンプレ医療RAG向けの軽量埋め込みモデル　開発環境と費用への影響を確認"
-      }
+        "point": "CopilotでGPT-6.3 Astraが従量課金対応　開発環境と費用への影響を確認"
+      },
+      "decision": {
+        "label": "続報を待つ",
+        "reason": "日本での提供状況、時期、料金のうち未確認の条件があります。"
+      },
+      "unknown": "LINE配信時点で、日本での提供、対応言語、料金、端末、対象、提供時期の全条件は確認できていません。"
     },
     {
-      "title": "AWS、モデル最適化をエージェントが支援する「SageMaker AI optimizer」を提供開始",
-      "category": "ビジネス活用",
-      "summary": "AWSがAmazon SageMaker AI向けに、タスクと品質基準を伝えるだけでAIエージェントが最適化計画を提案する「SageMaker AI optimizer」を提供開始した。BedrockやJumpStartのモデル検証、評価指標の設計、プロンプト最適化からファインチューニングまでを支援し、リソース作成時は人間の承認を挟む。",
-      "one_liner": "AWSがモデル最適化エージェントを提供開始",
-      "why_important": "専門知識が必要なファインチューニングや評価設計の工数を削減し、ドメイン特化モデルの構築を加速できます。",
+      "title": "OpenAI、リアルタイム動画対応の音声モデル「GPT-Live-1.2」を標準搭載",
+      "category": "対話型AI",
+      "summary": "OpenAIはカメラ映像や画面共有をリアルタイムに認識して対話できる音声モデル「GPT-Live-1.2」を発表した。PlusやEnterprise等の有料プランで標準モデルとなり、FreeとGoには軽量版「GPT-Live-1.2 Quip」を提供する。",
+      "one_liner": "ChatGPTに動画対応のGPT-Live-1.2標準搭載",
+      "why_important": "",
       "action_item": "",
-      "source": "AWS Machine Learning",
-      "url": "https://aws.amazon.com/blogs/machine-learning/from-baseline-to-best-model-customizing-and-hosting-models-with-sagemaker-ai-optimizer/",
+      "source": "OpenAI",
+      "url": "https://openai.com/ja-JP/index/introducing-gpt-live-1-2/",
       "follow_up_of": "",
-      "evidence_level": "",
+      "evidence_level": "公式発表",
       "primary_url": "",
+      "tier": "",
+      "deep_context": "",
+      "takeaway_type": "",
+      "jargon_note": "",
+      "community_signal": {
+        "source": "Hacker News",
+        "label": "HNでも話題",
+        "url": ""
+      },
+      "mini_lesson": {
+        "label": "短い動画の構成を試す",
+        "prompt": "地元のパン屋の新商品を15秒で紹介します。手元の映像だけで撮れる3カットの絵コンテを作り、各カットの秒数、構図、字幕を表にしてください。字幕は各12文字以内です。",
+        "check": "3カットの合計が15秒で、字幕はそれぞれ12文字以内に収まっていますか。"
+      },
+      "decision": {
+        "label": "続報を待つ",
+        "reason": "日本での提供状況、時期、料金のうち未確認の条件があります。"
+      },
+      "unknown": "LINE配信時点で、日本での提供、対応言語、料金、端末、対象、提供時期の全条件は確認できていません。"
+    },
+    {
+      "title": "Google Workspaceに高速・高効率な新モデル「Gemini Helium」が登場",
+      "category": "ビジネス活用",
+      "summary": "GoogleはWorkspace向けに高速・低コストを特徴とする新モデル「Gemini Helium」の提供を開始した。Geminiアプリのほか、Docs、Sheets、Slides、Apps Scriptの一部機能で利用できる。",
+      "one_liner": "Workspaceに高速モデルGemini Helium登場",
+      "why_important": "",
+      "action_item": "",
+      "source": "Google Workspace Updates",
+      "url": "https://workspaceupdates.googleblog.com/2026/12/introducing-gemini-helium-in-google-workspace.html",
+      "follow_up_of": "",
+      "evidence_level": "報道",
+      "primary_url": "",
+      "tier": "",
+      "deep_context": "",
+      "takeaway_type": "",
+      "jargon_note": "",
+      "community_signal": {
+        "source": "Hacker News",
+        "label": "HNでも話題",
+        "url": ""
+      },
+      "decision": {
+        "label": "続報を待つ",
+        "reason": "日本での提供状況、時期、料金のうち未確認の条件があります。"
+      },
+      "unknown": "LINE配信時点で、日本での提供、対応言語、料金、端末、対象、提供時期の全条件は確認できていません。"
+    },
+    {
+      "title": "LLMにAPIキーを渡さず安全に運用自動化する「AIエージェント・ハーネス」の自作事例",
+      "category": "ビジネス活用",
+      "summary": "プロンプトインジェクションによるAPIキー漏洩や破壊的コマンド実行を防ぐため、司令塔・認証プロキシ・隔離実行環境の3コンテナに分離した基盤「asymmetric-agent-harness」がGitHubで公開された。",
+      "one_liner": "APIキーを渡さないエージェント基盤がOSS公開",
+      "why_important": "",
+      "action_item": "GitHubリポジトリの3コンテナ分離構成を確認し、自社のエージェント実行環境で環境変数にAPIキーを直接渡していないか点検する。",
+      "source": "Zenn LLM",
+      "url": "https://zenn.dev/takamaru1121/articles/6c484753fd6ead",
+      "follow_up_of": "",
+      "evidence_level": "実測・論文",
+      "primary_url": "https://github.com/Takamaru1121/asymmetric-agent-harness",
       "tier": "",
       "deep_context": "",
       "takeaway_type": "watch_point",
       "jargon_note": "",
       "guide": {
         "audience": "業務の自動化を進める方",
-        "point": "AWSがモデル最適化エージェントを提供開始　人が判断を引き取る場面を考える"
+        "point": "APIキーを渡さないエージェント基盤がOSS公開　人が判断を引き取る場面を考える"
       },
-      "decision": {
-        "label": "続報を待つ",
-        "reason": "利用できる条件を原文と照合できていません。契約や試用の前に提供元の案内を確認しましょう。"
-      }
+      "unknown": "本番運用時の誤検知率や監査AI自体のコストはどの程度か？"
     },
     {
-      "title": "Stability AI、独自音源で音楽モデルをカスタムできる「Signature Models」を発表",
-      "category": "画像・動画AI",
-      "summary": "Stability AIが、権利を保有する音楽や効果音を参照データとしてStable Audio 3を数分でファインチューニングできる「Signature Models」を発表した。Web上またはAPI経由で学習でき、複数のSignature Modelsをブレンドして新しいサウンドを生成することも可能。",
-      "one_liner": "独自音源でStable Audio 3をカスタム可能に",
-      "why_important": "画一的なAI音声ではなく、ブランドやクリエイター固有の音響スタイルを維持したまま量産・応用できます。",
-      "action_item": "StableAudio.comまたはAPIドキュメントを確認し、手持ちの音源でのファインチューニングを試してみてください。",
-      "source": "Stability AI Blog",
-      "url": "https://stability.ai/news-updates/introducing-stable-audio-signature-models",
+      "title": "Mistral AI、100万トークン対応のオープンウェイトMoEモデル「Mistral 5」を公開",
+      "category": "研究・技術",
+      "summary": "Mistral AIがNVIDIAと共同事前学習したオープンウェイトMoEモデル「Mistral 5 Flash（総422B/活性24B）」と「Nano（総95B/活性6.7B）」のプレビュー版を公開した。いずれも100万トークンの文脈に対応する。",
+      "one_liner": "1Mトークン対応のMistral 5が公開",
+      "why_important": "",
+      "action_item": "Mistral 5 Flash（活性24B）とNano（活性6.7B）のパラメータ規模とモデル全体の必要メモリを確認し、自社GPU環境で推論可能なモデルを選定する。",
+      "source": "MarkTechPost",
+      "url": "https://www.marktechpost.com/2026/12/18/mistral-5-flash-nano-open-weight-moe/",
       "follow_up_of": "",
-      "evidence_level": "",
-      "primary_url": "",
+      "evidence_level": "報道",
+      "primary_url": "https://mistral.ai/news/mistral-5/",
       "tier": "",
       "deep_context": "",
-      "takeaway_type": "",
-      "jargon_note": ""
+      "takeaway_type": "benchmark_or_cost",
+      "jargon_note": "",
+      "community_signal": {
+        "source": "Hacker News",
+        "label": "HNでも話題",
+        "url": ""
+      },
+      "guide": {
+        "audience": "研究動向を追う方",
+        "point": "1Mトークン対応のMistral 5が公開　検証された範囲を確認"
+      },
+      "unknown": "日本語を含む多言語タスクやライセンス条件の詳細はどうなっているか？"
     },
     {
-      "title": "Google Vids、GoogleドキュメントやPDFから高品質なカスタム動画への変換機能を強化",
-      "category": "ビジネス活用",
-      "summary": "Google Workspaceの「Google Vids」がアップデートされ、GoogleドキュメントやPDFから動画を生成する際の種類・尺・見た目の制御性が向上した。元のドキュメント内の画像を直接動画に引き継ぐことも可能になり、資料の再現性が高まっている。 Business Starter／Standard／Plusなどが対象で、12月10日から最大15日かけて順次提供中です。日本語の文書からも動画を作れます。",
-      "one_liner": "Google Vidsの資料動画化、Business Starterも対象",
-      "why_important": "既存の社内資料や企画書をベースに、そのまま説明動画や共有用コンテンツを素早く作成できます。",
-      "action_item": "Google Vidsで資料から動画を作る機能が表示されたら、公開してよい日本語の資料1枚から試してみてください。",
-      "source": "Google Workspace Updates",
-      "url": "https://workspaceupdates.googleblog.com/2026/12/turn-google-docs-and-pdfs-into-higher-quality-customizable-videos-with-Google-Vids.html",
+      "title": "Amazon BedrockでZ.aiの「GLM 5.4」を利用可能に",
+      "category": "研究・技術",
+      "summary": "AWSはAmazon Bedrockで使えるZ.aiの「GLM 5.4」を紹介した。最大100万トークンの文脈を扱え、長いコードの読み取りや複数の手順を要する推論に利用できる。",
+      "one_liner": "Z.aiのGLM 5.4がBedrockで利用可能に",
+      "why_important": "",
+      "action_item": "",
+      "source": "AWS Machine Learning Blog",
+      "url": "https://aws.amazon.com/blogs/machine-learning/introducing-glm-5-4-on-amazon-bedrock/",
       "follow_up_of": "",
-      "evidence_level": "",
-      "primary_url": "https://support.google.com/docs/answer/17302692?hl=ja",
+      "evidence_level": "公式発表",
+      "primary_url": "",
       "tier": "",
       "deep_context": "",
       "takeaway_type": "",
       "jargon_note": "",
-      "mini_lesson": {
-        "label": "別のAIに仕事を引き継ぐ",
-        "prompt": "次の架空の打ち合わせを別のAIに引き継ぎます。「決定事項」「見送った案と理由」「守るべきルール」「次の作業」の4項目に整理してください。書かれていないことは「未定」としてください。\n勉強会は金曜に開催。木曜は会場が空いていない。参加者の氏名は資料に載せない。次は案内文の下書きを作る。",
-        "check": "金曜に開催、木曜は会場が取れない、氏名を載せない、次は案内文の下書き。この4点が別々に残れば成功です。"
+      "decision": {
+        "label": "続報を待つ",
+        "reason": "日本での提供状況、時期、料金のうち未確認の条件があります。"
       },
-      "guide": {
-        "audience": "チームでAIを使う方",
-        "point": "Google Vidsの資料動画化、Business Starterも対象　決定事項を次の担当にどう渡すか"
-      },
-      "perspective": {
-        "date": "2026-12-03",
-        "title": "別AIへの引き継ぎはなぜ失敗するのか：3.7万字の実会話で検証した引き継ぎスキル「hikitsugi」",
-        "angle": "別のAIに仕事を渡すとき、何を残すか",
-        "body": "引き継ぎの質は、次の担当が同じ案をもう一度検討せずに済むかで確かめられます。決定事項と一緒に、見送った案とその理由も残してみましょう。"
-      }
+      "unknown": "LINE配信時点で、日本での提供、対応言語、料金、端末、対象、提供時期の全条件は確認できていません。"
     },
     {
-      "title": "NVIDIA、フロンティアAIエージェント×Omniverseによるシミュレーション開発事例を公開",
-      "category": "画像・動画AI",
-      "summary": "NVIDIAが、GPT-6 AstraやClaude Opus 5.5などのフロンティアAIエージェントとOmniverseライブラリを組み合わせたシミュレーション開発事例を紹介。自然言語の指示で物理演算やレンダリング、ロボット制御用Isaac Sim拡張機能を構築するワークフローを示している。",
-      "one_liner": "AIエージェントが物理シミュレーションを構築",
-      "why_important": "3Dアセットや物理演算を伴う複雑なシミュレーション開発も、自然言語エージェントで高速にプロトタイピングできます。",
-      "action_item": "NVIDIA OmniverseやIsaac Simのドキュメントを確認し、コーディングエージェントとの連携可能性を探ってみてください。",
-      "source": "NVIDIA Blog",
-      "url": "https://blogs.nvidia.com/blog/developers-simulation-frontier-ai-agents/",
-      "follow_up_of": "",
-      "evidence_level": "",
-      "primary_url": "",
-      "tier": "",
-      "deep_context": "",
-      "takeaway_type": "",
-      "jargon_note": ""
-    },
-    {
-      "title": "Google、ポートフォリオ分析にAI回答を備えた「Google Finance」iOSアプリをグローバル公開",
+      "title": "Microsoft、重要製品・サービスの耐量子暗号への移行目標を2027年末に",
       "category": "ビジネス活用",
-      "summary": "GoogleがiOS版の「Google Finance」アプリをグローバルで公開した。リアルタイムの市場データやポートフォリオの集中リスク分析に加え、金融に関する疑問をAIに質問してWeb上の関連リンク付きで即座にインサイトを得られる機能を備えている。",
-      "one_liner": "AI金融分析機能付きGoogle Finance iOS版公開",
-      "why_important": "個人投資家やビジネスパーソンが、日々の市場動向や保有資産の背景をAIで素早く把握できます。",
-      "action_item": "App StoreからGoogle Financeアプリをダウンロードし、気になる銘柄や市場トレンドをAIに質問してみてください。",
-      "source": "Google AI Blog",
-      "url": "https://blog.google/products-and-platforms/products/search/google-finance-ios-app/",
+      "summary": "MicrosoftはAIの進展を踏まえ、自社の重要な製品とサービスを耐量子暗号へ移行する目標を2029年から2027年末に早めた。移行計画の詳細は2027年1月下旬に案内する予定だ。",
+      "one_liner": "MS、AIリスクで耐量子暗号移行を2027年末へ前倒し",
+      "why_important": "",
+      "action_item": "",
+      "source": "Microsoft Security Blog",
+      "url": "https://www.microsoft.com/en-us/security/blog/2026/12/18/accelerating-the-transition-to-stronger-cryptography/",
       "follow_up_of": "",
-      "evidence_level": "",
+      "evidence_level": "公式発表",
       "primary_url": "",
       "tier": "",
       "deep_context": "",
       "takeaway_type": "",
-      "jargon_note": ""
+      "jargon_note": "",
+      "guide": {
+        "audience": "情報管理の担当者",
+        "point": "MS、AIリスクで耐量子暗号移行を2027年末へ前倒し　対象の範囲と発表元の説明を確認"
+      },
+      "unknown": "既存システムで優先的に棚卸しすべき暗号方式の範囲はどこまでか？"
     },
     {
-      "title": "Mistral、中国勢のオープンAI優位に対抗する2つの新軽量モデルを発表",
-      "category": "対話型AI",
-      "summary": "フランスのMistralが、中国勢のオープンウェイトモデルに対抗する2つの新しい小型・高効率モデルを公開した。性能と推論効率の両面で競合に匹敵する水準を目指しており、オープンモデルの主導権争いが激化している。",
-      "one_liner": "Mistralが中国勢対抗の軽量OSS公開",
-      "why_important": "軽量かつ高性能なオープンモデルの選択肢が増え、ローカル実行や低コスト推論の設計幅が広がります。",
-      "action_item": "Mistralの公式発表でベンチマークとライセンス条件を確認し、既存モデルとの比較検証を行ってみてください。",
-      "source": "TechCrunch AI",
-      "url": "https://techcrunch.com/2026/12/17/mistral-takes-aim-at-chinas-open-ai-dominance-with-two-new-models/",
+      "title": "Google Workspace、TasksとChatの操作に対応し、外部AIの承認手続きを追加",
+      "category": "ビジネス活用",
+      "summary": "GoogleはWorkspaceのMCPとコマンドラインツール（CLI）にGoogle TasksやChatを操作する機能を追加した。Workspace Studioでは、外部のAIエージェントがこれらのツールを使う際の承認を管理できる。",
+      "one_liner": "WorkspaceにMCP/CLI拡張とAI承認制御を追加",
+      "why_important": "",
+      "action_item": "",
+      "source": "Google Workspace Updates",
+      "url": "https://workspaceupdates.googleblog.com/2026/12/new-workspace-mcp-and-cli-updates-and-workspace-studio-approval-controls.html",
       "follow_up_of": "",
-      "evidence_level": "",
+      "evidence_level": "公式発表",
       "primary_url": "",
       "tier": "",
       "deep_context": "",
       "takeaway_type": "",
-      "jargon_note": ""
+      "jargon_note": "",
+      "decision": {
+        "label": "続報を待つ",
+        "reason": "日本での提供状況、時期、料金のうち未確認の条件があります。"
+      },
+      "unknown": "LINE配信時点で、日本での提供、対応言語、料金、端末、対象、提供時期の全条件は確認できていません。"
+    },
+    {
+      "title": "同じ層を繰り返し使う小型モデル、未学習の長さの推論課題で正答率93.4％",
+      "category": "研究・技術",
+      "summary": "約86万パラメータの小型モデルを使い、1〜4段階の課題で訓練した後、5〜8段階の課題を解かせた実験。通常のTransformerの正答率は35.6％、同じ層を繰り返し使うLooped Transformerは93.4％だった。数値はこの実験課題での結果だ。",
+      "one_liner": "超小型Looped Transformerで多段推論が93%へ",
+      "why_important": "",
+      "action_item": "",
+      "source": "Zenn LLM",
+      "url": "https://zenn.dev/shakebenn/articles/509de5ca07b914",
+      "follow_up_of": "",
+      "evidence_level": "実測・論文",
+      "primary_url": "",
+      "tier": "",
+      "deep_context": "",
+      "takeaway_type": "",
+      "jargon_note": "",
+      "unknown": "実務の複雑な自然言語タスクでも同等の精度向上が再現できるか？"
+    },
+    {
+      "title": "Amazon Bedrock AgentCore、AIエージェントごとの費用を確認可能に",
+      "category": "ビジネス活用",
+      "summary": "AWSはAmazon Bedrock AgentCoreで、AIエージェントごとに費用を把握する方法を紹介した。複数のエージェントを運用する場合も、全体のコストと個々のエージェントの内訳を照らし合わせて、費用が集中する箇所を確認できる。",
+      "one_liner": "Bedrock AgentCoreにエージェント別コスト可視化",
+      "why_important": "",
+      "action_item": "",
+      "source": "AWS Machine Learning Blog",
+      "url": "https://aws.amazon.com/blogs/machine-learning/understanding-ai-agent-costs-agent-level-cost-visibility-with-amazon-bedrock-agentcore/",
+      "follow_up_of": "",
+      "evidence_level": "公式発表",
+      "primary_url": "",
+      "tier": "",
+      "deep_context": "",
+      "takeaway_type": "",
+      "jargon_note": "",
+      "decision": {
+        "label": "続報を待つ",
+        "reason": "日本での提供状況、時期、料金のうち未確認の条件があります。"
+      },
+      "unknown": "LINE配信時点で、日本での提供、対応言語、料金、端末、対象、提供時期の全条件は確認できていません。"
     }
   ],
-  "sister_links": [
-    {
-      "name": "Hacker News日本語解説",
-      "title": "Hacker News日本語解説 2026/12/18｜今日の目玉は欧州市民運動Own Your Phone",
-      "url": "https://note.com/fujikawa/n/n9d0802804745"
-    },
-    {
-      "name": "Reddit日本語解説",
-      "title": "Reddit日本語解説 2026/12/17｜今日の目玉はシュレッダー文書20分復元の衝撃",
-      "url": "https://note.com/fujikawa/n/n4549ebb7550d"
-    }
-  ]
+  "sister_links": []
 }
