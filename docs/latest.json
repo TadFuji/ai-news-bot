@@ -2,7 +2,7 @@
   "updated": "2026年12月18日",
   "theme": "AI駆動開発の要は決定論的検証へ",
   "morning_comment": "",
-  "has_infographic": true,
+  "has_infographic": false,
   "articles": [
     {
       "title": "AIに任せられる仕組みをつくる：2026年のAI駆動開発の動向と検証設計",
@@ -23,24 +23,24 @@
       "editor_reason": "開発現場の生産性向上には、モデルの賢さよりも自動テストや客観的証拠による検証設計が重要になる。"
     },
     {
-      "title": "Claudeデスクトップ版、あらゆるアプリに直接音声入力できる「Quick Write」を提供開始",
+      "title": "Claudeデスクトップ版、対応アプリに直接音声入力できる「Quick Write」をベータ提供",
       "category": "対話型AI",
-      "summary": "AnthropicはClaudeデスクトップアプリ（Mac/Windows/Linux）向けに、ショートカットキーで他アプリやWebサイトへ直接音声入力できるベータ機能「Quick Write」を開始した。AIが発話を自動で整形し、60言語の音声入力に対応。Free〜Ultraプランで利用可能（Team/Enterpriseやターミナル等は対象外）。",
-      "one_liner": "他アプリへ直接AI整形音声入力が可能に",
+      "summary": "AnthropicはClaudeデスクトップ版（Mac／Windows／Linux）で、対応するアプリやウェブサイトの入力欄に直接音声入力できる「Quick Write」をベータ提供。発話を整形でき、60言語に対応します。個人のFree、Pro、Max、Ultraが対象で、Team／Enterprise、ターミナル、パスワード欄では使えません。音声は保存されませんが、整形後の書き起こしや指示はテキストとして保存されます。",
+      "one_liner": "対応アプリの入力欄に、話した内容を整えて入力",
       "why_important": "コピー＆ペーストの手間なく、メールやドキュメント作成の入力効率を大幅に引き上げられます。",
       "action_item": "",
       "source": "The Decoder",
       "url": "https://the-decoder.com/claudes-new-quick-write-feature-lets-you-dictate-into-almost-any-desktop-app/",
       "follow_up_of": "",
       "evidence_level": "",
-      "primary_url": "",
+      "primary_url": "https://claude.com/ja/resources/articles/talk-instead-of-type",
       "tier": "",
       "deep_context": "",
       "takeaway_type": "watch_point",
       "jargon_note": "",
       "decision": {
-        "label": "続報を待つ",
-        "reason": "利用できる条件を原文と照合できていません。契約や試用の前に提供元の案内を確認しましょう。"
+        "label": "対象と保存内容を確認",
+        "reason": "個人向けのベータです。入力先が対応しているか、テキストとして何が残るかを確認してから使いましょう。"
       }
     },
     {
@@ -126,15 +126,15 @@
     {
       "title": "Google Vids、GoogleドキュメントやPDFから高品質なカスタム動画への変換機能を強化",
       "category": "ビジネス活用",
-      "summary": "Google Workspaceの「Google Vids」がアップデートされ、GoogleドキュメントやPDFから動画を生成する際の種類・尺・見た目の制御性が向上した。元のドキュメント内の画像を直接動画に引き継ぐことも可能になり、資料の再現性が高まっている。",
-      "one_liner": "Google VidsがDoc/PDFからの動画化を強化",
+      "summary": "Google Workspaceの「Google Vids」がアップデートされ、GoogleドキュメントやPDFから動画を生成する際の種類・尺・見た目の制御性が向上した。元のドキュメント内の画像を直接動画に引き継ぐことも可能になり、資料の再現性が高まっている。 Business Starter／Standard／Plusなどが対象で、12月10日から最大15日かけて順次提供中です。日本語の文書からも動画を作れます。",
+      "one_liner": "Google Vidsの資料動画化、Business Starterも対象",
       "why_important": "既存の社内資料や企画書をベースに、そのまま説明動画や共有用コンテンツを素早く作成できます。",
-      "action_item": "Google Vidsを開き、手元のPDFやドキュメントを読み込ませて動画生成のカスタマイズ機能を試してみてください。",
+      "action_item": "Google Vidsで資料から動画を作る機能が表示されたら、公開してよい日本語の資料1枚から試してみてください。",
       "source": "Google Workspace Updates",
-      "url": "http://workspaceupdates.googleblog.com/2026/12/turn-google-docs-and-pdfs-into-higher-quality-customizable-videos-with-Google-Vids.html",
+      "url": "https://workspaceupdates.googleblog.com/2026/12/turn-google-docs-and-pdfs-into-higher-quality-customizable-videos-with-Google-Vids.html",
       "follow_up_of": "",
       "evidence_level": "",
-      "primary_url": "",
+      "primary_url": "https://support.google.com/docs/answer/17302692?hl=ja",
       "tier": "",
       "deep_context": "",
       "takeaway_type": "",
@@ -146,7 +146,7 @@
       },
       "guide": {
         "audience": "チームでAIを使う方",
-        "point": "Google VidsがDoc/PDFからの動画化を強化　決定事項を次の担当にどう渡すか"
+        "point": "Google Vidsの資料動画化、Business Starterも対象　決定事項を次の担当にどう渡すか"
       },
       "perspective": {
         "date": "2026-12-03",
