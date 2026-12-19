@@ -2,6 +2,12 @@
 
 最終確認は2026-12-19。時刻係 `news-clock` が07:07以降に5分ごとに確認し、通常は07:10頃にGitHub Actionsを起動する。時刻は日本時間。朝刊の運用は [automation/README.md](automation/README.md)、構成は [README.md](README.md)、変更履歴は [HISTORY.md](HISTORY.md) を参照。担当者は [AGENTS.md](AGENTS.md) に従い引き継ぎを更新する。10月10日の収集障害については [復旧記録](automation/RECOVERY_HANDOFF.md) を先に読む。
 
+## 2026-12-19 10:05 JST　リンクプレビューの配信先を「LINE・Web」に更新
+
+- [固定カード](docs/ogp_card.jpg)下段の「LINE・X・Web」を「LINE・Web」に変更。1200×630のJPEGと既存URLを維持した。参照元は `docs/index.html` と `build_pages.py` の `og:image`・`twitter:image`。日替わり図解、公開記事、配信処理は変更していない。
+- 変更前後の画素差は下段中央に限定。Python 3.11でテスト280件とサブテスト7件、Ruffに合格。Pages公開後は[固定画像のURL](https://tadfuji.github.io/ai-news-bot/ogp_card.jpg)とリポジトリの画像を照合する。共有アプリのキャッシュには以前の画像が残る場合がある。
+- 戻す場合はこの変更のコミットだけを `git revert` する。配信の再実行は不要。
+
 ## 2026-12-19 09:56 JST　リポジトリの説明と運用手順の更新
 
 - [日本語](README.md)・[英語](README_EN.md)のREADME、[設計書](docs/ARCHITECTURE.md)、[運用手順](automation/README.md)を `906f737` 時点の実装に合わせた。標準63フィード、Gemini 4 Hydrogen、読者向け採点、原文抜粋との照合、LINEとWebへの配信を記載。Xは別のMac処理で原稿・表紙を用意し、手動で投稿する。退役済みの管理画面の起動案内はローカルプレビューに置き換えた。
