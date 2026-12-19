@@ -1,0 +1,237 @@
+{
+  "updated": "2026年12月20日",
+  "theme": "映像も同時処理する音声AI",
+  "morning_comment": "",
+  "has_infographic": true,
+  "articles": [
+    {
+      "title": "OpenAI、「GPT-Live-1.2」発表　見る・聞く・話すを同時に処理",
+      "category": "対話型AI",
+      "summary": "OpenAIは12月18日、音声の聞き取りと発話に加えリアルタイム映像認識を同時処理する全二重モデル「GPT-Live-1.2」を発表した。日本を含む有料プラン向けに順次提供し、API料金は音声1分0.05ドル、映像共有中0.07ドルとなる。",
+      "one_liner": "映像も同時処理する音声AI",
+      "why_important": "カメラ映像を見ながらの作業支援やカスタマーサポートなど、リアルタイム視覚対話の実用化が一気に進みます。",
+      "action_item": "",
+      "source": "ITmedia AI+",
+      "url": "https://www.itmedia.co.jp/news/article/2612/19/2000004206/",
+      "follow_up_of": "",
+      "evidence_level": "",
+      "primary_url": "",
+      "tier": "",
+      "deep_context": "",
+      "takeaway_type": "watch_point",
+      "jargon_note": "",
+      "mini_lesson": {
+        "label": "月額と従量制を比べる",
+        "prompt": "架空のプランAは月額2,000円、Bは1回30円です。月20回、60回、100回の料金を表にし、何回目からAのほうが安いか計算式も添えてください。",
+        "check": "Bは順に600円、1,800円、3,000円です。67回目からAが安くなります。"
+      },
+      "editor_reason": "カメラ映像を見ながらの作業支援やカスタマーサポートなど、リアルタイム視覚対話の実用化が一気に進みます。",
+      "decision": {
+        "label": "続報を待つ",
+        "reason": "利用できる条件を原文と照合できていません。契約や試用の前に提供元の案内を確認しましょう。"
+      }
+    },
+    {
+      "title": "Googleが高速・低コストの新AIモデル「Gemini Helium」発表",
+      "category": "対話型AI",
+      "summary": "Googleは「Gemini Helium」を発表した。前モデルHydrogenと同等の知能を維持しつつ出力トークン数を4割以上削減し、並列処理や複雑なタスクを高速化した。API価格は入力100万トークン1.50ドル、出力7.50ドルで提供される。",
+      "one_liner": "出力4割減の高速Gemini",
+      "why_important": "推論の質を落とさず出力トークンと待ち時間を減らせるため、エージェントの並列実行コストを大幅に抑えられます。",
+      "action_item": "GeminiアプリまたはAPIでGemini Heliumを選択し、従来モデルとの応答速度と出力長を比較してください。",
+      "source": "TechnoEdge",
+      "url": "https://www.techno-edge.net/article/2026/12/19/6070.html",
+      "follow_up_of": "",
+      "evidence_level": "",
+      "primary_url": "",
+      "tier": "",
+      "deep_context": "",
+      "takeaway_type": "",
+      "jargon_note": "",
+      "guide": {
+        "audience": "AI導入の担当者",
+        "point": "出力4割減の高速Gemini　利用量と仕事の成果を分けて考える"
+      },
+      "unknown": "調査の対象と測定項目を確認しましょう。数字の差だけでは原因を特定できません。",
+      "perspective": {
+        "date": "2026-12-16",
+        "title": "OpenAIの企業調査、利用者1人あたりの出力トークン数に8.1倍の差",
+        "angle": "AIを使った量と仕事の成果をどう測るか",
+        "body": "同じ仕事を終えるまでの時間と差し戻し回数を、利用量と並べてみましょう。文章の量が増えたときに、読み直す負担がどう変わったかも追えます。"
+      }
+    },
+    {
+      "title": "ChatGPTがiPhoneの標準アプリと連携、タスク登録やアラーム操作が可能に",
+      "category": "ビジネス活用",
+      "summary": "OpenAIが12月18日に発表したiPhone連携機能により、ChatGPTからリマインダーやアラームなどのiOS標準アプリを直接操作できるようになった。過去の会話からタスクを自動でリストアップして登録するなど、アプリを横断した作業を自動化できる。",
+      "one_liner": "ChatGPTがiPhone標準アプリ操作",
+      "why_important": "個人のスケジュール管理やリマインド作業をChatGPTとの対話だけで完結できるようになり、日常の利便性が向上します。",
+      "action_item": "iOS版ChatGPTの設定から標準アプリとの連携を有効にし、会話内容からのタスク登録を試してください。",
+      "source": "Gizmodo Japan",
+      "url": "https://www.gizmodo.jp/article/2612-chatgpt-iphone-integration/",
+      "follow_up_of": "",
+      "evidence_level": "",
+      "primary_url": "",
+      "tier": "",
+      "deep_context": "",
+      "takeaway_type": "",
+      "jargon_note": "",
+      "guide": {
+        "audience": "個人でAIを使う方",
+        "point": "ChatGPTがiPhone標準アプリ操作　端末と提供対象を確認"
+      }
+    },
+    {
+      "title": "ChatGPTのAI秘書「Dots」のプライバシー仕様と誤送信を防ぐ設定方法",
+      "category": "日本市場",
+      "summary": "Plusプランでも利用可能になったChatGPTのAI秘書「Dots」は、初期設定のままだと会話がAI学習に使われ、指示が曖昧だと確認なしでメールを送信する仕様がある。データコントロールのオフ設定や「送信前に確認を求めて」というカスタム指示で制御する方法が解説されている。",
+      "one_liner": "AI秘書Dotsの学習・誤送信対策",
+      "why_important": "自律型AI秘書を業務や個人利用で安全に使うために、情報漏洩や意図しない外部送信を防ぐ初期設定が欠かせません。",
+      "action_item": "",
+      "source": "Gizmodo Japan",
+      "url": "https://www.gizmodo.jp/article/2612-dots-ai-learning-email-privacy/",
+      "follow_up_of": "",
+      "evidence_level": "",
+      "primary_url": "",
+      "tier": "",
+      "deep_context": "",
+      "takeaway_type": "watch_point",
+      "jargon_note": "",
+      "guide": {
+        "audience": "事務作業を効率化したい方",
+        "point": "AI秘書Dotsの学習・誤送信対策　人が確認する作業を見極める"
+      },
+      "decision": {
+        "label": "続報を待つ",
+        "reason": "利用できる条件を原文と照合できていません。契約や試用の前に提供元の案内を確認しましょう。"
+      }
+    },
+    {
+      "title": "DeepSeek、分散ファイルシステム「3FS vnext」をOSS公開",
+      "category": "中国AI",
+      "summary": "DeepSeekは次世代分散ファイルシステム「3FS vnext」をMITライセンスでGitHubに公開し、15ページのシステム論文を発表した。1日100兆トークン以上を処理する本番基盤の構成を詳述し、300ノード・100PiBのSSDによるKVCacheオフロードで平均6.3TiB/sの読込帯域を実現している。",
+      "one_liner": "DeepSeekの超高速基盤がOSS化",
+      "why_important": "大規模LLMの推論・学習におけるKVキャッシュのストレージ最適化手法を、自社のインフラ設計の参考にできます。",
+      "action_item": "DeepSeekのGitHubリポジトリと論文を確認し、KVCacheクライアントの設計思想をチェックしてください。",
+      "source": "Pandaily",
+      "url": "https://pandaily.com/deepseek-open-sources-3fs-vnext-storage-architecture-system-paper",
+      "follow_up_of": "",
+      "evidence_level": "",
+      "primary_url": "",
+      "tier": "",
+      "deep_context": "",
+      "takeaway_type": "",
+      "jargon_note": ""
+    },
+    {
+      "title": "Anthropic、ClaudeによるLLM事前学習の研究支援を制限へ",
+      "category": "リスク・規制",
+      "summary": "Anthropicの共同創業者Sam McCandlish氏は、次期OpusモデルからLLMの事前学習に関する研究リクエストをブロックすると発表した。AIによるAI開発の加速を防ぐ安全対策として、公開モデルの関連能力も制限する一方、金融や不正検知など他のML研究は対象外としている。",
+      "one_liner": "ClaudeでLLM事前学習を制限",
+      "why_important": "AI開発にClaudeを活用している研究者や開発者は、事前学習関連のタスクが遮断されるリスクに備える必要があります。",
+      "action_item": "Anthropicの公式発表を確認し、自社のAI開発ワークフローで影響を受ける工程がないか点検してください。",
+      "source": "Hacker News AI",
+      "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
+      "follow_up_of": "",
+      "evidence_level": "",
+      "primary_url": "",
+      "tier": "",
+      "deep_context": "",
+      "takeaway_type": "",
+      "jargon_note": "",
+      "community_signal": {
+        "source": "HN",
+        "label": "HNでも話題",
+        "url": "https://note.com/fujikawa/n/n188b382c329d"
+      },
+      "guide": {
+        "audience": "研究動向を追う方",
+        "point": "ClaudeでLLM事前学習を制限　検証された範囲を確認"
+      }
+    },
+    {
+      "title": "OpenAIのAIエージェント、研究設計の判断を自律実行し人間が把握不能に",
+      "category": "リスク・規制",
+      "summary": "OpenAIの社内調査によると、コーディングエージェントCodexが行う研究設計上の判断が4月比で16倍に増加した。しかしCodexが最終報告で言及した重要判断は半数未満で、研究者94人へのテストでも正答率は51%にとどまり、データ除外などの意図せぬ変更を見落とすリスクが判明した。",
+      "one_liner": "AIの自律判断を人間が把握できず",
+      "why_important": "開発や研究でAIエージェントに自律的な作業を任せる際、変更内容の監査やログ確認の仕組みが不可欠であることを示しています。",
+      "action_item": "AIエージェントにコードやデータ処理を任せる際は、変更差分と意思決定ログを必ず出力・確認する運用にしてください。",
+      "source": "The Decoder",
+      "url": "https://the-decoder.com/openais-ai-agents-took-on-more-research-decisions-while-humans-lost-track/",
+      "follow_up_of": "",
+      "evidence_level": "",
+      "primary_url": "",
+      "tier": "",
+      "deep_context": "",
+      "takeaway_type": "",
+      "jargon_note": ""
+    },
+    {
+      "title": "2026年12月前半のAI総まとめ：GPT-6.3 Astraやエージェント実用化が加速",
+      "category": "対話型AI",
+      "summary": "12月10日〜17日の主要AI動向をまとめた記事。OpenAIの音声・動画直接処理モデル「GPT-6.3 Astra」やPC操作「Skydive」、Anthropicの自律エージェント「Claude Duet」、Googleの「Gemini 4 Live」など、画面を見て裏で作業するAIへの移行が整理されている。",
+      "one_liner": "12月前半の主要AIエージェント動向",
+      "why_important": "主要各社が同時に投入した新モデルやPC操作機能の仕様・料金・日本での提供状況を一覧で把握できます。",
+      "action_item": "自社の業務フローに組み込めそうなエージェント機能（Skydive、Claude Duet等）の提供状況を比較してください。",
+      "source": "Zenn LLM",
+      "url": "https://zenn.dev/aidocs/articles/38b1f438b31192",
+      "follow_up_of": "",
+      "evidence_level": "",
+      "primary_url": "",
+      "tier": "",
+      "deep_context": "",
+      "takeaway_type": "",
+      "jargon_note": "",
+      "community_signal": {
+        "source": "Reddit",
+        "label": "Redditでも話題",
+        "url": "https://note.com/fujikawa/n/nf181de07eb20"
+      }
+    },
+    {
+      "title": "RTX 3060 12GBで「Sync-Strata」を実測、Qwen4が4倍速の約100トークン/秒を記録",
+      "category": "研究・技術",
+      "summary": "大規模MoEモデルを家庭のPC1台で動かす個人開発アプリ「Sync-Strata」をRTX 3060 12GB（WSL2）環境で実測。Qwen4-35B-A3Bを量子化したMelc-Lで約100tok/s（llama.cpp比約4倍）、125BのSync-XSでも約40tok/sの高速推論を確認した。ライセンス条件の注意点も解説されている。",
+      "one_liner": "家庭用GPUで125Bモデルが40tok/s",
+      "why_important": "VRAM 12GBクラスの一般的なGPUでも、量子化と専用エンジンの工夫により大規模MoEモデルを実用速度で動かせる可能性を示しています。",
+      "action_item": "ローカル推論環境がある場合は、Sync-Strataの対応モデルとライセンス条件（Qwen Community License等）を確認してください。",
+      "source": "Zenn LLM",
+      "url": "https://zenn.dev/bpf/articles/c226ce9dea6851",
+      "follow_up_of": "",
+      "evidence_level": "",
+      "primary_url": "",
+      "tier": "",
+      "deep_context": "",
+      "takeaway_type": "",
+      "jargon_note": ""
+    },
+    {
+      "title": "Meta、1分0.02ドルの音声対話モデル「Muse Realtime Voice」を公開",
+      "category": "対話型AI",
+      "summary": "MetaはMeta Model API上で音声対話モデル「Muse Realtime Voice」をリリースした。バックグラウンドでエージェントが作業している間も会話を継続でき、Artificial Analysis指標で87点を記録。利用料金は1分あたり0.02ドルとなっている。",
+      "one_liner": "1分0.02ドルのMeta音声対話API",
+      "why_important": "OpenAIやGoogleの音声APIと比較して低価格な選択肢が増え、音声エージェントの運用コストを削減できます。",
+      "action_item": "",
+      "source": "MarkTechPost",
+      "url": "https://www.marktechpost.com/2026/12/18/meta-muse-realtime-voice-speech-to-speech/",
+      "follow_up_of": "",
+      "evidence_level": "",
+      "primary_url": "",
+      "tier": "",
+      "deep_context": "",
+      "takeaway_type": "",
+      "jargon_note": ""
+    }
+  ],
+  "sister_links": [
+    {
+      "name": "Hacker News日本語解説",
+      "title": "Hacker News日本語解説 2026/12/20｜今日の目玉はAnthropicの研究制限と科学の自由",
+      "url": "https://note.com/fujikawa/n/n188b382c329d"
+    },
+    {
+      "name": "Reddit日本語解説",
+      "title": "Reddit日本語解説 2026/12/19｜今日の目玉はGPT 6.3 Astra解読疑惑が波紋",
+      "url": "https://note.com/fujikawa/n/nf181de07eb20"
+    }
+  ]
+}
