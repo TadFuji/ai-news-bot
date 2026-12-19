@@ -2,6 +2,13 @@
 
 最終確認は2026-12-19。時刻係 `news-clock` が07:07以降に5分ごとに確認し、通常は07:10頃にGitHub Actionsを起動する。時刻は日本時間。朝刊の運用は [automation/README.md](automation/README.md)、構成は [README.md](README.md)、変更履歴は [HISTORY.md](HISTORY.md) を参照。担当者は [AGENTS.md](AGENTS.md) に従い引き継ぎを更新する。10月10日の収集障害については [復旧記録](automation/RECOVERY_HANDOFF.md) を先に読む。
 
+## 2026-12-19 10:16 JST　LINEで朝刊を共有するときのキャッシュ対策
+
+- [共有URLの仕様](docs/ARCHITECTURE.md#line-link-previews)に沿い、[固定画像](docs/ogp_card.jpg)の内容から [share_preview.py](share_preview.py) が版を算出。[ビルド](build_pages.py)と[公開HTML](docs/index.html)の両画像タグ、[LINE](line_notifier.py)とWebの共有URLに同じ版を付けた。今回の[最新版共有リンク](https://tadfuji.github.io/ai-news-bot/?v=9965c1282fcb)は日付を固定しない。画像を差し替える際はHTMLの版も同時に更新する。
+- 朝刊と記事の共有文の先頭に表示した号のURLを置く。記事のコピーもその号の該当順位に移動する。元記事への直接リンクは維持。個別カードが3枚に減ったときは続きが4位から開くよう修正した。既存のトークは書き換わらない。
+- Python 3.11で287件とサブテスト7件、Ruffに合格。独立レビューで重大な指摘なし。スマホ幅のChromeで最新号、過去号、欠番時の代替表示、全記事のリンクとコピー、画像の内容を検証した。公開後はPagesのHTMLと画像を照合する。LINE実機での表示、次回の定期配信は未確認。動作確認のために配信を起動しない。
+- 戻すときはこの変更のコミットのみを `git revert` する。画像の「LINE・Web」への修正は残る。
+
 ## 2026-12-19 10:05 JST　リンクプレビューの配信先を「LINE・Web」に更新
 
 - [固定カード](docs/ogp_card.jpg)下段の「LINE・X・Web」を「LINE・Web」に変更。1200×630のJPEGと既存URLを維持した。参照元は `docs/index.html` と `build_pages.py` の `og:image`・`twitter:image`。日替わり図解、公開記事、配信処理は変更していない。

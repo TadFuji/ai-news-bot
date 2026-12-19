@@ -12,6 +12,8 @@ import os
 import re
 import socket
 import urllib.parse
+from datetime import date
+
 from linebot.v3.messaging import (
     Configuration,
     ApiClient,
@@ -28,7 +30,8 @@ from linebot.v3.messaging import (
     URIAction
 )
 
-WEB_URL = "https://tadfuji.github.io/ai-news-bot/"
+from share_preview import WEB_BASE as WEB_URL, with_card_version
+
 LINE_ADD_FRIEND_URL = "https://lin.ee/gTGnitS"
 _LINE_FLEX_JSON_MAX_BYTES = 45_000
 _LINE_URI_MAX_LEN = 950
@@ -59,70 +62,44 @@ def _clip_text(text: str, limit: int) -> str:
     return clean[: max(1, limit - 1)] + "…"
 
 
-def _build_line_share_uri(text: str, fallback_text: str = "") -> str:
-    """line.me/R/msg/text/?... を URL エンコード後 950 文字以内に収める。"""
-    prefix = "https://line.me/R/msg/text/?"
-    max_encoded = _LINE_URI_MAX_LEN - len(prefix)
-
-    candidate = _clip_text(text, 180)
-    encoded = urllib.parse.quote(candidate, safe="")
-    while len(encoded) > max_encoded and len(candidate) > 10:
-        cut = max(10, int(len(candidate) * 0.75))
-        candidate = candidate[: cut - 1] + "…"
-        encoded = urllib.parse.quote(candidate, safe="")
-    if len(encoded) <= max_encoded:
-        return prefix + encoded
-
-    fb = (fallback_text or f"AIニュース {LINE_ADD_FRIEND_URL}").strip()
-    fb_encoded = urllib.parse.quote(fb, safe="")
-    while len(fb_encoded) > max_encoded and len(fb) > 5:
-        cut = max(5, int(len(fb) * 0.7))
-        fb = fb[:cut]
-        fb_encoded = urllib.parse.quote(fb, safe="")
-    return prefix + fb_encoded
+def _build_line_share_uri(text: str, report_url: str) -> str:
+    """朝刊を先頭に置き、両方の URL を残して本文だけを短くする。"""
+    prefix = "https://line.me/R/share?text="
+    lead = _clip_text(text, 180)
+    while True:
+        message = f"{report_url}\n{lead}\n\n毎朝LINEで受け取る👇\n{LINE_ADD_FRIEND_URL}"
+        uri = prefix + urllib.parse.quote(message, safe="")
+        if len(uri) <= _LINE_URI_MAX_LEN:
+            return uri
+        if not lead:
+            raise ValueError("LINE 共有リンクが長すぎます")
+        lead = _clip_text(lead, len(lead) * 3 // 4)
 
 
-def _build_report_urls(report_date: str) -> tuple[str, str]:
-    clean_date = report_date.strip() if isinstance(report_date, str) else ""
-    if _REPORT_DATE_RE.match(clean_date):
-        base = f"{WEB_URL}?json={clean_date}.json"
-        return base, f"{base}#rank-6"
-    return WEB_URL, f"{WEB_URL}#rank-6"
+def _report_day(report_date: str) -> str:
+    day = report_date.strip() if isinstance(report_date, str) else ""
+    if not _REPORT_DATE_RE.fullmatch(day):
+        return ""
+    try:
+        return date.fromisoformat(day).isoformat()
+    except ValueError:
+        return ""
 
-def create_share_message(top_article: dict | None = None) -> FlexMessage:
-    """
-    「友達にシェア」するためのFlex Messageを作成する
 
-    top_article が渡された場合は、その記事内容をシェアテキストに含める
-    （友達追加URL固定からの脱却）。
+def _report_url(day: str) -> str:
+    base = f"{WEB_URL}?json={day}.json" if day else WEB_URL
+    return with_card_version(base)
 
-    Returns:
-        FlexMessage: シェアボタン付きのメッセージ
-    """
-    line_add_friend_url = "https://lin.ee/gTGnitS"
 
+def create_share_message(top_article: dict | None = None, report_date: str = "") -> FlexMessage:
+    """朝刊またはその先頭記事を友だちにシェアするための Flex Message を作成する。"""
+    report_url = _report_url(_report_day(report_date))
     if top_article:
-        one_liner = top_article.get("one_liner") or top_article.get("title_ja", "")
-        title = top_article.get("title_ja", top_article.get("title", ""))
-        url = top_article.get("url", "")
-        share_text = (
-            f"🤖【AIニュース】{one_liner}\n\n"
-            f"{title}\n"
-            f"詳細→{url}\n\n"
-            "毎朝のAIニュースはこちら👇（無料）\n"
-            f"{line_add_friend_url}"
-        )
+        lead = top_article.get("one_liner") or top_article.get("title_ja") or top_article.get("title", "")
+        share_url = _build_line_share_uri(f"🤖【AIニュース】{lead}", f"{report_url}#rank-1")
     else:
-        share_text = (
-            "🤖 毎朝、世界のAIニュースがLINEに届く！\n\n"
-            "自分も愛用している無料のニュースボットです。\n"
-            "忙しい朝でも3分でトレンド把握できます。\n\n"
-            "👇 こっから友達追加できるよ（無料）\n"
-            f"{line_add_friend_url}"
-        )
-    encoded_text = urllib.parse.quote(share_text)
-    share_url = f"https://line.me/R/msg/text/?{encoded_text}"
-    
+        share_url = _build_line_share_uri("🤖 毎朝、世界のAIニュースがLINEに届く！", report_url)
+
     # Flex Message (Bubble) の構築
     bubble = FlexBubble(
         size="kilo",
@@ -216,9 +193,9 @@ def _build_news_carousel(
     include_sister_buttons: bool = True,
 ) -> FlexMessage:
     """表紙＋Top N 記事カード＋6〜10位一覧＋案内シェアの FlexCarousel を構築する。"""
-    report_url, rank6_url = _build_report_urls(report_date)
-    clean_date = report_date.strip() if isinstance(report_date, str) else ""
-    cover_title = f"🤖 AI ニュース TOP10 ({clean_date})" if _REPORT_DATE_RE.match(clean_date) else "🤖 AI ニュース TOP10"
+    clean_date = _report_day(report_date)
+    report_url = _report_url(clean_date)
+    cover_title = f"🤖 AI ニュース TOP10 ({clean_date})" if clean_date else "🤖 AI ニュース TOP10"
 
     # バブル1: 表紙
     cover_contents = [
@@ -342,13 +319,7 @@ def _build_news_carousel(
             )
 
         share_lead = _clip_text(one_liner or title, 60)
-        share_text = (
-            f"🤖【AIニュース】{share_lead}\n"
-            f"{article_url}\n\n"
-            f"毎朝のTOP10はこちら👇\n{LINE_ADD_FRIEND_URL}"
-        )
-        share_fallback = f"🤖【AIニュース】\n{report_url}\n{LINE_ADD_FRIEND_URL}"
-        share_uri = _build_line_share_uri(share_text, fallback_text=share_fallback)
+        share_uri = _build_line_share_uri(f"🤖【AIニュース】{share_lead}", f"{report_url}#rank-{rank}")
 
         bubbles.append(
             FlexBubble(
@@ -374,7 +345,7 @@ def _build_news_carousel(
             )
         )
 
-    # バブル7: 6〜10位一覧（記事数が max_cards を超える場合のみ生成）
+    # 個別カードに収まらなかった順位から一覧と Web リンクを始める。
     rest_articles = articles[max_cards:10]
     if rest_articles:
         start_rank = max_cards + 1
@@ -404,7 +375,7 @@ def _build_news_carousel(
                             style="primary",
                             color="#1DB446",
                             height="sm",
-                            action=URIAction(label=more_label, uri=rank6_url),
+                            action=URIAction(label=more_label, uri=f"{report_url}#rank-{start_rank}"),
                         )
                     ],
                 ),
@@ -420,11 +391,7 @@ def _build_news_carousel(
         digest_parts.append(f"テーマ: {_clip_text(clean_theme, 40)}")
     if top1_lead:
         digest_parts.append(f"注目: {_clip_text(top1_lead, 50)}")
-    digest_parts.append(f"毎朝LINEで受け取る👇\n{LINE_ADD_FRIEND_URL}")
-    digest_share_uri = _build_line_share_uri(
-        "\n".join(digest_parts),
-        fallback_text=f"🤖 今朝のAIニュース TOP10\n{LINE_ADD_FRIEND_URL}",
-    )
+    digest_share_uri = _build_line_share_uri("\n".join(digest_parts), report_url)
     archive_url = f"{WEB_URL}archive.html"
     share_footer_buttons = [
         FlexButton(
@@ -527,13 +494,14 @@ def create_news_carousel(
     )
 
 
-def format_news_for_line(articles: list[dict], max_articles: int = 3) -> str:
+def format_news_for_line(articles: list[dict], max_articles: int = 3, report_date: str = "") -> str:
     """
     ニュース記事を LINE 用テキストに整形する
     
     Args:
         articles: 処理済み記事リスト
         max_articles: LINE に送信する記事数（デフォルト: 3件）
+        report_date: Web へのリンクに使う配信日 YYYY-MM-DD（任意）
     
     Returns:
         LINE 送信用のテキスト
@@ -542,6 +510,7 @@ def format_news_for_line(articles: list[dict], max_articles: int = 3) -> str:
         return "📰 本日のAIニュースはありませんでした。"
     
     # ヘッダー
+    report_url = _report_url(_report_day(report_date))
     lines = [
         "🤖 AI ニュース TOP 3",
         "─────────",
@@ -555,7 +524,7 @@ def format_news_for_line(articles: list[dict], max_articles: int = 3) -> str:
         lines.extend(_reader_extra(articles))
         for rank, a in enumerate(articles[:10], 1):
             lines.extend(_reader_notes(a, rank))
-        lines.extend(["", "👇 全記事はこちら", "https://tadfuji.github.io/ai-news-bot/"])
+        lines.extend(["", "👇 全記事はこちら", report_url])
         return "\n".join(lines)
 
     # 各記事（LINE では文字数制限を考慮し上位3件のみ）
@@ -580,8 +549,8 @@ def format_news_for_line(articles: list[dict], max_articles: int = 3) -> str:
     # フッター
     if len(articles) > max_articles:
         lines.append(f"💡 残り {len(articles) - max_articles} 件の重要ニュースはウェブで！")
-        lines.append("👇 最新アーカイブはこちら")
-        lines.append("https://tadfuji.github.io/ai-news-bot/")
+        lines.append("👇 全記事はこちら")
+        lines.append(report_url)
     
     lines.extend(_reader_extra(articles))
     for rank, a in enumerate(articles[:10], 1):
@@ -738,5 +707,5 @@ def send_news_to_line(
             return False
         print("  ⚠️ Flex Carousel 送信失敗 — テキスト形式へフォールバックします")
 
-    message_text = format_news_for_line(articles)
+    message_text = format_news_for_line(articles, report_date=report_date)
     return send_to_line(message_text)

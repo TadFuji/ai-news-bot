@@ -14,14 +14,11 @@ import shutil
 from pathlib import Path
 from xml.sax.saxutils import escape as xml_escape
 from config import NEWS_BOT_OUTPUT_DIR as output_dir_path
+from share_preview import OGP_CARD_FILENAME, WEB_BASE, with_card_version
 
-# 公開ポータルのベースURL
-WEB_BASE = "https://tadfuji.github.io/ai-news-bot/"
 # Web に表示する朝刊の図解。毎日コミットされるため JPEG に縮小して履歴の肥大を抑える
 OGP_FILENAME = "ogp_latest.jpg"
 OGP_SIZE = (1200, 675)
-# リンクプレビューには日付の入らない固定画像を使う。
-OGP_CARD_FILENAME = "ogp_card.jpg"
 
 
 def parse_markdown_news(content: str) -> dict:
@@ -201,18 +198,19 @@ def inject_ogp_and_prerender(docs_dir: Path):
             for i, x in enumerate(arts)
         ],
     }
+    card_url = with_card_version(WEB_BASE + OGP_CARD_FILENAME, docs_dir)
     ogp = (
         "\n"
         '<meta property="og:type" content="website">\n'
         '<meta property="og:site_name" content="AI ニュース TOP10">\n'
         f'<meta property="og:title" content="{attr(theme)} | AI ニュース TOP10">\n'
         f'<meta property="og:description" content="{attr(comment)} 本日のトップ: {attr(top_oneliner)}">\n'
-        f'<meta property="og:image" content="{WEB_BASE}{OGP_CARD_FILENAME}">\n'
+        f'<meta property="og:image" content="{attr(card_url)}">\n'
         f'<meta property="og:url" content="{WEB_BASE}">\n'
         '<meta name="twitter:card" content="summary_large_image">\n'
         f'<meta name="twitter:title" content="{attr(theme)} | AI ニュース TOP10">\n'
         f'<meta name="twitter:description" content="{attr(comment)}">\n'
-        f'<meta name="twitter:image" content="{WEB_BASE}{OGP_CARD_FILENAME}">\n'
+        f'<meta name="twitter:image" content="{attr(card_url)}">\n'
         f'<meta name="description" content="{attr(comment)} 世界のAIニュースを毎朝日本語で厳選してお届け。">\n'
         f'<script type="application/ld+json">{_json_for_script(jsonld)}</script>\n'
     )

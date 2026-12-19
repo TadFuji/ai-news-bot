@@ -1,6 +1,8 @@
 """Phase B Web 刷新（階層表示・30秒スキャン・図解パネル・検索アーカイブ・安全Markdown・404フォールバック）テスト。"""
 
+import html
 import json
+import urllib.parse
 import re
 import shutil
 import subprocess
@@ -286,6 +288,7 @@ let reloaded = false;
 let reloadBtnClick = null;
 
 const elements = {
+    "line-share-issue": { hidden: true },
     "update-time": { textContent: "" },
     "fallback-banner": { innerHTML: "" },
     "infographic-panel": { innerHTML: "", style: { display: "none" } },
@@ -321,6 +324,7 @@ const context = {
     document: {
         getElementById: (id) => elements[id] || null,
         createElement: (tag) => ({ tag, id: "", className: "", textContent: "" }),
+        querySelector: (sel) => sel === 'meta[property="og:image"]' ? {content: scenario.card} : null,
         querySelectorAll: (sel) => {
             if (sel === ".mode-btn") return modeBtns;
             if (sel === ".filter-btn") return filterBtns;
@@ -362,6 +366,7 @@ const context = {
 
     process.stdout.write(JSON.stringify({
         fetchedUrls,
+        issueShare: elements["line-share-issue"].hidden ? null : elements["line-share-issue"].href,
         fallbackBanner: elements["fallback-banner"].innerHTML,
         reloaded,
         infoDisplay: elements["infographic-panel"].style.display,
@@ -425,12 +430,29 @@ const context = {
         ],
     }
 
-    # シナリオ1: latest.json 正常表示
-    res1 = _run_node(
-        runner,
-        script,
-        {"SCENARIO": json.dumps({"search": "", "responses": {"latest.json": {"status": 200, "body": latest_body}}})},
-    )
+    card = re.search(r'property="og:image" content="([^"]+)"', REAL_INDEX_HTML.read_text()).group(1)
+    version = urllib.parse.parse_qs(urllib.parse.urlsplit(card).query)["v"][0]
+
+    def render(search, body, filename="latest.json"):
+        scenario = {"card": card, "search": search, "responses": {filename: {"status": 200, "body": body}}}
+        return _run_node(runner, script, {"SCENARIO": json.dumps(scenario)})
+
+    def check_share(result, date):
+        base = f"https://tadfuji.github.io/ai-news-bot/?json={date}.json&v={version}"
+        links = re.findall(r'href="(https://line\.me/R/share\?text=[^"]+)"', result["newsHtml"])
+        copies = re.findall(r'data-copy-url="([^"]+)"', result["newsHtml"])
+        assert len(links) == len(copies) == len(latest_body["articles"])
+        for rank, href in enumerate([result["issueShare"], *links]):
+            assert href.startswith("https://line.me/R/share?text=")
+            text = urllib.parse.parse_qs(urllib.parse.urlsplit(href).query)["text"][0]
+            expected = f"{base}#rank-{rank}" if rank else base
+            assert text.splitlines()[0] == expected
+            if rank:
+                assert html.unescape(copies[rank - 1]) == expected
+
+    # シナリオ1: 古い版や任意のパラメーターを再共有しない
+    res1 = render("?v=aaaaaaaaaaaa&ref=other", latest_body)
+    check_share(res1, "2026-12-01")
     assert res1["fetchedUrls"] == ["latest.json"]
     assert res1["infoDisplay"] == ""
     assert 'src="ogp_latest.jpg?day=20261201"' in res1["infoHtml"]
@@ -441,7 +463,7 @@ const context = {
 
     html1 = res1["newsHtml"]
     assert "intent/tweet" not in html1 and "𝕏 シェア" not in html1
-    assert "https://line.me/R/msg/text/" in html1 and "copy-btn" in html1
+    assert 'href="https://openai.com/lead"' in html1 and "copy-btn" in html1
     assert 'id="rank-1"' in html1 and 'id="rank-4"' in html1
     assert '<span class="news-tier" data-tier="lead">注目・深掘り</span>' in html1
     assert '<span class="news-tier" data-tier="quick">速報</span>' in html1
@@ -457,24 +479,18 @@ const context = {
     assert "&lt;img src=x onerror=alert(2)&gt;" in html1
 
     # シナリオ2: ?json=2026-12-01.json が 404 → latest.json フォールバック + 通知バナー
-    res2 = _run_node(
-        runner,
-        script,
-        {
-            "SCENARIO": json.dumps(
-                {
-                    "search": "?json=2026-12-01.json",
-                    "responses": {"latest.json": {"status": 200, "body": latest_body}},
-                }
-            )
-        },
-    )
+    res2 = render("?json=2026-12-01.json", {**latest_body, "updated": "2026年11月9日 07:10"})
+    check_share(res2, "2026-11-09")
     assert res2["fetchedUrls"] == ["2026-12-01.json", "latest.json"]
     assert "本日の最新号を準備中です" in res2["fallbackBanner"]
     assert 'id="reload-latest-btn"' in res2["fallbackBanner"]
     assert res2["reloaded"] is True
     assert res2["infoDisplay"] == "none"
     assert 'id="rank-1"' in res2["newsHtml"]
+
+    # 過去号の指定が有効なら、取得できたファイル名を維持
+    archived = render("?json=2026-10-05.json&v=old", latest_body, "2026-10-05.json")
+    check_share(archived, "2026-10-05")
 
     # シナリオ3: has_infographic=False（画像生成失敗日）および欠損（旧JSON）では図解パネル非表示
     for no_info_body in (

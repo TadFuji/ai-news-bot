@@ -14,12 +14,12 @@
 <meta property="og:site_name" content="AI ニュース TOP10">
 <meta property="og:title" content="業務AIの標準化と安全・統制の両立 | AI ニュース TOP10">
 <meta property="og:description" content="主要ツールへの新モデル統合と、安全・コスト統制の実装が進みます。今朝のWeb版はLINEで配信した順位と見出しをもとに、各記事を確認して復元しました。 本日のトップ: CopilotでGPT-6.3 Astraが従量課金対応">
-<meta property="og:image" content="https://tadfuji.github.io/ai-news-bot/ogp_card.jpg">
+<meta property="og:image" content="https://tadfuji.github.io/ai-news-bot/ogp_card.jpg?v=9965c1282fcb">
 <meta property="og:url" content="https://tadfuji.github.io/ai-news-bot/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="業務AIの標準化と安全・統制の両立 | AI ニュース TOP10">
 <meta name="twitter:description" content="主要ツールへの新モデル統合と、安全・コスト統制の実装が進みます。今朝のWeb版はLINEで配信した順位と見出しをもとに、各記事を確認して復元しました。">
-<meta name="twitter:image" content="https://tadfuji.github.io/ai-news-bot/ogp_card.jpg">
+<meta name="twitter:image" content="https://tadfuji.github.io/ai-news-bot/ogp_card.jpg?v=9965c1282fcb">
 <meta name="description" content="主要ツールへの新モデル統合と、安全・コスト統制の実装が進みます。今朝のWeb版はLINEで配信した順位と見出しをもとに、各記事を確認して復元しました。 世界のAIニュースを毎朝日本語で厳選してお届け。">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "name": "AI ニュース TOP10 — 業務AIの標準化と安全・統制の両立", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Microsoft Copilotで「GPT-6.3 Astra」が従量課金で利用可能に", "url": "https://www.itmedia.co.jp/aiplus/article/2612/18/2000004186/"}, {"@type": "ListItem", "position": 2, "name": "OpenAI、リアルタイム動画対応の音声モデル「GPT-Live-1.2」を標準搭載", "url": "https://openai.com/ja-JP/index/introducing-gpt-live-1-2/"}, {"@type": "ListItem", "position": 3, "name": "Google Workspaceに高速・高効率な新モデル「Gemini Helium」が登場", "url": "https://workspaceupdates.googleblog.com/2026/12/introducing-gemini-helium-in-google-workspace.html"}, {"@type": "ListItem", "position": 4, "name": "LLMにAPIキーを渡さず安全に運用自動化する「AIエージェント・ハーネス」の自作事例", "url": "https://zenn.dev/takamaru1121/articles/6c484753fd6ead"}, {"@type": "ListItem", "position": 5, "name": "Mistral AI、100万トークン対応のオープンウェイトMoEモデル「Mistral 5」を公開", "url": "https://www.marktechpost.com/2026/12/18/mistral-5-flash-nano-open-weight-moe/"}, {"@type": "ListItem", "position": 6, "name": "Amazon BedrockでZ.aiの「GLM 5.4」を利用可能に", "url": "https://aws.amazon.com/blogs/machine-learning/introducing-glm-5-4-on-amazon-bedrock/"}, {"@type": "ListItem", "position": 7, "name": "Microsoft、重要製品・サービスの耐量子暗号への移行目標を2027年末に", "url": "https://www.microsoft.com/en-us/security/blog/2026/12/18/accelerating-the-transition-to-stronger-cryptography/"}, {"@type": "ListItem", "position": 8, "name": "Google Workspace、TasksとChatの操作を拡充し、外部AIへの許可履歴を確認可能に", "url": "https://workspaceupdates.googleblog.com/2026/12/new-workspace-mcp-and-cli-updates-and-workspace-studio-approval-controls.html"}, {"@type": "ListItem", "position": 9, "name": "同じ層を繰り返し使う小型モデル、未学習の長さの推論課題で正答率93.4％", "url": "https://zenn.dev/shakebenn/articles/509de5ca07b914"}, {"@type": "ListItem", "position": 10, "name": "Amazon Bedrock AgentCore、AIエージェントごとの費用を確認可能に", "url": "https://aws.amazon.com/blogs/machine-learning/understanding-ai-agent-costs-agent-level-cost-visibility-with-amazon-bedrock-agentcore/"}]}</script>
 <!-- OGP_END -->
@@ -754,6 +754,7 @@
             <a href="column.html">週次コラム</a>
             <a href="archive.html">過去検索・アーカイブ</a>
             <a href="feed.xml">RSS</a>
+            <a id="line-share-issue" target="_blank" rel="noopener" hidden>朝刊をLINEで送る</a>
         </nav>
 
         <section id="headlines" aria-label="今朝の注目ニュース"></section>
@@ -857,6 +858,26 @@
             return 'https://tadfuji.github.io/ai-news-bot/';
         }
 
+        function getIssueShareUrl(jsonFile, updated) {
+            // 表示した号だけを共有する。開いた URL の古い版や任意のパラメーターは引き継がない。
+            const query = new URLSearchParams();
+            if (jsonFile !== 'latest.json') {
+                query.set('json', jsonFile);
+            } else {
+                const day = String(updated || '').match(/^(\d{4})[年-](\d{1,2})[月-](\d{1,2})(?:日|$|[T\s])/);
+                if (day) query.set('json', `${day[1]}-${day[2].padStart(2, '0')}-${day[3].padStart(2, '0')}.json`);
+            }
+            const card = document.querySelector?.('meta[property="og:image"]')?.content || '';
+            const version = /[?&]v=([a-f0-9]{12})(?:&|$)/.exec(card);
+            if (version) query.set('v', version[1]);
+            const search = query.toString();
+            return getPageShareBase() + (search ? '?' + search : '');
+        }
+
+        function lineShareUrl(url, text) {
+            return 'https://line.me/R/share?text=' + encodeURIComponent(`${url}\n${text}`);
+        }
+
         function renderLineCtaCard() {
             return `
                 <div class="line-cta-card">
@@ -950,7 +971,12 @@
                 }
 
                 const bookmarks = readBookmarks();
-                const pageBase = getPageShareBase();
+                const pageBase = getIssueShareUrl(isFallbackNotice ? 'latest.json' : jsonFile, data.updated);
+                const shareIssue = document.getElementById('line-share-issue');
+                if (shareIssue) {
+                    shareIssue.href = lineShareUrl(pageBase, 'AI ニュース TOP10');
+                    shareIssue.hidden = false;
+                }
                 const articles = Array.isArray(data.articles) ? data.articles : [];
                 const container = document.getElementById('news-container');
                 const cardsHtml = [];
@@ -979,9 +1005,9 @@
                     const safeArticleUrl = safeUrl(article.url);
                     const bmKey = getBookmarkKey(article.url, article.title);
                     const isBookmarked = Boolean(bmKey && bookmarks[bmKey]);
-                    const shareTarget = safeArticleUrl !== '#' ? safeArticleUrl : `${pageBase}#rank-${rank}`;
+                    const shareTarget = `${pageBase}#rank-${rank}`;
                     const shareText = `${article.one_liner || article.title || ''} | AI ニュース TOP10`;
-                    const lineShareHref = `https://line.me/R/msg/text/?${encodeURIComponent(`${shareText}\n${shareTarget}`)}`;
+                    const lineShareHref = lineShareUrl(shareTarget, shareText);
 
                     cardsHtml.push(`
                     <article class="news-card${isBookmarked ? ' bookmarked' : ''}" id="rank-${rank}" data-category="${esc(category)}" data-tier="${esc(tier)}">
@@ -1009,7 +1035,7 @@
                         </div>
                         <div class="news-card-actions">
                             <button type="button" class="card-action-btn bookmark-btn${isBookmarked ? ' bookmarked' : ''}" data-bm-key="${esc(bmKey)}" data-title="${esc(article.title)}">${isBookmarked ? '★ 保存済み' : '🔖 あとで読む'}</button>
-                            <button type="button" class="card-action-btn copy-btn" data-copy-url="${esc(shareTarget)}">🔗 コピー</button>
+                            <button type="button" class="card-action-btn copy-btn" data-copy-url="${esc(shareTarget)}" aria-label="朝刊のこの記事へのリンクをコピー">🔗 コピー</button>
                             <a class="card-action-btn" href="${esc(lineShareHref)}" target="_blank" rel="noopener">LINEで送る</a>
                         </div>
                     </article>

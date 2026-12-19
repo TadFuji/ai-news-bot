@@ -66,6 +66,12 @@ The [standalone collector](../.github/workflows/collect_candidates.yml) is manua
 
 [The site builder](../build_pages.py) runs after the LINE attempt, even if sending failed. It prepares HTML, JSON and JSON-LD using escaping and URL validation. For the matching latest report, the daily job can request an [infographic](../generators/infographic_maker.py). Standalone builds skip generation. The site hides unavailable issue images and uses a separate fixed card for link previews.
 
+### LINE link previews
+
+[The shared URL helper](../share_preview.py) uses the first 12 hex digits of the SHA-256 of [the fixed card](ogp_card.jpg) as `v`. The builder adds it to both `og:image` and `twitter:image`. When replacing the card, update the two tags in [index.html](index.html) in the same commit. [The preview tests](../tests/test_share_preview.py) check the published HTML and the next build.
+
+LINE shares start with the issue URL (`?json=YYYY-MM-DD.json&v=…`) and append `#rank-N` for an individual story. The web page reads the version from its Open Graph tag. Links copied from a story use the same URL. The original source and bookmark key are unchanged. Use `?v=…` alone for a link that always opens the latest edition. The new URLs allow a fresh preview lookup. Existing messages and previews cached by LINE cannot be updated by publishing the site.
+
 The production job uses Git for durable records. The historical `ai_news.db` and [retired utilities](../_archive/) are outside the delivery path. The optional [feedback preview](../feedback_local.py) uses local SQLite, in memory by default. The public site has no voting endpoint.
 
 ## Failure handling

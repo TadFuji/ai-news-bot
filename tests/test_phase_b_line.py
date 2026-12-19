@@ -1,11 +1,35 @@
 """Phase B (Proposal 6) tests for line_notifier.py and distribute_daily.py."""
 
+import hashlib
 import json
 import urllib.parse
+from pathlib import Path
 from unittest.mock import patch
+
+import pytest
 
 import distribute_daily as dd
 import line_notifier as ln
+
+
+def _expected_report_url(report_date=""):
+    ogp_path = Path(__file__).resolve().parents[1] / "docs" / "ogp_card.jpg"
+    version = hashlib.sha256(ogp_path.read_bytes()).hexdigest()[:12]
+    query = f"json={report_date}.json&" if report_date else ""
+    return f"https://tadfuji.github.io/ai-news-bot/?{query}v={version}"
+
+
+def _assert_share_uri(uri, expected_url):
+    assert uri.startswith("https://line.me/R/share?text=")
+    assert len(uri) <= 950
+    parts = urllib.parse.urlsplit(uri)
+    assert not parts.fragment
+    params = urllib.parse.parse_qs(parts.query, strict_parsing=True, errors="strict")
+    assert set(params) == {"text"}
+    assert len(params["text"]) == 1
+    lines = params["text"][0].splitlines()
+    assert lines[0] == expected_url
+    assert "https://lin.ee/gTGnitS" in lines
 
 
 def _make_articles(count=10):
@@ -46,9 +70,8 @@ class TestCreateNewsCarousel:
         assert any("2026-12-01" in t for t in cover_texts)
         assert any("エージェント実用化" in t for t in cover_texts)
         assert any("重要な進展" in t for t in cover_texts)
-        assert cover.footer.contents[0].action.uri == (
-            "https://tadfuji.github.io/ai-news-bot/?json=2026-12-01.json"
-        )
+        report_url = _expected_report_url("2026-12-01")
+        assert cover.footer.contents[0].action.uri == report_url
 
         # バブル2〜6: Top 1〜5
         for idx, bubble in enumerate(bubbles[1:6], 1):
@@ -58,8 +81,7 @@ class TestCreateNewsCarousel:
             assert actions[0].label == "元記事を読む"
             assert actions[0].uri == f"https://example.com/news/{idx}"
             assert actions[1].label == "同僚にシェア"
-            assert actions[1].uri.startswith("https://line.me/R/msg/text/?")
-            assert len(actions[1].uri) <= 950
+            _assert_share_uri(actions[1].uri, f"{report_url}#rank-{idx}")
 
         # バブル2の takeaway_type ラベル & evidence_level 表示
         b1_texts = [c.text for c in bubbles[1].body.contents if getattr(c, "text", None)]
@@ -75,32 +97,37 @@ class TestCreateNewsCarousel:
         rank6_texts = [c.text for c in rank6_bubble.body.contents if getattr(c, "text", None)]
         assert any("6. 一言要約 6" in t for t in rank6_texts)
         assert any("10. 一言要約 10" in t for t in rank6_texts)
-        assert rank6_bubble.footer.contents[0].action.uri == (
-            "https://tadfuji.github.io/ai-news-bot/?json=2026-12-01.json#rank-6"
-        )
+        assert rank6_bubble.footer.contents[0].action.uri == f"{report_url}#rank-6"
 
         # バブル8: 案内・シェア
         share_bubble = bubbles[7]
         share_actions = [b.action for b in share_bubble.footer.contents]
         assert share_actions[0].label == "この朝刊をシェア"
-        assert share_actions[0].uri.startswith("https://line.me/R/msg/text/?")
-        assert len(share_actions[0].uri) <= 950
-        decoded_digest = urllib.parse.unquote(share_actions[0].uri.split("?", 1)[1])
-        assert "https://lin.ee/gTGnitS" in decoded_digest
+        _assert_share_uri(share_actions[0].uri, report_url)
         assert share_actions[1].uri == "https://tadfuji.github.io/ai-news-bot/archive.html"
 
-    def test_omits_rank6_bubble_when_5_or_fewer_articles(self):
-        msg = ln.create_news_carousel(_make_articles(3))
+    @pytest.mark.parametrize("report_date", ["", "invalid-date", "2026-02-30"])
+    def test_omits_rank6_bubble_when_5_or_fewer_articles(self, report_date):
+        msg = ln.create_news_carousel(_make_articles(3), report_date=report_date)
         bubbles = msg.contents.contents
         # 表紙(1) + Top3(3) + 案内シェア(1) = 5バブル
         assert len(bubbles) == 5
-        assert bubbles[0].footer.contents[0].action.uri == ln.WEB_URL
+        report_url = _expected_report_url()
+        assert bubbles[0].footer.contents[0].action.uri == report_url
+        for rank, bubble in enumerate(bubbles[1:4], 1):
+            _assert_share_uri(bubble.footer.contents[1].action.uri, f"{report_url}#rank-{rank}")
+        _assert_share_uri(bubbles[-1].footer.contents[0].action.uri, report_url)
+
+    def test_reduced_carousel_links_to_first_remaining_story(self):
+        msg = ln._build_news_carousel(_make_articles(10), report_date="2026-12-01", max_cards=3)
+        more = msg.contents.contents[-2].footer.contents[0].action
+        assert more.uri == _expected_report_url("2026-12-01") + "#rank-4"
 
     def test_sanitizes_invalid_article_urls_and_caps_long_share_uris(self):
         articles = [
             {
-                "title_ja": "日本語の非常に長いタイトル" * 20,
-                "one_liner": "非常に長い一言要約テスト文字列" * 15,
+                "title_ja": "日本語の非常に長いタイトル🚀" * 20,
+                "one_liner": "非常に長い一言要約テスト文字列🤖" * 15,
                 "summary_ja": "要約",
                 "url": "javascript:alert(1)",
             },
@@ -112,17 +139,19 @@ class TestCreateNewsCarousel:
         ]
         msg = ln.create_news_carousel(
             articles,
-            theme="長いテーマ文字列" * 20,
+            theme="長いテーマ文字列📚" * 20,
             morning_comment="コメント",
+            report_date="2026-12-01",
         )
         bubbles = msg.contents.contents
-        for art_bubble in bubbles[1:3]:
+        report_url = _expected_report_url("2026-12-01")
+        for rank, art_bubble in enumerate(bubbles[1:3], 1):
             read_action = art_bubble.footer.contents[0].action
             share_action = art_bubble.footer.contents[1].action
             assert read_action.uri == ln.WEB_URL
-            assert len(share_action.uri) <= 950
+            _assert_share_uri(share_action.uri, f"{report_url}#rank-{rank}")
         digest_action = bubbles[-1].footer.contents[0].action
-        assert len(digest_action.uri) <= 950
+        _assert_share_uri(digest_action.uri, report_url)
 
 
 class TestSendNewsToLine:
@@ -163,18 +192,26 @@ class TestSendNewsToLine:
         assert isinstance(sent[0][0], ln.FlexMessage)
         assert len(sent[0][0].to_json().encode("utf-8")) <= ln._LINE_FLEX_JSON_MAX_BYTES
 
-    def test_shrinks_or_falls_back_when_flex_payload_exceeds_45kb(self, monkeypatch):
+    @pytest.mark.parametrize(("report_date", "expected_date"), [
+        ("2026-12-01", "2026-12-01"),
+        ("", ""),
+        ("2026-02-30", ""),
+    ])
+    def test_shrinks_or_falls_back_when_flex_payload_exceeds_45kb(
+        self, monkeypatch, report_date, expected_date
+    ):
         monkeypatch.setenv("LINE_CHANNEL_ACCESS_TOKEN", "tok")
         monkeypatch.setenv("LINE_USER_ID", "usr")
         # 全ティアが 45KB 超過した場合にテキストフォールバックすること
         monkeypatch.setattr(ln, "_LINE_FLEX_JSON_MAX_BYTES", 100)
         sent = []
         with patch.object(ln, "_push_messages", side_effect=lambda m: sent.append(m) or True):
-            ok = ln.send_news_to_line(_make_articles(10))
+            ok = ln.send_news_to_line(_make_articles(10), report_date=report_date)
 
         assert ok is True
         assert len(sent) == 1
         assert isinstance(sent[0][0], ln.TextMessage)
+        assert _expected_report_url(expected_date) in sent[0][0].text.splitlines()
 
     def test_falls_back_to_text_on_carousel_exception(self, monkeypatch):
         monkeypatch.setenv("LINE_CHANNEL_ACCESS_TOKEN", "tok")
@@ -182,11 +219,12 @@ class TestSendNewsToLine:
         sent = []
         with patch.object(ln, "_build_sized_carousel", side_effect=RuntimeError("boom")), \
              patch.object(ln, "_push_messages", side_effect=lambda m: sent.append(m) or True):
-            ok = ln.send_news_to_line(_make_articles(5))
+            ok = ln.send_news_to_line(_make_articles(5), report_date="2026-12-01")
 
         assert ok is True
         assert len(sent) == 1
         assert isinstance(sent[0][0], ln.TextMessage)
+        assert _expected_report_url("2026-12-01") in sent[0][0].text.splitlines()
 
     def test_falls_back_to_text_when_authenticated_push_fails(self, monkeypatch):
         monkeypatch.setenv("LINE_CHANNEL_ACCESS_TOKEN", "tok")
@@ -198,12 +236,13 @@ class TestSendNewsToLine:
             return len(calls) > 1  # 1回目(Flex)失敗 → 2回目(Text)成功
 
         with patch.object(ln, "_push_messages", side_effect=fake_push):
-            ok = ln.send_news_to_line(_make_articles(10))
+            ok = ln.send_news_to_line(_make_articles(10), report_date="2026-12-01")
 
         assert ok is True
         assert len(calls) == 2
         assert isinstance(calls[0], ln.FlexMessage)
         assert isinstance(calls[1], ln.TextMessage)
+        assert _expected_report_url("2026-12-01") in calls[1].text.splitlines()
 
     def test_does_not_retry_fallback_when_credentials_missing(self, monkeypatch):
         monkeypatch.delenv("LINE_CHANNEL_ACCESS_TOKEN", raising=False)
