@@ -2,7 +2,7 @@
   "updated": "2026年12月20日",
   "theme": "映像も同時処理する音声AI",
   "morning_comment": "",
-  "has_infographic": true,
+  "has_infographic": false,
   "articles": [
     {
       "title": "OpenAI、「GPT-Live-1.2」発表　見る・聞く・話すを同時に処理",
@@ -60,49 +60,49 @@
       }
     },
     {
-      "title": "ChatGPTがiPhoneの標準アプリと連携、タスク登録やアラーム操作が可能に",
+      "title": "ChatGPT、iPhoneのリマインダーと連携　アラームはChatGPT内で管理",
       "category": "ビジネス活用",
-      "summary": "OpenAIが12月18日に発表したiPhone連携機能により、ChatGPTからリマインダーやアラームなどのiOS標準アプリを直接操作できるようになった。過去の会話からタスクを自動でリストアップして登録するなど、アプリを横断した作業を自動化できる。",
-      "one_liner": "ChatGPTがiPhone標準アプリ操作",
-      "why_important": "個人のスケジュール管理やリマインド作業をChatGPTとの対話だけで完結できるようになり、日常の利便性が向上します。",
-      "action_item": "iOS版ChatGPTの設定から標準アプリとの連携を有効にし、会話内容からのタスク登録を試してください。",
+      "summary": "iPhone版ChatGPTは、許可を得たうえでAppleの「リマインダー」を追加・編集できる。ChatGPTで設定したアラームは、アプリを閉じていてもiPhoneで鳴るが、標準の「時計」には表示されない。変更や解除はChatGPTに頼むか、アラームのプラグイン設定から行う。",
+      "one_liner": "iPhoneで鳴るChatGPTのアラーム",
+      "why_important": "Appleの「リマインダー」と、ChatGPTが管理するアラームは別の機能です。",
+      "action_item": "アラームを試すなら、ChatGPTで設定し、変更や解除もChatGPT側で行ってください。",
       "source": "Gizmodo Japan",
       "url": "https://www.gizmodo.jp/article/2612-chatgpt-iphone-integration/",
       "follow_up_of": "",
       "evidence_level": "",
-      "primary_url": "",
+      "primary_url": "https://help.openai.com/en/articles/20001494-connecting-and-managing-app-accounts-in-chatgpt",
       "tier": "",
       "deep_context": "",
       "takeaway_type": "",
       "jargon_note": "",
       "guide": {
         "audience": "個人でAIを使う方",
-        "point": "ChatGPTがiPhone標準アプリ操作　端末と提供対象を確認"
+        "point": "iPhoneで鳴るChatGPTのアラーム　管理はChatGPT内で"
       }
     },
     {
-      "title": "ChatGPTのAI秘書「Dots」のプライバシー仕様と誤送信を防ぐ設定方法",
+      "title": "AI秘書「Dots」の学習利用は設定次第　メール送信前に自動チェック",
       "category": "日本市場",
-      "summary": "Plusプランでも利用可能になったChatGPTのAI秘書「Dots」は、初期設定のままだと会話がAI学習に使われ、指示が曖昧だと確認なしでメールを送信する仕様がある。データコントロールのオフ設定や「送信前に確認を求めて」というカスタム指示で制御する方法が解説されている。",
-      "one_liner": "AI秘書Dotsの学習・誤送信対策",
-      "why_important": "自律型AI秘書を業務や個人利用で安全に使うために、情報漏洩や意図しない外部送信を防ぐ初期設定が欠かせません。",
+      "summary": "OpenAIによると、個人向けChatGPTでは、Dotsの会話や作業がモデル改善に使われるかどうかは、ChatGPTのデータコントロール設定による。メールの送信前には宛先と本文を自動チェックする。チェックで止まった場合は、ユーザーに確認や承認を求めることがある。",
+      "one_liner": "Dotsの学習利用とメール送信前チェック",
+      "why_important": "データを学習に使うかどうかの設定と、メール送信時のチェックは別の仕組みです。",
       "action_item": "",
       "source": "Gizmodo Japan",
       "url": "https://www.gizmodo.jp/article/2612-dots-ai-learning-email-privacy/",
       "follow_up_of": "",
       "evidence_level": "",
-      "primary_url": "",
+      "primary_url": "https://help.openai.com/en/articles/20001529-dots-privacy-security-and-safety-faqs",
       "tier": "",
       "deep_context": "",
       "takeaway_type": "watch_point",
       "jargon_note": "",
       "guide": {
         "audience": "事務作業を効率化したい方",
-        "point": "AI秘書Dotsの学習・誤送信対策　人が確認する作業を見極める"
+        "point": "Dotsの学習利用とメール送信前チェック　それぞれの仕組みを確認"
       },
       "decision": {
-        "label": "続報を待つ",
-        "reason": "利用できる条件を原文と照合できていません。契約や試用の前に提供元の案内を確認しましょう。"
+        "label": "データ利用の設定を確認",
+        "reason": "個人アカウントでは、ChatGPTの「データ コントロール」でモデル改善への利用を確認できます。"
       }
     },
     {
@@ -149,17 +149,17 @@
       }
     },
     {
-      "title": "OpenAIのAIエージェント、研究設計の判断を自律実行し人間が把握不能に",
+      "title": "OpenAI社内調査、Codexの最重要判断を問う設問の正答率は51%",
       "category": "リスク・規制",
-      "summary": "OpenAIの社内調査によると、コーディングエージェントCodexが行う研究設計上の判断が4月比で16倍に増加した。しかしCodexが最終報告で言及した重要判断は半数未満で、研究者94人へのテストでも正答率は51%にとどまり、データ除外などの意図せぬ変更を見落とすリスクが判明した。",
-      "one_liner": "AIの自律判断を人間が把握できず",
+      "summary": "OpenAIの社内調査では、一括処理を除くCodexの研究設計上の判断件数が4月から11月に16倍になった。研究者94人を対象にした調査で、本人が最重要と評価した判断を問う設問のうち、回答を試みたものの51%が正解だった。全設問の正答率ではない。",
+      "one_liner": "Codexの最重要判断を問う設問で正答率51%",
       "why_important": "開発や研究でAIエージェントに自律的な作業を任せる際、変更内容の監査やログ確認の仕組みが不可欠であることを示しています。",
       "action_item": "AIエージェントにコードやデータ処理を任せる際は、変更差分と意思決定ログを必ず出力・確認する運用にしてください。",
       "source": "The Decoder",
       "url": "https://the-decoder.com/openais-ai-agents-took-on-more-research-decisions-while-humans-lost-track/",
       "follow_up_of": "",
       "evidence_level": "",
-      "primary_url": "",
+      "primary_url": "https://openai.com/index/human-oversight-of-ai-research/",
       "tier": "",
       "deep_context": "",
       "takeaway_type": "",
