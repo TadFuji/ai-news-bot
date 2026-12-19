@@ -66,14 +66,14 @@
     {
       "title": "Google Workspaceに高速・高効率な新モデル「Gemini Helium」が登場",
       "category": "ビジネス活用",
-      "summary": "GoogleはWorkspace向けに高速・低コストを特徴とする新モデル「Gemini Helium」の提供を開始した。Geminiアプリのほか、Docs、Sheets、Slides、Apps Scriptの一部機能で利用できる。",
+      "summary": "Googleは高速・高効率の新モデル「Gemini Helium」をGeminiアプリで提供開始した。Business Starterも対象で、無料の個人アカウントでは適した依頼に応じて自動選択される。Docs、Sheets、Slides、Apps Scriptの一部機能では、対象の契約・地域・言語で12月18日から順次提供される。",
       "one_liner": "Workspaceに高速モデルGemini Helium登場",
       "why_important": "",
       "action_item": "",
       "source": "Google Workspace Updates",
       "url": "https://workspaceupdates.googleblog.com/2026/12/introducing-gemini-helium-in-google-workspace.html",
       "follow_up_of": "",
-      "evidence_level": "報道",
+      "evidence_level": "公式発表",
       "primary_url": "",
       "tier": "",
       "deep_context": "",
@@ -86,9 +86,9 @@
       },
       "decision": {
         "label": "続報を待つ",
-        "reason": "日本での提供状況、時期、料金のうち未確認の条件があります。"
+        "reason": "Docsなどで使う場合は、自分の環境に提供されたか確認する。"
       },
-      "unknown": "LINE配信時点で、日本での提供、対応言語、料金、端末、対象、提供時期の全条件は確認できていません。"
+      "unknown": "Docsなどの対象機能で使える時期は、契約・地域・言語や展開状況によって異なる。"
     },
     {
       "title": "LLMにAPIキーを渡さず安全に運用自動化する「AIエージェント・ハーネス」の自作事例",
@@ -184,10 +184,10 @@
       "unknown": "既存システムで優先的に棚卸しすべき暗号方式の範囲はどこまでか？"
     },
     {
-      "title": "Google Workspace、TasksとChatの操作に対応し、外部AIの承認手続きを追加",
+      "title": "Google Workspace、TasksとChatの操作を拡充し、外部AIへの許可履歴を確認可能に",
       "category": "ビジネス活用",
-      "summary": "GoogleはWorkspaceのMCPとコマンドラインツール（CLI）にGoogle TasksやChatを操作する機能を追加した。Workspace Studioでは、外部のAIエージェントがこれらのツールを使う際の承認を管理できる。",
-      "one_liner": "WorkspaceにMCP/CLI拡張とAI承認制御を追加",
+      "summary": "Googleは外部AIがGoogle TasksとChatで行える操作を、WorkspaceのMCPとコマンドラインツール（CLI）で拡充した。Workspace Studioでは外部AIの操作を過去に許可した履歴を確認し、保存済みの「常に許可」を取り消せる。既存の承認手続きや管理者の設定は変わらない。",
+      "one_liner": "外部AIへの過去の許可を確認・取り消し",
       "why_important": "",
       "action_item": "",
       "source": "Google Workspace Updates",
@@ -200,10 +200,10 @@
       "takeaway_type": "",
       "jargon_note": "",
       "decision": {
-        "label": "続報を待つ",
-        "reason": "日本での提供状況、時期、料金のうち未確認の条件があります。"
+        "label": "対象と保存内容を確認",
+        "reason": "外部AIに以前「常に許可」を出していれば、必要なものだけ残す。"
       },
-      "unknown": "LINE配信時点で、日本での提供、対応言語、料金、端末、対象、提供時期の全条件は確認できていません。"
+      "unknown": "組織でWorkspace Studioが無効または制限されている場合は、Studioの設定で保存済みの許可を確認・取り消しできない。"
     },
     {
       "title": "同じ層を繰り返し使う小型モデル、未学習の長さの推論課題で正答率93.4％",
