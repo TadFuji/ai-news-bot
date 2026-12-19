@@ -1,288 +1,85 @@
-> 🇯🇵 [日本語版 README はこちら](README.md)
+# AI News Bot | AIニュースTOP10
 
-Before operating or changing this repository, read [handoff.md](handoff.md) and the [daily trigger, monitoring, and recovery guide](automation/README.md). news-clock checks every five minutes from 07:07 JST and normally starts the daily workflow around 07:10 JST. GitHub Actions performs the processing. Follow [AGENTS.md](AGENTS.md) and update the handoff after every change.
+[Morning brief](https://tadfuji.github.io/ai-news-bot/) · [Archive](https://tadfuji.github.io/ai-news-bot/archive.html) · [Sunday column](https://tadfuji.github.io/ai-news-bot/column.html) · [RSS](https://tadfuji.github.io/ai-news-bot/feed.xml) · [日本語](README.md)
 
-<p align="center">
-  <h1 align="center">🤖 AI News Bot</h1>
-  <p align="center">
-    <strong>Global AI Intelligence → Japanese Morning Brief, Fully Automated</strong>
-  </p>
-  <p align="center">
-    <a href="https://github.com/TadFuji/ai-news-bot/actions/workflows/daily_rss_gemini.yml"><img src="https://github.com/TadFuji/ai-news-bot/actions/workflows/daily_rss_gemini.yml/badge.svg" alt="Daily Pipeline"></a>
-    <a href="https://github.com/TadFuji/ai-news-bot/actions/workflows/collect_candidates.yml"><img src="https://github.com/TadFuji/ai-news-bot/actions/workflows/collect_candidates.yml/badge.svg" alt="Candidate Collection"></a>
-    <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT"></a>
-    <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/Python-3.10+-3776AB.svg?logo=python&logoColor=white" alt="Python 3.10+"></a>
-    <a href="https://deepmind.google/technologies/gemini/"><img src="https://img.shields.io/badge/AI-gemini--4--hydrogen-4285F4.svg?logo=google&logoColor=white" alt="gemini-4-hydrogen"></a>
-  </p>
-  <p align="center">
-    <a href="https://tadfuji.github.io/ai-news-bot/">📰 Live Portal</a> ·
-    <a href="#-quickstart">⚡ Quickstart</a> ·
-    <a href="#-architecture">🏗️ Architecture</a> ·
-    <a href="#-contributing">🤝 Contributing</a>
-  </p>
-</p>
+AI News Bot publishes a Japanese morning brief with up to ten AI stories. Each story links to its source and explains what readers can do with the news. A product announcement, for example, can raise two separate questions. Can people in Japan use the product? Does it support Japanese?
 
----
+The daily workflow reads **63 feeds** by default. Gemini 4 Hydrogen (`gemini-4-hydrogen`) analyzes candidates and edits the brief. The pipeline checks selected claims against source excerpts, sends the issue via **LINE**, then updates the website on **GitHub Pages**.
 
-## 📖 Overview
+## Publication schedule
 
-AI News Bot is a **serverless, multi-stage news curation pipeline** that transforms the daily flood of global AI news into a concise, Japanese-language morning brief for technology leaders and business professionals.
+| Japan Standard Time | What happens |
+| --- | --- |
+| Daily from 07:07 | An external scheduler, `news-clock`, checks every five minutes. It usually submits a request around 07:10, which starts collection in GitHub Actions. |
+| After editing | The workflow attempts LINE delivery, then builds the web edition. Arrival time depends on how long collection and editing take. |
+| Daily at 07:37 | The backup schedule runs the same checks. An existing issue skips delivery. A delivery-start record without an issue stops the run for review. |
+| Sundays at 09:47 | The weekly workflow is scheduled to start. Its column reviews the week and looks for follow-ups to stories from 7, 30 and 90 days ago. |
 
-**Key Value Proposition:** No servers to maintain, no databases to manage, no costs beyond API usage — the entire pipeline runs on GitHub Actions and deploys to GitHub Pages.
+- **Website** — Switch between headlines and full summaries, bookmark stories and search past issues. The site shows an infographic only when one is available for the current issue.
+- **LINE** — The configured recipient normally gets one Flex message with up to eight cards for the morning brief or one card for the Sunday column.
+- **X** — Both workflows leave publication to the author. A separate Mac project, `outbox-import`, prepares a draft and cover from the public JSON for manual posting.
 
-<p align="center">
-  <img src="https://tadfuji.github.io/ai-news-bot/ogp_latest.jpg" alt="Auto-generated daily brief card" width="640">
-  <br><sub>▲ Daily infographic from the website</sub>
-</p>
+## How stories are chosen
 
-### What It Does
+| Step | What the workflow does |
+| --- | --- |
+| Discovery | [The default feed list](config.py) combines 58 base feeds with five additional feeds. Only AI-related stories qualify from ITmedia Enterprise, MONOist, Japan’s Digital Agency, the Tokyo Metropolitan Government and METR. |
+| Filtering | [The collector](collect_rss_gemini.py) considers the past 24 hours and selects up to 55 items using source tiers, recency and keywords. It attempts to extract article text for the top 30. |
+| First pass | [Gemini](ai_client.py) produces Japanese headlines and summaries, classifies and scores stories, and retains up to 35 candidates. |
+| Second pass | [The editor](curate_morning_brief.py) excludes URLs published during the previous three days, groups reports of the same event and compares candidates with seven days of coverage. |
+| Review | [Editorial checks](editorial_review.py) screen replacements as well as initial picks. The editor aims for no more than two stories per source and can relax that target to fill the issue. It publishes up to ten stories and stops before sending if none qualify. |
 
-| Stage | Time (JST) | Process | Output |
-|-------|-----------|---------|--------|
-| **Discovery** | Within 07:07 Stage 2 | Crawl 58 RSS feeds and score candidates (standalone 03:00 Stage 1 is manual only) | Raw candidates |
-| **1st Pass** | Within 07:07 Stage 2 | Gemini analysis: translate, score, classify | Scored candidates |
-| **2nd Pass** | 07:07 | Editorial curation: theme, commentary, dedup | Final Top 10 brief |
-| **Delivery** | 07:07 | Send via LINE and update the website | Web, LINE |
-| **Weekly** | Sun 09:47 schedule (may be delayed) | AI-written essay-style column | Column + LINE push |
+[The scoring rubric](reader_ranking.py) assigns 30 points to the impact on readers’ decisions, 20 to immediate usefulness, 15 to novelty, 15 to source reliability, 10 to relevance in Japan and 10 to long-term effects. Each rating starts on a 0–5 scale. The weighted total is out of 100. Candidates with complete ratings take priority. The earlier importance score applies only when the entire batch lacks those ratings.
 
-### Delivery Channels
+### What readers see
 
-- 🌐 **[GitHub Pages Portal](https://tadfuji.github.io/ai-news-bot/)** — Dark-mode archive with OGP images, sitemap.xml, RSS feed, JSON-LD structured data, and static prerendering
-- 📱 **LINE** — A single Flex carousel with headlines, article cards and links to the website
+- **Evidence and limits.** The pipeline compares figures, units, dates, fees and language support with the headline and opening text, or with the RSS summary if extraction fails. Older candidates may lack excerpts and skip this check. The checks cover only selected claims.
+- **Reading guide.** Up to four suggestions help readers choose where to start. The top three headlines serve as a fallback. The brief labels the reason for the lead story as editorial judgment.
+- **Practical use.** A daily exercise includes a prompt and a way to check the result. A comparison appears only when the source material supports comparable terms for different products.
+- **Context.** Follow-ups link back to earlier issues. The editorial perspective can draw on 30 days of coverage. Links to Hacker News or Reddit appear when a discussion can be matched to the source.
 
----
+## Preview and test locally
 
-## 🏗️ Architecture
-
-```mermaid
-graph TD
-    subgraph "Data Sources"
-        RSS["58 RSS Feeds<br/>(ArXiv, HN, TechCrunch, NHK, China media, Workspace, etc.)"]
-    end
-
-    subgraph "Stage 1 — standalone run is manual only"
-        COLLECT["collect_rss_gemini.py<br/>RSS Collection + Time Filter"]
-        SCORE["Keyword Scoring<br/>(AI_KEYWORDS from config.py)"]
-        GEMINI1["ai_client.py<br/>Gemini 1st Pass: Translate + Classify"]
-    end
-
-    subgraph "Stage 2 — 07:07 JST"
-        FRESH["Fresh RSS Collection<br/>(catch late-breaking news)"]
-        DEDUP["3-Day Deduplication<br/>(URL-based)"]
-        GEMINI2["curate_morning_brief.py<br/>Gemini 2nd Pass: Editorial Curation"]
-    end
-
-    subgraph "Output Generation"
-        BUILD["build_pages.py<br/>JSON + latest.json + global_latest.json"]
-        DIST["distribute_daily.py<br/>LINE Distribution"]
-    end
-
-    subgraph "Delivery Channels"
-        WEB["GitHub Pages"]
-        LINE["LINE Messaging API"]
-    end
-
-    RSS --> COLLECT --> SCORE --> GEMINI1
-    GEMINI1 -->|"candidates_*.json"| FRESH
-    FRESH --> DEDUP --> GEMINI2
-    GEMINI2 -->|"morning_brief_*.json"| BUILD
-    GEMINI2 -->|"morning_brief_*.json"| DIST
-    BUILD --> WEB
-    DIST --> LINE
-
-    style RSS fill:#1e293b,color:#e2e8f0
-    style GEMINI1 fill:#4f46e5,color:#fff
-    style GEMINI2 fill:#4f46e5,color:#fff
-    style WEB fill:#059669,color:#fff
-    style LINE fill:#06c755,color:#fff
-```
-
-### Resilience Design
-
-- **Retry with Backoff** — Gemini API calls retry up to 2× with exponential backoff
-- **Graceful Fallback** — On API failure, pre-translated fields (`title_ja`, `summary_ja`) are used
-- **Health Monitoring** — Fallback triggers a LINE alert and `exit(1)` to turn GitHub Actions red
-- **Deduplication** — 3-day rolling window prevents repeated articles
-
----
-
-## 📂 Project Structure
-
-```
-ai-news-bot/
-├── .github/workflows/          # GitHub Actions (daily, weekly, lint)
-│   ├── collect_candidates.yml  #   Stage 1 (03:00 JST): RSS collection + 1st pass
-│   ├── daily_rss_gemini.yml    #   Stage 2 (07:07 JST): Morning brief + delivery
-│   ├── weekly_column.yml       #   Sunday column generation
-│   ├── tests.yml               #   pytest on push/PR
-│   └── lint.yml                #   ruff code quality checks
-│
-├── config.py                   # RSS sources (58), AI keywords, settings
-├── rss_client.py               # RSS feed parser (feedparser wrapper)
-├── article_extractor.py        # Article body extraction (trafilatura)
-├── dedup.py                    # Semantic deduplication (Jaccard similarity)
-│
-├── collect_rss_gemini.py       # Stage 1: Collect + Score + 1st Gemini pass
-├── ai_client.py                # Gemini API client (prompts, fallback logic)
-├── curate_morning_brief.py     # Stage 2: 2nd Gemini pass + orchestration
-├── collect_ai_news.py          # xAI Grok-based X research collection (experimental)
-│
-├── build_pages.py              # Static site generator (JSON/HTML for Pages)
-├── distribute_daily.py         # Daily LINE delivery
-├── line_notifier.py            # LINE Messaging API (Flex Message support)
-│
-├── generate_weekly_column.py   # AI-written weekly essay column
-├── db_utils.py                 # Shared database utilities
-├── save_to_db.py               # Daily news → SQLite/MySQL
-├── save_global_news.py         # Global news → SQLite/MySQL
-├── monitor_models.py           # Monthly AI model release tracker
-│
-├── app.py                      # Streamlit dashboard (local admin UI)
-├── generators/                 # Web infographic, PDF report & video generators
-├── tests/                      # pytest test suite
-├── ai_news.db                  # SQLite database (accumulated articles)
-├── docs/                       # GitHub Pages (published directory)
-├── output/                     # Intermediate artifacts (gitignored)
-│
-├── .env.example                # Environment variable template
-├── requirements.txt            # Python dependencies
-├── CONTRIBUTING.md             # Contribution guidelines
-├── HISTORY.md                  # Detailed changelog
-└── LICENSE                     # MIT License
-```
-
----
-
-## ⚡ Quickstart
-
-### Prerequisites
-
-- Python 3.10+
-- [Google AI Studio API Key](https://aistudio.google.com/apikey) (for Gemini)
-
-### Installation
+Use Python 3.11 to match GitHub Actions. You can serve the checked-in edition and run tests without API credentials.
 
 ```bash
-# Clone the repository
 git clone https://github.com/TadFuji/ai-news-bot.git
 cd ai-news-bot
-
-# Create virtual environment
-python -m venv .venv
-source .venv/bin/activate  # Linux/macOS
-# .venv\Scripts\activate   # Windows
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Configure environment
-cp .env.example .env
-# Edit .env with your API keys
+python3.11 -m http.server 8765 --bind 127.0.0.1 --directory docs
 ```
 
-### Environment Variables
-
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `GOOGLE_API_KEY` | ✅ | Google AI Studio API key for Gemini |
-| `LINE_CHANNEL_ACCESS_TOKEN` | Optional | LINE Messaging API token |
-| `LINE_USER_ID` | Optional | LINE target user/group ID |
-| `GEMINI_IMAGE_API_KEY` | Optional | Generate an infographic for the daily web edition |
-| `XAI_API_KEY` | Optional | xAI (Grok) API key (for X research collection) |
-
-
-### Run Locally
+Open [http://127.0.0.1:8765/](http://127.0.0.1:8765/). Press Ctrl+C to stop the server. To run the tests from the same directory on macOS or Linux, use these commands.
 
 ```bash
-# Stage 1: Collect and analyze news
-python collect_rss_gemini.py
-
-# Stage 2: Curate and distribute
-python curate_morning_brief.py
-
-# Generate weekly column
-python generate_weekly_column.py
-
-# Launch admin dashboard
-streamlit run app.py
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-ci.txt
+python -m pytest tests/ -q
 ```
 
-### Deploy via GitHub Actions
+**Avoid running the daily or weekly delivery scripts with production credentials.** They can send real messages and incur API charges.
 
-1. Fork this repository
-2. Set `GOOGLE_API_KEY` in **Settings → Secrets → Actions**
-3. Add LINE credentials for delivery and optionally set `GEMINI_IMAGE_API_KEY` for the daily infographic.
-4. In this deployment, news-clock checks every five minutes from 07:07 JST and normally starts the daily run around 07:10 JST. The fallback schedule is 07:37 JST. Standalone Stage 1 is manual only. Forking does not configure news-clock. Read the [trigger contract](automation/README.md).
+### Optional local feedback preview
 
----
+Run `python feedback_local.py` and open [http://127.0.0.1:8795/](http://127.0.0.1:8795/). Counts stay in memory by default. The public website has no voting endpoint. For a persistent local experiment, point `NEWS_FEEDBACK_DB` to a private `.db` file outside the repository. Keep it unset in GitHub Actions. [The feedback module](reader_feedback.py) uses seven completed days of counts to break ties only when the sample is large enough.
 
-## 🧠 How the AI Curation Works
+## Deployment notes
 
-The system uses a carefully designed **dual-pass architecture** with gemini-4-hydrogen:
+- The [daily workflow](.github/workflows/daily_rss_gemini.yml) runs collection and delivery in one job. The [standalone collector](.github/workflows/collect_candidates.yml) runs manually. Forking this repository does not set up `news-clock`.
+- GitHub Pages publishes `/docs` from `main`. Both the daily and [weekly](.github/workflows/weekly_column.yml) workflows need permission to write results to `main`. Review the recipient and the embedded site URLs before running your own deployment.
+- [config.py](config.py) defines the feed lists and keywords. A valid, nonempty `feeds.json` at the repository root replaces the entire default list, including the five additional feeds.
+- [The archive](_archive/) contains the retired dashboard and database utilities. The production brief runs without SQLite.
 
-### 1st Pass — Analyst Mode (`ai_client.py`)
+| GitHub Actions secret | Purpose |
+| --- | --- |
+| `GOOGLE_API_KEY` | Text generation for the daily and weekly editions |
+| `LINE_CHANNEL_ACCESS_TOKEN` and `LINE_USER_ID` | Both are required to send to the configured LINE recipient |
+| `GEMINI_IMAGE_API_KEY` | Optional image generation for the daily web edition |
 
-The AI acts as a **"Senior AI Trend Analyst"** targeting Japanese business leaders in their 40s. For each article, it:
+### When a run fails
 
-- Translates title and summary to natural Japanese
-- Assigns one of 7 categories (対話型AI / 画像・動画AI / 中国AI / ビジネス活用 / リスク・規制 / 日本市場 / 研究・技術)
-- Generates a "So What?" analysis explaining business impact
-- Scores importance on a 1-10 scale
+Each daily Gemini text pass allows **four attempts including the first**. By default, the first two use Flex and the next two use Standard. Certain errors, including invalid API keys, stop attempts early. LINE can fall back to text if it cannot build a card or encounters a non-timeout send error. A timeout leaves delivery uncertain, so the sender skips the text fallback.
 
-### 2nd Pass — Editor Mode (`curate_morning_brief.py`)
+Check LINE delivery and web publication separately. If saving fails after a successful send, look for the public recovery files in Actions. Rerunning delivery can send a duplicate. See the [operations and recovery guide](automation/README.md).
 
-The AI becomes an **editorial director**, selecting the final Top 10 from scored candidates:
-
-- Generates a daily **theme** connecting the articles narratively
-- Writes a **morning comment** (editorial voice)
-- Creates **one-liner summaries** and **action items** for each article
-- Ensures category diversity (no more than 3 from same category)
-
----
-
-## 🔧 Configuration
-
-### Adding RSS Sources
-
-Edit `config.py` to add new feeds:
-
-```python
-RSS_FEEDS = [
-    {"name": "Example", "url": "https://example.com/rss", "region": "US"},
-    # ... 58 feeds currently configured (US/EU/China/Japan)
-]
-```
-
-### Tuning AI Keywords
-
-```python
-AI_KEYWORDS = [
-    "artificial intelligence", "machine learning", "LLM",
-    "生成AI", "大規模言語モデル",
-    # ... extensive keyword list
-]
-```
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
-
-**Areas where help is appreciated:**
-- 🌐 New RSS feed sources (especially non-English/non-Japanese)
-- 🧪 Unit tests for parsing and curation logic
-- 🎨 GitHub Pages UI improvements
-- 📊 Analytics dashboard features
-
----
-
-## 📄 License
-
-This project is licensed under the MIT License — see [LICENSE](LICENSE) for details.
-
----
-
-<p align="center">
-  Built with ❤️ by <a href="https://github.com/TadFuji">Tad Fuji</a> · Powered by <a href="https://deepmind.google/technologies/gemini/">gemini-4-hydrogen</a>
-</p>
+[Architecture](docs/ARCHITECTURE.md) · [Handoff](handoff.md) · [Agent instructions](AGENTS.md) · [History](HISTORY.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)

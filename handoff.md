@@ -1,6 +1,13 @@
 # handoff.md — AIニュースの引き継ぎ
 
-最終確認: 2026-12-19。作業開始・終了時の更新ルールは [AGENTS.md](AGENTS.md)。2026-10-10の朝刊遅延と適用済み再発低減策（collection_runner など）は [automation/RECOVERY_HANDOFF.md](automation/RECOVERY_HANDOFF.md) を先に読む。現在の主起動は **時刻係（`news-clock`）、07:07 JST**、実処理はGitHub Actions。変更担当者は [AGENTS.md](AGENTS.md) に従い毎回引き継ぎを更新する。構成は [README.md](README.md)、過去の変更は [HISTORY.md](HISTORY.md)。
+最終確認は2026-12-19。時刻係 `news-clock` が07:07以降に5分ごとに確認し、通常は07:10頃にGitHub Actionsを起動する。時刻は日本時間。朝刊の運用は [automation/README.md](automation/README.md)、構成は [README.md](README.md)、変更履歴は [HISTORY.md](HISTORY.md) を参照。担当者は [AGENTS.md](AGENTS.md) に従い引き継ぎを更新する。10月10日の収集障害については [復旧記録](automation/RECOVERY_HANDOFF.md) を先に読む。
+
+## 2026-12-19 09:56 JST　リポジトリの説明と運用手順の更新
+
+- [日本語](README.md)・[英語](README_EN.md)のREADME、[設計書](docs/ARCHITECTURE.md)、[運用手順](automation/README.md)を `906f737` 時点の実装に合わせた。標準63フィード、Gemini 4 Hydrogen、読者向け採点、原文抜粋との照合、LINEとWebへの配信を記載。Xは別のMac処理で原稿・表紙を用意し、手動で投稿する。退役済みの管理画面の起動案内はローカルプレビューに置き換えた。
+- 根拠は `config.py`、`ai_client.py`、`curate_morning_brief.py`、`line_notifier.py`、`automation/save_brief.py`、日次・週次のワークフローと[12月19日の実行](https://github.com/TadFuji/ai-news-bot/actions/runs/50399026575)。起動時刻、Geminiの試行上限、LINEタイムアウト時の扱い、保存だけの再試行を区別した。
+- 隔離したPython 3.11環境でpytest 280件とサブテスト7件、Ruffに合格。文書内の相対リンク100件、公開ページとRSS、ローカルプレビュー2種類、Chromeでの設計図の描画を確認。独立検証で重大な指摘なし。Aboutでは原文抜粋との照合対象を一部の記述と明示する。実行コード・記事データ・配信記録・ワークフローの変更、配信や再送はない。保存処理は引き続き次の通常配信で確認する。
+- 取り消す場合はこの文書変更だけを `git revert` する。GitHubのAbout欄はGitの管理外のため別途確認する。配信済みの号と配信開始記録は維持する。
 
 ## 2026-12-19 08:19 JST　LINE送信後のWeb版の復旧と保存処理の見直し
 
@@ -170,7 +177,7 @@
 - 10/7のrequestと同じ `head_sha` のpush runが成功したことは確認済み（確認主体と根拠は運用README）。この文書更新ではLINE/Xの実着信を再確認していない。run成功・公開JSON・配信開始記録を各チャネルの成功証明として使わない。
 - 当日docsがある日は非強制実行をskip。docsなしで `automation/delivery-state/YYYY-MM-DD.json` がある日はrun/attemptとSNSログを確認して判断を待つ。時間窓は07:00〜21:59 JST。`force_redeliver` は時間窓と記録のガードを迂回して全チャネルを再送し得るため自動で使わない。記録を削除して再送しない。
 - SNS直前に開始記録をmainへpushする実装を維持する。`DELIVERY_GUARD=1`、checkoutの `ref: main`、concurrency、最後の `if: always()` 保存を外さない。ローカルの配信スクリプト直接実行は本番SNSへ送信し得る。
-- Cloud Run移行は [移行準備handoff](../cloud-run-migration/handoff.md) の段階。本番移管・VPS解約は未実施。VPS起動cron2行の無効化は10/1の切替記録で、VPSの現在の状態は今回再確認していない。
+- 当時のCloud Run移行は準備段階（別プロジェクトの `cloud-run-migration/handoff.md` を参照）。当時は本番移管・VPS解約ともに未実施。VPS起動cron2行の無効化は10/1の切替記録で、VPSの現在の状態は今回再確認していない。
 
 ## 今回の引き継ぎ整備（2026-10-07）
 

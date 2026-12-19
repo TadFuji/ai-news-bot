@@ -1,4 +1,8 @@
-# 日次push入口・監視・復旧（現行運用: 2026-10-07）
+# AIニュース朝刊の起動・監視・復旧
+
+外部の時刻係 `news-clock` が毎日07:07（日本時間）以降、5分ごとに確認します。通常は07:10頃に起動依頼を登録し、GitHub Actions が収集・編集・LINE送信・Web版の保存を順に行います。07:37は予備の起動予定です。配信完了の時刻は処理時間によって変わります。
+
+**LINEの送信結果とWeb版の公開状況を個別に確認してください。** 保存だけに失敗した場合、朝刊を再実行すると二重送信のおそれがあります。[朝刊の実行一覧](https://github.com/TadFuji/ai-news-bot/actions/workflows/daily_rss_gemini.yml)と[公開サイト](https://tadfuji.github.io/ai-news-bot/)を照合し、下記の復旧手順に進みます。
 
 他のLLM・保守担当への引継ぎ: [RECOVERY_HANDOFF.md](RECOVERY_HANDOFF.md)（適用済みSHA、調査証拠、テスト、安全契約、制約、ロールバック）。
 
@@ -17,12 +21,15 @@
 
 `-u -X faulthandler` により次の失敗時は最後の処理とPythonスタックを確認できる。core dumpは秘密を含み得るため保存しない。収集子の使用量は自身がflushし、強制終了までの未flush分は欠ける可能性がある。GitHubの予備scheduleには依然として遅延/欠落があり、時刻保証ではない。根因の判明度・復旧方法は `HISTORY.md` の2026-10-10項を参照。
 
-対象repo: `TadFuji/ai-news-bot` / branch: `main` / workflow: `daily_rss_gemini.yml`。
-**主起動と監視は news-clock が担当する。AIニュースは毎日07:07 JST以降を5分刻みで確認し、通常07:10頃に起動する。** これはユーザー確認済みの運用であり、収集・生成・LINE配信・Pages保存はGitHub Actionsが担当する。GitHub予備scheduleは07:37 JSTを維持。VPSのHN/AI起動cron2行を2026-10-01にコメント化した切替記録は下記に保全するが、現在のVPS稼働は今回再確認していない。
+## 起動と監視の分担
 
-news-clockは同日request・公開JSON・配信開始記録・実行中runを照会してから一意pathを追加し、そのcommitと同じrunを監視する。応答不明なら同じpath・commit・runを読む。曖昧な再送やforceは禁止。送信境界前の失敗が確実な場合だけ、下記の復旧条件を満たす同じrunの失敗jobを1回再実行し、結果を報告する。開始記録がある日は先にrun/attemptとLINEログを調べる。
+対象は `TadFuji/ai-news-bot` の `main` と [daily_rss_gemini.yml](../.github/workflows/daily_rss_gemini.yml) です。独立した収集ワークフローは手動専用です。
 
-## 10/7の確認と記録の読み方
+`news-clock` は当日の起動依頼と公開JSONがともにないことを確認して依頼を登録します。07:45以降も当日号がなく、実行中の処理もないと確認できた場合は異常を通知します。AIニュースの配信を自動でやり直すことはありません。
+
+当日号や配信開始記録に基づく実行可否は [daily_gate.py](daily_gate.py) が判定し、送信前に [delivery_guard.py](delivery_guard.py) が開始記録を保存します。応答不明なら、同じ依頼ファイル・コミット・実行記録を確認します。開始記録がある日は、そこに記載された実行番号・試行番号のLINEログを先に調べます。
+
+## 2026-10-07の旧起動方式の記録
 
 ユーザー相談の親スレッドが接続済みGitHubの読取で、以下の一致とsuccessを確認した。この文書編集担当が本番を再実行したものではない。
 
@@ -30,7 +37,7 @@ news-clockは同日request・公開JSON・配信開始記録・実行中runを�
 - 実行: [37538737603](https://github.com/TadFuji/ai-news-bot/actions/runs/37538737603)、event=`push`、`head_sha` が上記commitと一致、conclusion=`success`。
 - commit title: `Daily request 2026-10-07 by dot`。GitHub actorは `TadFuji`。OpenAI dotへの帰属はユーザー確認済みの運用情報によるもので、actor名だけからは推定しない。
 
-request作成・run成功・当日公開JSON・LINE実着信は別々の確認。開始記録も送信成功の証明ではない。今回の文書整備では実着信を再確認していない。Cloud Runは [移行準備](../../cloud-run-migration/handoff.md) の段階で、本番移管済みではない。
+当時確認したのは起動依頼と実行結果です。LINEの実着信は確認していません。Cloud Runへの移行準備に関する当時の資料は別プロジェクトで管理しています。
 
 作業者は [AGENTS.md](../AGENTS.md) に従い毎回 [handoff.md](../handoff.md) を更新する。起動の正本はこの文書、入口判定は [daily_gate.py](daily_gate.py)、送信前記録は [delivery_guard.py](delivery_guard.py)、呼出し順は [curate_morning_brief.py](../curate_morning_brief.py)、配線は [daily_rss_gemini.yml](../.github/workflows/daily_rss_gemini.yml)。
 
@@ -40,7 +47,7 @@ Contents API の create_file で **新規ファイル1件だけ** mainへ追加�
 
 - 日次path: `automation/requests/YYYY-MM-DD.json`
 - 日次content: `{"version":1,"date":"YYYY-MM-DD","mode":"daily"}`
-- 日次commit title: `Daily request YYYY-MM-DD by dot`（運用上の表記。実装の受理判定はpath・JSON・push差分による）。
+- 日次commit title: `Daily request YYYY-MM-DD by news-clock`（運用上の表記。実装の受理判定はpath・JSON・push差分による）。
 - no-op path: `automation/tests/YYYY-MM-DD-<test_id>.json`
 - no-op content: `{"version":1,"date":"YYYY-MM-DD","mode":"noop","test_id":"<test_id>"}`
 - 日付は **Asia/Tokyo の当日**。古い日付の遅延起動は拒否。`test_id` は英小文字/数字で始まり、英小文字/数字/ハイフンのみ、1〜40文字。
@@ -55,12 +62,12 @@ no-opはcheckoutと入口検証だけ。依存導入・API生成・LINE配信・
 
 1. create_fileが返したcommit SHAと同じ `head_sha`、event=`push`、workflow=`daily_rss_gemini.yml` のrunを探す。見つからない場合は未確認。これだけでは生成/配信成功とはしない。
 2. runのstatus/conclusionとjobのstepsを見る。入口だけ成功で後続がskippedならno-op/既に生成済み。run全体の緑だけで新規成果物の完成とは判定しない。
-3. mainに当日の `docs/YYYY-MM-DD.json` があるか確認する。HNはGenerate digestとCommit results、AIはStage2と最終保存ステップの結果も見る。
+3. `main` の当日分 `docs/YYYY-MM-DD.json`、`Run Stage 2: Curate + Distribute` と `Save morning brief to main` の結果、Pagesの公開内容を確認する。
 4. AIの公開JSONはLINE実着信の証明ではない。LINEの送信結果はStage2ログで確認。LINEの送信失敗やGeminiのフォールバック時は、Web更新を試みた後にrunが失敗する。LINE送信を含むrunの全件rerunは自動で行わない。
 
 ## 同日ガードと失敗時の判断
 
-HN専用の成果物・時間窓・再生成判断は [HN側の運用README](../../Hacker-News/automation/README.md#同日ガードと失敗時の判断) を正本とする。
+Hacker Newsの復旧手順は別プロジェクトの運用READMEで管理する。
 
 AI: 当日docsの存在を従来どおり保護。非強制実行は7時前・22時以降に開始しない。LINE直前に `automation/delivery-state/YYYY-MM-DD.json`（date/state/run_id/run_attemptのみ）を **mainへpushしてから** LINE APIを呼ぶ。git操作の失敗・応答不明なら送信に進まない。開始記録だけ残る日は自動入口を赤で止める。
 

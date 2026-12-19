@@ -1,83 +1,89 @@
-# System Architecture: AI News Bot
+# AI News Bot architecture
 
-This document describes the technical design and data flow of the AI News Bot — a serverless pipeline that turns the daily flood of global AI news into a curated Japanese morning brief, running entirely on GitHub Actions.
+The [daily workflow](../.github/workflows/daily_rss_gemini.yml) runs collection, two Gemini text passes, LINE delivery and website generation in a single GitHub Actions job. GitHub Pages serves `/docs` from `main`. All issue dates use Japan Standard Time.
 
-As of 2026-12-16, news-clock checks every five minutes from 07:07 JST and normally starts the daily run around 07:10 JST. GitHub Actions performs processing. The 07:37 JST schedule is a fallback and standalone Stage 1 is manual only. Read the [operations guide](../automation/README.md) and [handoff](../handoff.md) before making changes. Follow [AGENTS.md](../AGENTS.md) to keep those records current.
+## From a request to a published issue
 
-## 🏗 Design Principles
-
-- **Separation of Concerns** — each stage (discovery, extraction, scoring, generation, distribution) is an independently testable module.
-- **Two-stage curation** — a cheap keyword pre-filter narrows hundreds of articles to a manageable set before the LLM acts as editor, keeping token cost bounded.
-- **Fail loud, degrade gracefully** — API failures fall back to pre-translated fields and raise a LINE alert + non-zero exit so failures are visible, not silent.
-
-## 🔩 Modular Components
-
-### 1. Discovery (`rss_client.py`, `config.py`)
-- Fetches **58** heterogeneous RSS/Atom feeds (US / EU / China / Japan — news sites, newsletters, and lab blogs).
-- **Concurrency:** feeds are fetched in parallel via `ThreadPoolExecutor` (implemented).
-- Normalizes XML / Atom / RSS 2.0 into a unified internal dictionary.
-
-### 2. Pre-filtering (`collect_rss_gemini.py`)
-- Time filter (last 24h) + keyword scoring against `AI_KEYWORDS` — including Chinese terms so China sources are not scored 0.
-- Narrows to the top `STAGE1_MAX_ARTICLES` (**50**) candidates before the LLM is invoked.
-
-### 3. Body extraction (`article_extractor.py`)
-- For the highest-scored candidates, fetches the full article body via `trafilatura` (a richer signal than the RSS summary), capped to keep prompt size bounded.
-
-### 4. Generation (`ai_client.py`)
-- Gemini (`gemini-4-hydrogen`) acts as a "Senior AI Trend Analyst": translates to Japanese, classifies into **7 categories** (対話型AI / 画像・動画AI / 中国AI / ビジネス活用 / リスク・規制 / 日本市場 / 研究・技術), scores 1–10, and writes a "So What?" (one-liner / why-important / action-item).
-- A response schema enforces **structured JSON output** so the downstream build is deterministic.
-
-### 5. Editorial curation & dedup (`curate_morning_brief.py`, `dedup.py`)
-- `dedup.py` collapses near-duplicate stories (Jaccard similarity over Japanese titles) so the same event reported by different outlets is bundled.
-- A 3-day rolling window removes already-delivered URLs.
-- Gemini then acts as **editor**: picks a daily theme, writes the morning comment, and selects the final **Top 10**. A source-diversity guardrail caps any single source at 3.
-
-### 6. Build & distribution (`build_pages.py`, `distribute_daily.py`, `line_notifier.py`)
-- `distribute_daily.py` sends the selected brief to LINE after the pre-send record has been saved. The weekly column uses its own LINE sender. Neither workflow posts to X.
-- The daily run passes the selected issue to `build_pages.py` for one infographic. Standalone rebuilds skip image generation. On failure, the site hides the previous image. Link previews use a separate, fixed card.
-- `build_pages.py` generates the GitHub Pages assets: per-day JSON, `latest.json`, `archive.json`, columns — plus a **daily infographic** (`generators/infographic_maker.py`), **JSON-LD** structured data, **static prerendering** (crawler-visible HTML), **`sitemap.xml`**, and an **RSS `feed.xml`**. Externally-sourced strings are sanitized (`_json_for_script`, `_safe_http_url`) to prevent XSS in the public pages.
-
-## 🗄 State
-
-Compute is near-stateless, but state is persisted in two places:
-
-- **Git** — daily JSON/HTML reports are committed back into the repository; `docs/` is the durable "data lake".
-- **SQLite** (`ai_news.db`) — an accumulated article store used by the admin / analytics tooling (`db_utils.py`, `save_to_db.py`). *(Note: the pipeline is not fully stateless — this DB is the long-term store.)*
-
-## 🔄 Data Pipeline Flow
+The external scheduler `news-clock` checks every five minutes, starting with the first check at or after 07:07 JST. It normally creates the daily request around 07:10. The backup schedule is 07:37 JST. These times describe triggers. Delivery follows processing.
 
 ```mermaid
 sequenceDiagram
-    participant GH as GitHub Actions
-    participant RSS as 58 RSS Feeds
-    participant TR as trafilatura
-    participant GM as Google Gemini
-    participant DB as docs/ (JSON data lake)
-    participant LINE as LINE Messaging API
-
-    Note over GH: Standalone Stage 1 — manual only (collect_candidates.yml)
-    GH->>RSS: Parallel fetch (ThreadPoolExecutor)
-    GH->>GH: Time filter + keyword scoring (top 50)
-    GH->>TR: Extract article bodies
-    GH->>GM: 1st pass — translate / classify / score
-    GH->>DB: candidates_*.json
-
-    Note over GH: Stage 2 — 07:07 JST (daily_rss_gemini.yml)
-    GH->>GH: Merge + 3-day dedup + Jaccard dedup
-    GH->>GM: 2nd pass — editorial Top 10
-    GH->>GH: Push pre-send record to main (delivery-state)
-    GH->>LINE: Send daily brief
-    GH->>DB: Generate day JSON + daily infographic + sitemap.xml + feed.xml
-    GH->>GH: Always save to main. Pages publishes the saved data
+    participant C as news-clock
+    participant G as GitHub main
+    participant A as Daily job
+    participant M as Gemini
+    participant L as LINE
+    participant P as Pages
+    C->>G: Add the dated request
+    G->>A: Start on request push
+    A->>G: Check the latest issue and delivery record
+    alt Already published
+        A->>A: Skip delivery
+    else Start record only
+        A->>A: Stop for review
+    else Eligible to run
+        A->>A: Collect from 63 feeds and select up to 55 items
+        A->>M: Translate, classify and score
+        M-->>A: Retain up to 35 candidates
+        A->>A: Deduplicate and compare earlier coverage
+        A->>M: Edit the morning brief
+        M-->>A: Proposed issue
+        A->>A: Check evidence and select up to 10 stories
+        A->>G: Push the delivery-start record
+        G-->>A: Confirm the push
+        A->>L: Attempt delivery
+        A->>A: Build the site and snapshot public files
+        A->>G: Save results
+        G->>P: Publish the saved web edition
+    end
 ```
 
-## 🛡️ Operational Reliability
+The diagram follows a normal request. The same [entry checks](../automation/daily_gate.py) apply to the backup schedule and an ordinary manual dispatch. The job checks out the latest `main`. It validates a push request against its original commit. Normal runs must start between 07:00 inclusive and 22:00 exclusive. The daily concurrency group serializes competing runs.
 
-- **Retry with backoff** — Gemini calls retry up to 2× with exponential backoff.
-- **Graceful fallback** — on failure, pre-translated `title_ja` / `summary_ja` are used, a LINE alert fires, and the job exits non-zero (red CI).
-- **Isolated failures** — Infographic, sitemap and feed generation are wrapped so a failure never blocks delivery.
-- **XSS hardening** — all externally-sourced strings are escaped before entering HTML, JSON-LD, or `href` attributes.
+The [standalone collector](../.github/workflows/collect_candidates.yml) is manual only. Each daily job [starts its own collector](../automation/collection_runner.py). Candidate JSON in `output/` is local to the checkout and cannot be assumed to survive between jobs.
 
----
-*Maintained alongside the codebase. See the [README](../README.md) for usage and setup.*
+## Collection and editorial decisions
+
+1. **Feed selection.** [`morning_feeds()`](../config.py) returns 63 RSS or Atom feeds by default. It combines 58 base feeds with five feeds that require [explicit AI relevance](../reader_feeds.py). A valid nonempty root `feeds.json` replaces the whole list. [The RSS client](../rss_client.py) fetches in parallel.
+2. **Candidate pool.** [The collector](../collect_rss_gemini.py) applies a 24-hour filter and scores relevance, source tier, freshness and reader context. It selects up to 55 items. [Article extraction](../article_extractor.py) attempts to retrieve text, tables and source links for the first 30. RSS summaries supply context when extraction fails.
+3. **First pass.** [The Gemini client](../ai_client.py) requests structured Japanese summaries and classifications from `gemini-4-hydrogen`. [Ranking](../reader_ranking.py) converts six 0–5 ratings to a score out of 100. The weights are reader impact 30, practical use 20, novelty 15, source reliability 15, relevance in Japan 10 and long-term impact 10. Complete ratings take precedence. Up to 35 candidates are saved per collection.
+4. **Second pass.** [The editor](../curate_morning_brief.py) removes URLs from the last three days, [groups similar headlines](../dedup.py) and compares [seven days of coverage](../news_history.py). Gemini proposes a theme, commentary and stories. Candidate URLs constrain the selection. The editor prefers at most two stories per source and may relax this when alternatives run out.
+5. **Review.** [Editorial checks](../editorial_review.py) and [service terms](../service_terms.py) compare selected claims with available excerpts. The checks cover such details as units, fees, availability and language support. They cannot establish every claim. Replacements also undergo review. With zero qualifying stories the job stops before the delivery record. Otherwise it sends up to ten.
+6. **Reader context.** [Reading guides](../reader_guide.py), [exercises and comparisons](../daily_extras.py) and [editorial perspective](../reader_perspective.py) add context. The last module can consult 30 days of local issues. Only seven days of coverage are used for the editorial prompt. [Community signals](../sister_signals.py) and [discussion links](../discussion.py) are optional.
+
+## State and delivery
+
+| Location | Purpose |
+| --- | --- |
+| `automation/requests/YYYY-MM-DD.json` | A dated trigger. Its presence alone says nothing about completion. |
+| `automation/delivery-state/YYYY-MM-DD.json` | Records the run and attempt before LINE. An unconfirmed push prevents sending. The record alone cannot prove receipt. |
+| `output/` | Intermediate candidates, private excerpts and the selected report on the runner. The public issue omits the private excerpts. |
+| `docs/YYYY-MM-DD.json` | Published issue and same-day guard. Preserve it during recovery. |
+| `docs/latest.json`, `docs/archive.json`, `docs/index.html` | Latest issue, searchable archive and prerendered homepage. The builder also updates the sitemap, RSS feed and column index. |
+| `health/` and `usage/` | Feed health and usage records when available. Neither is evidence of delivery. |
+
+[The pre-send guard](../automation/delivery_guard.py) must finish before [the daily sender](../distribute_daily.py) can call [LINE](../line_notifier.py). The sender uses a push to the configured recipient. It normally builds one Flex carousel with up to eight cards and reduces its size when needed. Construction failures and non-timeout errors can lead to a text fallback. A timeout leaves acceptance uncertain, so no text retry follows.
+
+[The site builder](../build_pages.py) runs after the LINE attempt, even if sending failed. It prepares HTML, JSON and JSON-LD using escaping and URL validation. For the matching latest report, the daily job can request an [infographic](../generators/infographic_maker.py). Standalone builds skip generation. The site hides unavailable issue images and uses a separate fixed card for link previews.
+
+The production job uses Git for durable records. The historical `ai_news.db` and [retired utilities](../_archive/) are outside the delivery path. The optional [feedback preview](../feedback_local.py) uses local SQLite, in memory by default. The public site has no voting endpoint.
+
+## Failure handling
+
+| Operation | Limit and response |
+| --- | --- |
+| Collection subprocess | Up to two attempts of 600 seconds each. A failed child can leave usable candidates. Without candidates, the parent stops. |
+| Daily Gemini text generation | Each pass allows one initial call and up to three retries, with waits of 2, 4 and 8 seconds. Defaults are two Flex attempts followed by two Standard attempts, with thinking level `LOW`. Fatal key errors stop early. The collector timeout can end the first pass sooner. |
+| Editorial fallback | If the second pass fails, the editor reviews fallback candidates. A delivered fallback issue triggers an attempted LINE alert and a nonzero exit. LINE failure also yields a nonzero exit after the website update attempt. |
+| Save after delivery | [The save helper](../automation/save_brief.py) snapshots public files and attempts to persist changes up to three times, waiting 5 and 15 seconds before retries. It checks remote history before writing. A conflict stops the rebase. Saving never calls a generator or sender. |
+| Recovery | If saving fails with a snapshot ready, the workflow attempts to upload the public files as an Actions artifact with seven-day retention. Check the actual artifact, LINE log, remote files and Pages deployment separately. |
+
+A failed job may have already sent the issue. A successful job may have skipped it. Follow the [recovery guide](../automation/README.md) before taking action. Preserve requests, start records and published issues.
+
+## Sunday column and manual X publication
+
+The [weekly workflow](../.github/workflows/weekly_column.yml) is scheduled for Sunday at 09:47 JST. [The generator](../generate_weekly_column.py) reads recent daily issues, writes the weekly column and includes [explicit follow-ups](../weekly_followup.py) from 7, 30 and 90 days ago when available. It writes Markdown and text under `docs/columns/` before attempting a LINE card. The dated Markdown file guards against duplicate generation. The weekly workflow saves its own results. A subsequent site build converts the Markdown into column JSON and updates `columns.json`.
+
+Neither workflow posts to X. An independent Mac project reads the published JSON and prepares a draft and cover for the author to post manually.
+
+[日本語 README](../README.md) · [English README](../README_EN.md) · [Operations](../automation/README.md) · [Handoff](../handoff.md)
