@@ -2,7 +2,7 @@
   "updated": "2026年12月22日",
   "theme": "AWSでClaude 5.6が提供開始",
   "morning_comment": "",
-  "has_infographic": true,
+  "has_infographic": false,
   "articles": [
     {
       "title": "AWSがClaude Opus 5.6とSonnet 5.6を提供開始",
@@ -36,19 +36,19 @@
       }
     },
     {
-      "title": "テレビ朝日、Gemini並列稼働で番組ファクトチェックの下調べを95%削減",
+      "title": "テレビ朝日、Geminiで番組の裏取りに使う一次情報の収集を短縮",
       "category": "日本市場",
-      "summary": "テレビ朝日は最大60のGeminiを並列稼働させる自社ツール「MIKIWAME」を導入し、番組ファクトチェックの下調べ時間を紙の100時間から30分へ95%削減した。正確性を担保するため人間との役割分担を設けている。",
-      "one_liner": "テレ朝、ファクトチェック下調べ95%減",
-      "why_important": "AIに最終判断を委ねず下調べの並列処理に徹することで、誤情報リスクを抑えつつ大幅な時短を実現できる。",
+      "summary": "テレビ朝日は、最大60のGeminiを並行して動かし、番組の裏取りを支援するツール「MIKIWAME」を開発した。Google Cloudの事例集によると、一次情報の収集時間を従来の約100時間から30分に短縮した。番組全体の確認時間ではない。",
+      "one_liner": "テレビ朝日、番組の裏取りに使う一次情報の収集を短縮",
+      "why_important": "出典を探す作業と、見つかった情報が正しいかを人が確かめる作業を分けた事例です。",
       "action_item": "自社の調査業務を「AIによる下調べ」と「人間による最終確認」に分解し、並列化できる工程を1つ洗い出す。",
       "source": "ITmedia ビジネスオンライン",
       "url": "https://www.itmedia.co.jp/business/articles/2612/22/news027.html",
       "follow_up_of": "",
       "evidence_level": "報道",
-      "primary_url": "",
+      "primary_url": "https://cloud.google.com/blog/ja/products/ai-machine-learning/120-case-studies-on-the-latest-generative-ai-applications-released?hl=ja",
       "tier": "lead",
-      "deep_context": "報道や番組制作のように誤りが許されない領域では、生成AIのハルシネーションが導入の最大の障壁となってきた。テレビ朝日は単一モデルに完璧を求めるのではなく、最大60のインスタンスを並列稼働させて網羅的な下調べを担わせ、最終的な真偽判定を人間が担う分業設計で壁を越えた。この構造は法務や監査など他の厳格な業務にも応用できる。",
+      "deep_context": "AIは台本などで確認すべき主張を拾い、出典の候補を探します。最終判断は人が行います。事例集が示す時間は一次情報の収集に限られ、人による確認を含む全体の所要時間は示していません。",
       "takeaway_type": "watch_point",
       "jargon_note": "",
       "unknown": "人間の確認工程に要する工数と誤り見逃し率は？"
