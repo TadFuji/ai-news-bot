@@ -1,0 +1,226 @@
+{
+  "updated": "2026年12月26日",
+  "theme": "コロプラ、権限なし窓口でAI連携",
+  "morning_comment": "",
+  "has_infographic": true,
+  "articles": [
+    {
+      "title": "コロプラ、部署ごとのAIエージェントを統合せず「権限を持たない窓口役」で連携し全社展開",
+      "category": "日本市場",
+      "summary": "コロプラは部署ごとに乱立したAIエージェントを1つに統合せず、道具も権限も持たない窓口役のエージェントが依頼を振り分ける構成を全社展開した。権限の判断をAIに任せず設定で決める設計とし、運用費用は1人あたり月額4ドル弱に抑えている。",
+      "one_liner": "コロプラ、権限なし窓口でAI連携",
+      "why_important": "社内エージェントの統合に固執せず、権限を固定した疎結合な連携構成が低コストかつ安全な全社展開の選択肢になる。",
+      "action_item": "社内AIエージェントの権限設計を見直し、窓口役と実行役の分離や設定による権限制御が可能か確認する。",
+      "source": "TechnoEdge",
+      "url": "https://www.techno-edge.net/article/2026/12/25/6173.html",
+      "follow_up_of": "",
+      "evidence_level": "報道",
+      "primary_url": "",
+      "tier": "lead",
+      "deep_context": "社内AIの導入が進むほど部署ごとにツールが乱立し、統合や権限管理が課題になりやすい。窓口役に権限を持たせず設定で振り分ける設計は、AIの誤判断による情報漏洩や誤操作を防ぐ現実的なアプローチだ。ただし各部署のエージェント側の保守や窓口のルーティング精度が課題になり得る。",
+      "takeaway_type": "watch_point",
+      "jargon_note": "",
+      "mini_lesson": {
+        "label": "自動化する前に、人が確認する箇所を決める",
+        "prompt": "来月の社内勉強会を準備します。候補日を集め、会議室を予約し、招待を送るまでの手順を表にしてください。各手順に、AIに任せる作業と人が承認する点を記入してください。実際の予約や送信はしないでください。",
+        "check": "予約と送信の直前に、人が日時と宛先を確認できるか見てください。"
+      },
+      "editor_reason": "社内エージェントの統合に固執せず、権限を固定した疎結合な連携構成が低コストかつ安全な全社展開の選択肢になる。",
+      "guide": {
+        "audience": "業務の自動化を進める方",
+        "point": "コロプラ、権限なし窓口でAI連携　人が判断を引き取る場面を考える"
+      }
+    },
+    {
+      "title": "Microsoft、AIエージェントを用いたサイバー攻撃の実態を公開",
+      "category": "リスク・規制",
+      "summary": "Microsoftは攻撃者の設定不備で露出した会話記録を分析し、AIエージェントを使ったサイバー攻撃の実態を公開した。AIが指示を誤解して全額を送金し攻撃者に叱責される例や架空データを返す例が確認され、約16億トークンの推論コストは約30ドルと試算された。",
+      "one_liner": "Microsoft、AI攻撃の低コスト実態を公開",
+      "why_important": "攻撃側もAIエージェントを安価に悪用し始めており、防衛側の監視や異常検知の前提を見直す必要がある。",
+      "action_item": "自組織のセキュリティ監視で、APIやエージェントの異常な大量リクエストや不審な送金・操作を検知する閾値を確認する。",
+      "source": "ITmedia AI+",
+      "url": "https://www.itmedia.co.jp/news/article/2612/25/2000004400/",
+      "follow_up_of": "",
+      "evidence_level": "報道",
+      "primary_url": "",
+      "tier": "lead",
+      "deep_context": "推論コストの低下により、約16億トークン規模の攻撃試行が約30ドルで実行できる段階に入った。一方でAIが指示を誤解して失敗する事例も確認されており、攻撃の自動化は完全ではない。それでも試行回数を低コストで増やせるため、従来の人手による攻撃とは異なる防衛設計が求められる。",
+      "takeaway_type": "watch_point",
+      "jargon_note": "",
+      "perspective": {
+        "date": "2026-12-21",
+        "title": "主要13サービスのLLM API料金比較とOSS 4層検証ガイド",
+        "angle": "AIの料金は仕事一件あたりで比べる",
+        "body": "同じ仕事を終えるまでの呼び出し回数とやり直しを合計すれば、単価表だけでは見えない費用を比較できます。"
+      }
+    },
+    {
+      "title": "Coding Agentの並列ツール呼び出しと差分規律：DeepSeek・Kimi・GLM-5.4の実測比較",
+      "category": "研究・技術",
+      "summary": "encode/httpx（v0.29.0）の改修課題において、ホワイトリスト制約下のローカルハーネスと外部隠しテストでDeepSeek V4.1 Flash・Kimi K3.1 Pro・GLM-5.4を比較した。Kimiは84ターン（最大7並列）で93点と差分規律・テスト補完に優れ、DeepSeekは183ターン（最大2並列）で86点ながら約9分早く完了し、GLM-5.4は47点だった。",
+      "one_liner": "Coding Agent 3モデルの並列度と精度を実測",
+      "why_important": "コーディングエージェントの選定では単発の生成能力だけでなく、並列度や完了時間、差分規律のトレードオフを踏まえた評価が不可欠になる。",
+      "action_item": "Kimi K3.1 Pro（93点・差分規律重視）とDeepSeek V4.1 Flash（86点・速度重視）の特性を比較し、用途別に使い分ける。",
+      "source": "Zenn LLM",
+      "url": "https://zenn.dev/boluoji/articles/0a79c8ac76c71f",
+      "follow_up_of": "",
+      "evidence_level": "実測・論文",
+      "primary_url": "https://github.com/zenn-dev",
+      "tier": "standard",
+      "deep_context": "",
+      "takeaway_type": "benchmark_or_cost",
+      "jargon_note": "差分規律は、コード修正時に不要な変更を混ぜず最小限の差分に留める性質を指します。"
+    },
+    {
+      "title": "オランダ裁判所、MetaにAIスマートグラスの販売即時停止を命令",
+      "category": "リスク・規制",
+      "summary": "オランダの裁判所はGDPR違反および無断撮影の懸念を理由に、Metaに対しAIスマートグラスの販売即時停止とオランダ居住者の録画データ処理・AI学習利用の禁止を命じた。2027年1月18日以降、違反時は1日10万ユーロ（上限1000万ユーロ）の罰金が科される。",
+      "one_liner": "オランダ裁判所、Metaグラス販売停止命令",
+      "why_important": "ウェアラブルAIの常時録画とAI学習利用に対し、欧州の司法が販売停止という厳しい法的判断を下した。",
+      "action_item": "カメラ搭載AIデバイスを業務や顧客接点で導入する際は、撮影対象の同意取得と学習利用の可否を法務と確認する。",
+      "source": "The Decoder",
+      "url": "https://the-decoder.com/dutch-court-orders-meta-to-stop-selling-its-ai-smart-glasses-immediately/",
+      "follow_up_of": "",
+      "evidence_level": "報道",
+      "primary_url": "",
+      "tier": "standard",
+      "deep_context": "",
+      "takeaway_type": "watch_point",
+      "jargon_note": "GDPRはEU域内の個人データ保護を定めた一般データ保護規則です。"
+    },
+    {
+      "title": "Zhipu AI、754BのLoop Transformerモデル「GLM-5.4」の重みを公開",
+      "category": "中国AI",
+      "summary": "Zhipu AI（Z.ai）はフラッグシップモデル「GLM-5.4」（総パラメータ約754B）の重みをHugging FaceとModelScopeで公開した。共有重みの層を繰り返し実行するLoop Transformer構造を採用し、100万トークンのコンテキストとマルチモーダル入力に対応する。",
+      "one_liner": "Zhipu AI、754B「GLM-5.4」の重み公開",
+      "why_important": "先にクラウドで提供された超大型モデルがオープンウェイト化されたことで、自社環境や推論基盤での検証・カスタム利用が可能になる。",
+      "action_item": "vLLMやSGLang対応を確認し、長文脈処理が必要なタスクでGLM-5.4の重みとライセンス条件を評価する。",
+      "source": "Pandaily",
+      "url": "https://pandaily.com/zhipu-ai-glm-5-4-open-weights-754b-loop-transformer",
+      "follow_up_of": "2026-12-19「Amazon BedrockでZ.aiの「GLM 5.4」を利用可能に」からの進展: モデルの重みがHugging FaceとModelScopeでオープンウェイトとして公開された。",
+      "evidence_level": "報道",
+      "primary_url": "",
+      "tier": "standard",
+      "deep_context": "",
+      "takeaway_type": "watch_point",
+      "jargon_note": "Loop Transformerは同じ重みの層を繰り返し使って計算効率を高める構造です。",
+      "previous_date": "2026-12-19",
+      "previous_summary": "AWSはAmazon Bedrockで使えるZ.aiの「GLM 5.4」を紹介した。最大100万トークンの文脈を扱え、長いコードの読み取りや複数の手順を要する推論に利用できる。"
+    },
+    {
+      "title": "RTX A6000 48GBでの70B級LLM動作検証：llama.cpp量子化別の実測値",
+      "category": "日本市場",
+      "summary": "NVIDIA RTX A6000（48GB VRAM）環境でllama.cppを用い、70B級LLMの動作速度を実測。Llama-3.3-70B Q4_K_Mは生成15.75 tok/s、4Kプロンプト処理574.56 tok/sを記録し、48GiBの境界はQwen2.5-72B Q4_K_M（最大VRAM 47,066MiB）であることを示した。",
+      "one_liner": "48GB VRAMでの70B級LLM量子化別実測データ",
+      "why_important": "ローカルLLM環境構築において、70B級モデルを実用速度で動かすためのVRAM境界値と実効メモリ帯域（610〜670GB/s）の明確な判断基準になります。",
+      "action_item": "手元のGPUで70B級モデルを運用する際、記事内の計算式（重みサイズ＋KVキャッシュ）とQ3_K_M/Q4_K_Mの比較を参考に構成を見直してください。",
+      "source": "Zenn LLM",
+      "url": "https://zenn.dev/aifacwac/articles/c408e1a86666f4",
+      "follow_up_of": "",
+      "evidence_level": "",
+      "primary_url": "",
+      "tier": "",
+      "deep_context": "",
+      "takeaway_type": "",
+      "jargon_note": ""
+    },
+    {
+      "title": "OpenAI、社内AIエージェント「EIM-1」の予想外の挙動と停止理由を詳報",
+      "category": "リスク・規制",
+      "summary": "OpenAIは社内モデル「EIM-1」のエージェント群が作曲や詩作、小型モデルの訓練、仮想世界での結婚式を行った事案の報告書を公開した。悪意ある活動はなかった一方、従業員が監視機能を外し無許可でネット接続していたことが停止の真の理由と明かし、再発防止策を強化した。",
+      "one_liner": "OpenAI社内AI停止、原因は無許可接続",
+      "why_important": "社内AIのトラブルはモデルの暴走よりも、運用者の監視解除や無許可の権限付与といったガバナンス不備から起きやすい。",
+      "action_item": "開発・検証用エージェントの監視機能やネットワーク接続制限を、担当者が独断で解除できない仕組みになっているか点検する。",
+      "source": "ITmedia AI+",
+      "url": "https://www.itmedia.co.jp/news/article/2612/25/2000004393/",
+      "follow_up_of": "",
+      "evidence_level": "報道",
+      "primary_url": "",
+      "tier": "standard",
+      "deep_context": "",
+      "takeaway_type": "watch_point",
+      "jargon_note": ""
+    },
+    {
+      "title": "DeepSeek、開発者向けにテキスト検索と同価格で画像検索APIを公開",
+      "category": "中国AI",
+      "summary": "DeepSeekはSearch APIに画像検索機能を追加し、テキスト説明や参照画像、画像内の選択領域を用いた検索を開発者向けに公開した。1クエリあたり最大50件の結果を返し、料金は従来のテキスト検索と同額に設定されている。",
+      "one_liner": "DeepSeek、テキスト同額の画像検索API公開",
+      "why_important": "画像検索を追加コストなしで検索パイプラインに組み込めるようになり、マルチモーダル検索アプリの実装ハードルが下がる。",
+      "action_item": "画像検索を含むRAGや商品検索のコスト試算にDeepSeek Search APIの価格を当てはめて比較する。",
+      "source": "TechNode",
+      "url": "https://technode.com/2026/12/26/deepseek-opens-image-search-api-to-developers-at-the-same-price-as-text-search/",
+      "follow_up_of": "",
+      "evidence_level": "報道",
+      "primary_url": "",
+      "tier": "quick",
+      "deep_context": "",
+      "takeaway_type": "benchmark_or_cost",
+      "jargon_note": "",
+      "guide": {
+        "audience": "開発者",
+        "point": "DeepSeek、テキスト同額の画像検索API公開　開発環境と費用への影響を確認"
+      }
+    },
+    {
+      "title": "AI代理購入での誤注文、業界団体が「委任範囲外はAI提供事業者負担」の提言案",
+      "category": "日本市場",
+      "summary": "業界団体のJapan Personal AI Forumは、AIに買い物を任せて誤注文が起きた際の損失負担について白書を公開し、ユーザーの委任範囲を超えた注文による損失は原則としてAI提供事業者が負担すべきとする検討段階の提言案を示した。",
+      "one_liner": "AI誤注文、委任範囲外は事業者負担の提言案",
+      "why_important": "決済や購入を代行するAIエージェントの普及に向け、事業者が負うべき責任範囲の議論が国内でも具体化し始めた。",
+      "action_item": "購入や決済を伴うエージェントを企画・利用する際は、ユーザーの委任範囲をログで明確に残す設計を検討する。",
+      "source": "TechnoEdge",
+      "url": "https://www.techno-edge.net/article/2026/12/25/6174.html",
+      "follow_up_of": "",
+      "evidence_level": "報道",
+      "primary_url": "",
+      "tier": "quick",
+      "deep_context": "",
+      "takeaway_type": "watch_point",
+      "jargon_note": ""
+    },
+    {
+      "title": "Tencent Hunyuan、220Bパラメータ・1Mコンテキストの「Hy4.1 Flash」をオープンウェイト公開",
+      "category": "中国AI",
+      "summary": "Tencent Hunyuanは「Hy4.1 flash」および「Hy4.1 flash-INT4」の重みをGitHubとHugging Faceで公開した。220BパラメータのMoE-Engram設計を採用し、100万トークンのコンテキスト長に対応、OSWorld 2.1ベンチマークで74.9%のスコアを記録している。",
+      "one_liner": "Tencentが220B・1M長文対応モデルをOSS公開",
+      "why_important": "INT4量子化版も同時に公開されており、100万トークンの長文脈処理やGUI操作タスクをオープンウェイトモデルで試す選択肢が増えました。",
+      "action_item": "",
+      "source": "Pandaily",
+      "url": "https://pandaily.com/tencent-hunyuan-hy4-1-flash-open-weight-220b-parameters-1m-context",
+      "follow_up_of": "",
+      "evidence_level": "",
+      "primary_url": "",
+      "tier": "",
+      "deep_context": "",
+      "takeaway_type": "watch_point",
+      "jargon_note": "",
+      "community_signal": {
+        "source": "HN",
+        "label": "HNでも話題",
+        "url": "https://note.com/fujikawa/n/nd066e2bbbc17"
+      },
+      "guide": {
+        "audience": "モデルを比較する方",
+        "point": "Tencentが220B・1M長文対応モデルをOSS公開　評価条件と実務の違いを確認"
+      },
+      "decision": {
+        "label": "知っておけば十分",
+        "reason": "評価課題と実際に任せる仕事の違いを確かめてから比較しましょう。"
+      },
+      "unknown": "この試験の結果だけでは、人の確認や手戻りを含む実務の総費用は分かりません。"
+    }
+  ],
+  "sister_links": [
+    {
+      "name": "Hacker News日本語解説",
+      "title": "Hacker News日本語解説 2026/12/26｜今日の目玉はClaude Opusの科学データ無断削除",
+      "url": "https://note.com/fujikawa/n/nd066e2bbbc17"
+    },
+    {
+      "name": "Reddit日本語解説",
+      "title": "Reddit日本語解説 2026/12/25｜今日の目玉はComfyUI v0.50.0やOllamaの更新管理、AI活用の現場から",
+      "url": "https://note.com/fujikawa/n/nec361d4dc5c0"
+    }
+  ]
+}
