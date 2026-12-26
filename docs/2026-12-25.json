@@ -1,21 +1,21 @@
 {
   "updated": "2026年12月25日",
-  "theme": "1M文脈対応の高速安価なGemini新モデル",
+  "theme": "既報のGemini Helium、100万トークン対応とAPI料金",
   "morning_comment": "",
-  "has_infographic": true,
+  "has_infographic": false,
   "articles": [
     {
-      "title": "Google、100万トークン対応の高速モデル「Gemini Helium」を公開",
+      "title": "【既報の補足】Gemini Heliumは100万トークン対応、API料金は入力1.50ドル・出力7.50ドル",
       "category": "対話型AI",
-      "summary": "Google DeepMindは、コーディングやサブエージェント向けの高速モデル「Gemini Helium」を公開した。100万トークンのコンテキスト長に対応し、Artificial Analysis Indexでスコア55を記録。価格は入力1.50ドル・出力7.50ドル/100万トークンに据え置かれた。",
-      "one_liner": "1M文脈対応の高速安価なGemini新モデル",
+      "summary": "Googleが12月18日に発表し、本誌12月20日号で紹介した高速モデル「Gemini Helium」の仕様を補足します。コンテキストウィンドウは100万トークン。発表時点のAPI料金は100万トークンあたり入力1.50ドル、出力7.50ドルです。Artificial Analysis Intelligence Index v5.1の55点は、推論設定を最高のxhighにした場合のスコアです。",
+      "one_liner": "ヘリウムの長文対応と発表時の料金を確認",
       "why_important": "長文コンテキストを低コストで高速に処理できるため、開発ツールやエージェントのサブタスク実行基盤として実務に組み込みやすくなります。",
       "action_item": "既存のGemini利用箇所でHeliumへの切り替えによるコストと応答速度の変化を確認してみてください。",
-      "source": "MarkTechPost",
-      "url": "https://www.marktechpost.com/2026/12/23/google-gemini-helium-release/",
+      "source": "Google",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/",
       "follow_up_of": "",
-      "evidence_level": "",
-      "primary_url": "",
+      "evidence_level": "公式発表",
+      "primary_url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/",
       "tier": "lead",
       "deep_context": "",
       "takeaway_type": "",
@@ -23,7 +23,7 @@
       "editor_reason": "長文コンテキストを低コストで高速に処理できるため、開発ツールやエージェントのサブタスク実行基盤として実務に組み込みやすくなります。",
       "guide": {
         "audience": "開発者",
-        "point": "1M文脈対応の高速安価なGemini新モデル　開発環境と費用への影響を確認"
+        "point": "100万トークン対応と発表時のAPI料金を確認"
       }
     },
     {
@@ -84,23 +84,23 @@
     {
       "title": "ChatGPTとCodex、テキスト指示からステレオ音声トラックを生成可能に",
       "category": "画像・動画AI",
-      "summary": "OpenAIのChatGPTとCodexが、動画やゲーム向けのステレオ音声トラック生成に対応した。プロンプトでタイミングや音量を指定し、効果音、環境音、インストゥルメンタル音楽、合成音声を組み合わせたレイヤー音声を作成できる。",
+      "summary": "OpenAIのChatGPTとCodexは、動画やゲーム向けに効果音、環境音、インストゥルメンタル音楽、合成音声をテキスト指示からステレオで生成できます。有料プランのウェブ・デスクトップが対象で、ChatGPTでは推論を高めたWorkを使用します。InstantやAPIには対応していません。",
       "one_liner": "ChatGPTとCodexがステレオ音声生成に対応",
-      "why_important": "動画やゲームの試作段階で、外部ツールを使わずにプロンプトだけで効果音やBGMのレイヤー構成を作成できるようになります。",
+      "why_important": "試作した動画に、効果音の鳴るタイミングや音量まで指定して加えられます。",
       "action_item": "",
-      "source": "The Decoder",
-      "url": "https://the-decoder.com/chatgpt-and-codex-now-turn-text-prompts-into-layered-stereo-audio-tracks/",
+      "source": "OpenAIヘルプセンター",
+      "url": "https://help.openai.com/en/articles/20001764-generating-sound-in-chatgpt-and-codex",
       "follow_up_of": "",
-      "evidence_level": "報道",
-      "primary_url": "",
+      "evidence_level": "公式案内",
+      "primary_url": "https://help.openai.com/en/articles/20001764-generating-sound-in-chatgpt-and-codex",
       "tier": "standard",
       "deep_context": "",
       "takeaway_type": "try_prompt",
       "jargon_note": "",
       "mini_lesson": {
-        "label": "短い動画の構成を試す",
-        "prompt": "地元のパン屋の新商品を15秒で紹介します。手元の映像だけで撮れる3カットの絵コンテを作り、各カットの秒数、構図、字幕を表にしてください。字幕は各12文字以内です。",
-        "check": "3カットの合計が15秒で、字幕はそれぞれ12文字以内に収まっていますか。"
+        "label": "短い動画用の効果音を作る",
+        "prompt": "5秒の動画に入れるステレオ音声を生成してください。全編に小さな雨音を流し、3秒のところで木のドアが閉まる音を1回だけ入れてください。セリフとBGMは不要です。",
+        "check": "実際に再生し、小さな雨音の上に、3秒付近でドアの音が1回だけ鳴るか確認しましょう。"
       }
     },
     {
