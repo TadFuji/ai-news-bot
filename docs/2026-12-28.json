@@ -1,0 +1,227 @@
+{
+  "updated": "2026年12月28日",
+  "theme": "AIエージェント費用の3倍ズレを防ぐ検算術",
+  "morning_comment": "",
+  "has_infographic": true,
+  "articles": [
+    {
+      "title": "3回呼ぶAIエージェントの月額を検算する、DeepSeek・Qwen・GLMのキャッシュ明細比較",
+      "category": "中国AI",
+      "summary": "1タスクで3回モデルを呼ぶAIエージェントのコスト見積もりで起きがちな「3倍ズレ」の検算手順と、DeepSeek・Alibaba Cloud Qwen・Z.ai GLMのキャッシュ課金明細（usageフィールド）の読み方をPythonコード付きで解説している。",
+      "one_liner": "AIエージェント費用の3倍ズレを防ぐ検算術",
+      "why_important": "複数回モデルを呼び出すエージェント開発において、課金明細の誤読による予算超過を防ぐ実務的な確認手順が得られます。",
+      "action_item": "自社のエージェント実装で、1タスクあたりの合算トークン数にcalls_per_taskを二重掛けしていないかスプレッドシートの計算式を確認する。",
+      "source": "Zenn LLM",
+      "url": "https://zenn.dev/jinhan/articles/796f97623a4110",
+      "follow_up_of": "",
+      "evidence_level": "実測・論文",
+      "primary_url": "https://github.com/zenn-dev",
+      "tier": "lead",
+      "deep_context": "AIエージェントは「差分を読む・コメントを書く・検算する」といった複数ステップでモデルを呼び出すため、単発のチャットよりもトークン消費が膨らみやすい。さらにプロバイダーごとにキャッシュヒットの照合項目が異なるため、usageフィールドの仕様を正確に把握しないと見積もりが大きく狂う。記事では合成データを用いて、損益分岐点（500トークン）の考え方と各社APIの明細照合を具体的に示している。",
+      "takeaway_type": "benchmark_or_cost",
+      "jargon_note": "usageフィールド：API利用時に返却される消費トークン数やキャッシュヒット状況などの課金明細データ。",
+      "mini_lesson": {
+        "label": "月額と従量制を比べる",
+        "prompt": "架空のプランAは月額2,000円、Bは1回30円です。月20回、60回、100回の料金を表にし、何回目からAのほうが安いか計算式も添えてください。",
+        "check": "Bは順に600円、1,800円、3,000円です。67回目からAが安くなります。"
+      },
+      "editor_reason": "複数回モデルを呼び出すエージェント開発において、課金明細の誤読による予算超過を防ぐ実務的な確認手順が得られます。",
+      "guide": {
+        "audience": "開発者",
+        "point": "AIエージェント費用の3倍ズレを防ぐ検算術　開発環境と費用への影響を確認"
+      }
+    },
+    {
+      "title": "履歴書100通に1通「AIだけが読める隠し文字」、20万件調査で実態判明",
+      "category": "リスク・規制",
+      "summary": "米ノースカロライナ大学チャペルヒル校やUCバークレーなどの研究チームが20万件の履歴書を調査し、約100通に1通の割合でAIの書類選考をだますプロンプトインジェクション（隠し文字）が含まれていたとUSENIX Security Symposium 2026で報告した。",
+      "one_liner": "",
+      "why_important": "採用や審査業務にLLMを組み込む際、入力データ自体が悪意ある指示を含み得る前提での防御設計が不可欠になります。",
+      "action_item": "書類選考や問い合わせ自動処理のパイプラインで、PDFやテキストから不可視文字・白色文字を除去する前処理が導入されているか点検する。",
+      "source": "ITmedia AI+",
+      "url": "https://www.itmedia.co.jp/news/article/2612/27/2000004423/",
+      "follow_up_of": "",
+      "evidence_level": "実測・論文",
+      "primary_url": "",
+      "tier": "lead",
+      "deep_context": "",
+      "takeaway_type": "watch_point",
+      "jargon_note": "プロンプトインジェクション：外部から入力するデータ内にAIへの隠し指示を紛れ込ませ、意図しない動作をさせる攻撃手法。",
+      "guide": {
+        "audience": "研究動向を追う方",
+        "point": "履歴書100通に1通「AIだけが読める隠し文字」、20万件…　検証された範囲を確認"
+      }
+    },
+    {
+      "title": "Google DeepMind、Geminiの暗号解読悪用を防ぐ新たな安全策を導入",
+      "category": "リスク・規制",
+      "summary": "Google DeepMindは最新のGeminiモデル（CarbonおよびNeon）に、広く使われている暗号方式の解読や安全性低下への悪用を防ぐガードレールを導入し、生成AIの禁止利用ポリシーも改定した。防衛的セキュリティ研究や耐量子暗号への移行支援は引き続き利用できる。",
+      "one_liner": "Geminiに暗号解読の悪用防止策を導入",
+      "why_important": "セキュリティ分野でのAI活用において、攻撃的な暗号解読は制限される一方、防衛的利用との線引きが明確化されました。",
+      "action_item": "セキュリティ診断や暗号移行の支援にGeminiを利用する際、改定された禁止利用ポリシーの境界線を確認しておく。",
+      "source": "DeepMind Blog",
+      "url": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/",
+      "follow_up_of": "",
+      "evidence_level": "公式発表",
+      "primary_url": "https://deepmind.google/models/gemini/",
+      "tier": "standard",
+      "deep_context": "",
+      "takeaway_type": "watch_point",
+      "jargon_note": "耐量子暗号：量子コンピュータによる解読にも耐えられるよう設計された次世代の暗号方式。",
+      "community_signal": {
+        "source": "HN",
+        "label": "HNでも話題",
+        "url": "https://note.com/fujikawa/n/nbad83c46a048"
+      },
+      "reaction": {
+        "source": "HN",
+        "url": "https://news.ycombinator.com/item?id=51075726",
+        "topic": "処理速度"
+      },
+      "guide": {
+        "audience": "情報管理の担当者",
+        "point": "Geminiに暗号解読の悪用防止策を導入　対象の範囲と発表元の説明を確認"
+      }
+    },
+    {
+      "title": "電通が約2.2万人の社内問い合わせ窓口をTeamsとAIに一本化",
+      "category": "日本市場",
+      "summary": "電通はIT・経理・法務・総務の社内問い合わせ窓口をMicrosoft Teamsに一本化し、AIが一次対応する体制へ再構築した。ITサービスデスクだけで月約3000件の問い合わせがあり、既存ツールのライセンス費と有人対応の人件費増加が課題となっていた。",
+      "one_liner": "電通が2.2万人の社内窓口をAIに一本化",
+      "why_important": "大規模組織で部門ごとに散在する問い合わせ窓口を、既存のチャット基盤とAIで統合する具体的な設計例として参考になります。",
+      "action_item": "自社の社内ヘルプデスクで月間の問い合わせ件数とツールライセンス費を棚卸しし、一次対応をAIへ寄せる対象領域を特定する。",
+      "source": "ITmedia エンタープライズ",
+      "url": "https://www.itmedia.co.jp/enterprise/articles/2612/25/news035.html",
+      "follow_up_of": "",
+      "evidence_level": "報道",
+      "primary_url": "",
+      "tier": "standard",
+      "deep_context": "",
+      "takeaway_type": "watch_point",
+      "jargon_note": ""
+    },
+    {
+      "title": "米議会にAIモデルのダウンロード時「本人確認」を義務付ける法案",
+      "category": "リスク・規制",
+      "summary": "米下院の超党派議員が、特定の外国製AIモデルや自律型エージェントを配布するHugging FaceやGitHubなどのプラットフォームに対し、利用者の個人情報収集と本人確認を義務付ける「TRACE法」を提出した。オープンソース研究の萎縮を懸念する反発も起きている。",
+      "one_liner": "AIモデル配布に本人確認を義務付ける米法案",
+      "why_important": "法案が成立した場合、オープンウェイトモデルのダウンロード手順や匿名での検証環境に制約が生じる可能性があります。",
+      "action_item": "Hugging FaceやGitHubから外部モデルを取得する業務フローについて、本人確認義務化時の影響範囲を把握しておく。",
+      "source": "Hacker News AI",
+      "url": "https://www.biometricupdate.com/202612/us-bill-would-require-identity-checks-to-download-certain-ai-models",
+      "follow_up_of": "",
+      "evidence_level": "報道",
+      "primary_url": "",
+      "tier": "standard",
+      "deep_context": "",
+      "takeaway_type": "watch_point",
+      "jargon_note": "",
+      "guide": {
+        "audience": "管理部門の方",
+        "point": "AIモデル配布に本人確認を義務付ける米法案　対象範囲と対応時期を確認"
+      }
+    },
+    {
+      "title": "DeepSeek Harness v0.4.0-rc.1公開、セッション全文検索やタスク別補助モデルに対応",
+      "category": "中国AI",
+      "summary": "DeepSeekが「DeepSeek Harness v0.4.0-rc.1」をリリースし、セッションの全文検索機能、タスクごとの補助モデル指定、マルチフォルダ・ワークスペース対応に加え、Computer Useの入力と承認フローのアップデートを実施した。",
+      "one_liner": "DeepSeek Harnessが全文検索等に対応",
+      "why_important": "タスクごとに補助モデルを使い分けられるようになり、開発支援エージェントの運用コストと精度の調整がしやすくなります。",
+      "action_item": "DeepSeek Harness v0.4.0-rc.1を導入し、軽量な補助モデルを割り当てたマルチフォルダ作業の挙動を試す。",
+      "source": "Pandaily",
+      "url": "https://pandaily.com/deepseek-harness-v0-4-0-rc-1-session-search-auxiliary-models",
+      "follow_up_of": "",
+      "evidence_level": "報道",
+      "primary_url": "",
+      "tier": "standard",
+      "deep_context": "",
+      "takeaway_type": "try_prompt",
+      "jargon_note": "Computer Use：AIが画面を認識してマウス操作やキーボード入力を自律的に行う機能。"
+    },
+    {
+      "title": "全二重対話から音声PC操作まで、2026年の音声AI主要12技術まとめ",
+      "category": "対話型AI",
+      "summary": "OpenAIのChatGPT音声・ディクテーション利用者が週2.5億人に達する中、全二重音声モデル、音声によるPC操作、バックグラウンドのエージェント委任、8MB規模の発話交代検知モデルなど2026年の音声AIを支える12の主要技術と代表ツールを解説している。",
+      "one_liner": "週2.5億人が使う音声AIの主要12技術",
+      "why_important": "発話しながら聞き取る全二重対話や音声でのPC操作など、音声インターフェースを業務やプロダクトに組み込む際の技術選定に役立ちます。",
+      "action_item": "発話交代検知などの軽量モデル（smart-turn等）の仕様を確認し、自社の音声UIでの応答遅延改善に使えるか検討する。",
+      "source": "MarkTechPost",
+      "url": "https://www.marktechpost.com/2026/12/27/top-12-voice-ai-technologies-of-2026/",
+      "follow_up_of": "",
+      "evidence_level": "報道",
+      "primary_url": "https://github.com/pipecat-ai/smart-turn",
+      "tier": "standard",
+      "deep_context": "",
+      "takeaway_type": "watch_point",
+      "jargon_note": "全二重音声モデル：人間の会話のように、相手が話している最中でも同時に聞き取りや相づち・割り込みができる音声AI。"
+    },
+    {
+      "title": "2026年ベストAIコードレビューツール比較、独立ベンチマークでCubicが総合1位",
+      "category": "ビジネス活用",
+      "summary": "MarkTechPostがMartianのCode Review Benchの2つの独立テストを用いてAIコードレビューツール9種を比較した結果、Cubicが総合1位（平均順位2.5）、GitHub Copilotが2位（4.5）、CodeRabbitが3位（6.0）となり、OSS・セルフホスト枠ではKodyが最良と評価された。",
+      "one_liner": "AIコードレビュー独立評価でCubicが1位",
+      "why_important": "ベンダー自身の宣伝スコアではなく独立テストに基づく順位が示されており、コードレビューツールの導入・乗り換え判断の材料になります。",
+      "action_item": "",
+      "source": "MarkTechPost",
+      "url": "https://www.marktechpost.com/2026/12/26/best-ai-code-review-tools/",
+      "follow_up_of": "",
+      "evidence_level": "実測・論文",
+      "primary_url": "https://github.com/kodustech/kodus-ai",
+      "tier": "standard",
+      "deep_context": "",
+      "takeaway_type": "watch_point",
+      "jargon_note": "",
+      "decision": {
+        "label": "知っておけば十分",
+        "reason": "評価課題と実際に任せる仕事の違いを確かめてから比較しましょう。"
+      },
+      "unknown": "この試験の結果だけでは、人の確認や手戻りを含む実務の総費用は分かりません。"
+    },
+    {
+      "title": "Tencent Cloud、モデル・MCP・エージェントを統合管理するAI Gatewayを世界公開",
+      "category": "中国AI",
+      "summary": "Tencent Cloudは12月23日、モデル・MCP・エージェントの各ゲートウェイとAIレジストリを統合した新版AI Gatewayをグローバル公開した。OpenAIとAnthropicのAPIプロトコル双方向変換、機密情報のマスキング、部門・ユーザー別のトークンとコスト集計を一元的に行える。",
+      "one_liner": "TencentがMCP・エージェント統合Gateway公開",
+      "why_important": "複数のLLMやMCPツールを混在させて運用する企業において、認証・コスト管理・API変換を一箇所で制御する基盤の選択肢が増えます。",
+      "action_item": "自社のエージェント基盤で、複数モデルのAPIプロトコル変換や部門別コスト集計をゲートウェイ層で一元化できるか検討してみてください。",
+      "source": "Pandaily",
+      "url": "https://pandaily.com/tencent-cloud-ai-gateway-model-mcp-agent-ai-registry",
+      "follow_up_of": "",
+      "evidence_level": "",
+      "primary_url": "",
+      "tier": "",
+      "deep_context": "",
+      "takeaway_type": "",
+      "jargon_note": ""
+    },
+    {
+      "title": "OpenAI研究者が「ニューラルネットなし・237行の純コード」でImageNet分類に成功",
+      "category": "研究・技術",
+      "summary": "OpenAIの研究エンジニア翁家翌氏は、GPT-6.3 Astraにニューラルネットや勾配降下法を禁止して生成させた237行のPythonコード（Fisherベクトルと嶺回帰）で、ImageNetのTop-1精度66.0%を達成しAlexNetを上回ったと報告した。",
+      "one_liner": "AIが生成した237行の純コードがAlexNet超え",
+      "why_important": "LLMがディープラーニングに頼らず古典的な統計手法とコード生成の組み合わせで高い性能を引き出せる可能性を示しています。",
+      "action_item": "画像処理や最適化タスクで、AIに「ニューラルネットを使わず古典的アルゴリズムで実装して」と指示してコードを生成させてみる。",
+      "source": "量子位 QbitAI",
+      "url": "https://www.qbitai.com/2026/12/519778.html",
+      "follow_up_of": "",
+      "evidence_level": "報道",
+      "primary_url": "",
+      "tier": "quick",
+      "deep_context": "",
+      "takeaway_type": "try_prompt",
+      "jargon_note": ""
+    }
+  ],
+  "sister_links": [
+    {
+      "name": "Hacker News日本語解説",
+      "title": "Hacker News日本語解説 2026/12/28｜今日の目玉は任意の枠に花柄を敷き詰める新技術",
+      "url": "https://note.com/fujikawa/n/nbad83c46a048"
+    },
+    {
+      "name": "Reddit日本語解説",
+      "title": "Reddit日本語解説 2026/12/27｜今日の目玉はComfyUIの安全性検査とAI開発ツールの比較・運用記録",
+      "url": "https://note.com/fujikawa/n/n67eefdaa7a1f"
+    }
+  ]
+}
