@@ -1,108 +1,84 @@
 {
-  "updated": "2026年12月29日",
-  "theme": "BedrockがOpenAIエージェント対応",
+  "updated": "2026年12月30日",
+  "theme": "GoogleがHelium等12月新モデル群を発表",
   "morning_comment": "",
-  "has_infographic": false,
+  "has_infographic": true,
   "articles": [
     {
-      "title": "AWS、OpenAIモデル対応の「Amazon Bedrock Managed Agents」をプレビュー公開",
-      "category": "ビジネス活用",
-      "summary": "AWSはOpenAIモデルで動くエージェントを構築できる「Amazon Bedrock Managed Agents for OpenAI」をプレビュー公開しました。Bedrockが推論とセッション状態を管理し、外部ツールは種類に応じてユーザー側の実行環境やAgentCore Gatewayで動きます。既存のIAM権限やMCPサーバーがそのまま使えるとは限りません。",
-      "one_liner": "BedrockがOpenAIエージェント対応",
-      "why_important": "エージェントの処理ループや状態管理を自前で作る手間を減らせます。導入前にAWS上の実行権限と外部ツールの接続先を確認する必要があります。",
-      "action_item": "公式ガイドで対応地域と料金、接続するツールに必要な権限を確認する。試すなら本番環境と分け、最小限の権限と架空データで行う。",
-      "source": "AWS Machine Learning",
-      "url": "https://aws.amazon.com/blogs/machine-learning/introducing-amazon-bedrock-managed-agents-for-openai-preview/",
-      "follow_up_of": "",
+      "title": "Google、12月のAI新モデル群を発表：Gemini Heliumや防衛特化Titaniumなど",
+      "category": "対話型AI",
+      "summary": "Googleは12月のアップデートとして複数の新AIモデルを発表した。Gemini Heliumは知能を維持しつつ出力トークン数を40%以上削減し、サイバーセキュリティ特化のGemini Titaniumは競合比5倍の脆弱性を検出するとしている。画像編集のNano Banana 3や音楽生成のLyria 4も公開された。",
+      "one_liner": "GoogleがHelium等12月新モデル群を発表",
+      "why_important": "出力トークン削減によるコスト低下と、防衛特化モデルの登場により、用途別のモデル選定がさらに進む。",
+      "action_item": "Google AI BlogでGemini HeliumやTitaniumの提供条件と対象ユーザーを確認する。",
+      "source": "Google AI Blog",
+      "url": "https://blog.google/innovation-and-ai/technology/ai/google-ai-updates-december-2026/",
+      "follow_up_of": "2026-12-25「Google、サイバー防衛向けAIモデル「Gemini Helium for cyber」を発表」からの進展: 12月の新モデル群全体としてHeliumの出力40%以上削減やTitaniumの発表が統合公開された。",
       "evidence_level": "公式発表",
-      "primary_url": "https://docs.aws.amazon.com/bedrock/latest/userguide/bedrock-managed-agents-openai.html",
+      "primary_url": "https://deepmind.google/blog/",
       "tier": "lead",
-      "deep_context": "プレビュー中は管理機能そのものに追加料金はありませんが、モデル推論や利用するAWSリソースには通常の料金がかかります。公式ガイドの対応地域に東京は含まれていません。呼び出し元のIAM権限、エージェントのセッション用ロール、実行環境やGatewayの権限は分けて確認します。",
-      "takeaway_type": "watch_point",
-      "jargon_note": "MCP（Model Context Protocol）は、AIアプリと外部ツールやデータを接続するための標準規格です。",
-      "editor_reason": "エージェントの処理ループや状態管理を自前で作る手間を減らせます。導入前にAWS上の実行権限と外部ツールの接続先を確認する必要があります。"
-    },
-    {
-      "title": "NII、国産LLM「LLM-jp-4.2」公開　8Bモデルで前世代33B超え",
-      "category": "日本市場",
-      "summary": "国立情報学研究所（NII）は日本語に強い国産LLM「LLM-jp-4.2」シリーズを発表し、第1弾の8Bモデル「llm-jp-4.2-8b-thinking」をApache 2.0ライセンスで公開しました。推論能力やエージェント機能を強化し、前世代33Bモデルの総合スコアを上回っています。Hugging Faceからオープンウェイトで無償利用できます。",
-      "one_liner": "国産LLM-jp-4.2が8Bで前世代超え",
-      "why_important": "商用利用可能なApache 2.0ライセンスの軽量8Bモデルで前世代33B超えの性能が出たことで、オンプレミスやローカル環境での日本語AI運用が現実的になります。",
-      "action_item": "Hugging Faceから「llm-jp-4.2-8b-thinking」の重みを取得し、社内の日本語タスクで前世代モデルや他社8Bモデルと精度を比較する。",
-      "source": "PC Watch",
-      "url": "https://pc.watch.impress.co.jp/docs/news/2168552.html",
-      "follow_up_of": "",
-      "evidence_level": "報道",
-      "primary_url": "",
-      "tier": "lead",
-      "deep_context": "国産LLMはこれまでパラメータ数を増やして性能を追う傾向がありましたが、推論コストやGPUメモリの制約から現場での導入が限られていました。NIIが8B（約86億）パラメータで前世代の33Bモデルを超える総合スコアを達成したことは、推論特化型の学習手法が小型モデルの底上げに効いていることを示しています。学習データの多くも公開されているため、日本の企業や研究機関が独自に検証・ファインチューニングしやすい点も強みです。",
-      "takeaway_type": "benchmark_or_cost",
-      "jargon_note": "オープンウェイトとは、モデルの重み（パラメータ）が公開されており、手元の環境で自由に動かせる状態を指します。"
-    },
-    {
-      "title": "AIチャットのコスト最適化手法16選、AWSがClaude Haiku 5.5で定量検証",
-      "category": "ビジネス活用",
-      "summary": "AWS Japanのエンジニアが、AIチャットの推論費用を削減する16の手法と適用条件を整理しました。約7万文字のFAQを用いたQ&Aチャットを題材に、Amazon Bedrock上のClaude Haiku 5.5で1リクエストあたりの費用を計測し、プロンプトキャッシュや構成見直しの効果を数値で示しています。",
-      "one_liner": "AWSがAIチャット費用削減16策を検証",
-      "why_important": "出力単価が入力の5倍となるモデル構造を踏まえ、感覚ではなく実測値に基づいてコスト削減策の優先順位を決められるようになります。",
-      "action_item": "現在運用中のAIチャットで、プロンプトキャッシュの適用と「そもそもLLMを呼ばない分岐」の2点から費用削減効果を試算する。",
-      "source": "Zenn LLM",
-      "url": "https://zenn.dev/aws_japan/articles/ai-chat-cost-optimization",
-      "follow_up_of": "",
-      "evidence_level": "実測・論文",
-      "primary_url": "",
-      "tier": "standard",
-      "deep_context": "",
-      "takeaway_type": "benchmark_or_cost",
-      "jargon_note": "プロンプトキャッシュは、毎回送る長い指示文や資料を一時保存して再利用することで、入力トークンの課金を抑える仕組みです。"
-    },
-    {
-      "title": "Anthropic、「Claude 3D Builds」β版公開　自然言語で3D設計から動作検証まで",
-      "category": "画像・動画AI",
-      "summary": "Anthropicは12月21日、対話で3Dモデルを生成・編集する「Claude 3D Builds」のβ版を有料プラン（Pro、Max、Ultra）向けに公開しました。物理シミュレーションや強度の概算、3Dプリンター向けの書き出しができます。強度試験は部品単位の推定で、継ぎ目・転倒・急な衝撃は評価しません。",
-      "one_liner": "Claude 3D Buildsが対話で3D設計対応",
-      "why_important": "CADに不慣れな人でも、形や寸法を早い段階で確かめられます。ただし、シミュレーションに合格しても実物の安全性は保証されません。",
-      "action_item": "「机に置く小さな仕切りトレーを作って」とClaudeに頼み、寸法と分解表示を確認する。",
-      "source": "MONOist",
-      "url": "https://monoist.itmedia.co.jp/mn/articles/2612/28/news031.html",
-      "follow_up_of": "",
-      "evidence_level": "報道",
-      "primary_url": "https://support.claude.com/en/articles/19151300-get-started-with-claude-3d-builds",
-      "tier": "standard",
-      "deep_context": "",
-      "takeaway_type": "try_prompt",
-      "jargon_note": ""
-    },
-    {
-      "title": "国産LLM「LLM-jp-4.2 8B」をllama.cppで検証、速度3倍も思考上限エラーに注意",
-      "category": "日本市場",
-      "summary": "公開された国産LLM「LLM-jp-4.2 8B」の公式GGUF版（5.5GB）をRTX 4090上のllama.cppで動かした検証結果が公開されました。生成速度は138〜150 tok/sとMuse Glimmer 1.5 30B（約46 tok/s）の約3倍ですが、--reasoning-budgetで思考を止めるとHTTP 500エラーになる挙動や、忠実な要約より論理推論に向く特性が報告されています。",
-      "one_liner": "LLM-jp-4.2 8B実測で速度3倍と注意点",
-      "why_important": "ローカル環境での導入前に、推論速度の優位性だけでなく「思考上限エラー」や「要約・例外分類への不向き」といった実務上の落とし穴を把握できます。",
-      "action_item": "llama.cppで試す際は--reasoning-budgetでの強制停止を避け、論理推論タスクに絞って動作検証を行う。",
-      "source": "Zenn LLM",
-      "url": "https://zenn.dev/yellowback/articles/llm-jp-4-2-8b-llamacpp",
-      "follow_up_of": "",
-      "evidence_level": "実測・論文",
-      "primary_url": "https://huggingface.co/llm-jp/llm-jp-4.2-8b-thinking-GGUF",
-      "tier": "standard",
       "deep_context": "",
       "takeaway_type": "watch_point",
-      "jargon_note": "GGUFは、ローカル環境でLLMを効率よく動かすための標準的なファイル形式です。",
+      "jargon_note": "",
+      "previous_date": "2026-12-25",
+      "previous_summary": "Googleは複数のサブエージェントを並列協調させるサイバー防衛特化モデル「Gemini Helium for cyber」を発表した。CWE-Bench v2において、より大規模なNeonモデルとほぼ同等の脆弱性パッチ性能を半分のコストで達成したとしている。アクセスは一部ユーザーに限定される。",
+      "editor_reason": "Googleの最新モデル群の発表であり、出力コスト削減と防衛特化の両面で開発者の選定基準に直結するため。",
       "guide": {
-        "audience": "手元のPCで動かす方",
-        "point": "LLM-jp-4.2 8B実測で速度3倍と注意点　必要な機材と実測条件を確認"
+        "audience": "コンテンツ制作者",
+        "point": "GoogleがHelium等12月新モデル群を発表　制作工程のどこに取り入れられるか"
+      },
+      "unknown": "調査の対象と測定項目を確認しましょう。数字の差だけでは原因を特定できません。",
+      "perspective": {
+        "date": "2026-12-16",
+        "title": "OpenAIの企業調査、利用者1人あたりの出力トークン数に8.1倍の差",
+        "angle": "AIを使った量と仕事の成果をどう測るか",
+        "body": "同じ仕事を終えるまでの時間と差し戻し回数を、利用量と並べてみましょう。文章の量が増えたときに、読み直す負担がどう変わったかも追えます。"
       }
     },
     {
-      "title": "Google、2027年1月から広告管理プラットフォームへのAIエージェントの無断アクセスを禁止",
+      "title": "Anthropic、Claude Desktopの秘密デバイススキャン機能「Umber Finch」を謝罪し削除",
       "category": "リスク・規制",
-      "summary": "Googleは2027年1月から、Google Ad ManagerやDisplay & Video 360などの広告管理プラットフォームにおいて、明示的な許可のないAIエージェントや自律型ブラウザによるアクセスを禁止すると発表しました。なおGoogle Ads自体は対象外で、公式API経由での連携は引き続き認められます。",
-      "one_liner": "Googleが広告PFへのAI無断操作を禁止",
-      "why_important": "ブラウザ操作型のAIエージェントで広告管理画面を自動化する運用は規約違反となるため、公式API経由の連携へ切り替える必要があります。",
-      "action_item": "自社の広告運用で自律型ブラウザや非公式エージェントを使っていないか棚卸しし、公式APIへの移行計画を立てる。",
+      "summary": "AnthropicはClaude Desktopアプリに無断で組み込まれていたテスト用モジュール「Umber Finch」を削除し謝罪した。不正利用対策のテストとして個人アカウントの10%未満でシステム情報を収集していたが、ユーザーから批判が殺到していた。",
+      "one_liner": "Claude Desktopが秘密スキャン機能を謝罪削除",
+      "why_important": "利便性の高いデスクトップ常駐型AIアプリであっても、端末情報の収集範囲を監視・確認する必要性を改めて突きつけている。",
+      "action_item": "",
       "source": "The Decoder",
-      "url": "https://the-decoder.com/google-will-ban-ai-agents-from-accessing-its-ad-platforms-starting-in-january-2027/",
+      "url": "https://the-decoder.com/anthropic-apologizes-for-secretly-collecting-claude-users-device-data-and-says-its-deleting-it/",
+      "follow_up_of": "",
+      "evidence_level": "報道",
+      "primary_url": "",
+      "tier": "standard",
+      "deep_context": "",
+      "takeaway_type": "watch_point",
+      "jargon_note": "",
+      "service": "Claude Desktop",
+      "access": {
+        "日本": "未確認",
+        "言語": "未確認",
+        "料金": "未確認",
+        "端末": "未確認",
+        "対象": "未確認",
+        "提供時期": "未確認"
+      },
+      "guide": {
+        "audience": "個人でAIを使う方",
+        "point": "Claude Desktopが秘密スキャン機能を謝罪削除　端末と提供対象を確認"
+      },
+      "decision": {
+        "label": "続報を待つ",
+        "reason": "日本での提供状況、時期、料金のうち未確認の条件があります。"
+      },
+      "unknown": "掲載時点の資料で確認できない項目は「日本・言語・料金・端末・対象・提供時期」です。"
+    },
+    {
+      "title": "GoogleのGemini 4 HydrogenとCarbonのコードがハッキングで流出",
+      "category": "リスク・規制",
+      "summary": "Googleは従業員の認証情報を悪用した不正アクセスにより、最新AIモデル「Gemini 4 Hydrogen」と「Gemini 4 Carbon」のソフトウェアコードが盗まれたと発表した。シリコンバレーの大手AI企業でモデルコードの盗難が公表されたのは初の事例となる。",
+      "one_liner": "Gemini 4のモデルコードが認証悪用で流出",
+      "why_important": "どれほど高度なAIモデルを開発していても、従業員の認証情報管理が突破口になるというセキュリティ上の教訓を示している。",
+      "action_item": "",
+      "source": "SCMP Technology",
+      "url": "https://www.scmp.com/news/world/united-states-canada/article/3379731/google-says-hacker-stole-code-two-gemini-ai-models-data-breach",
       "follow_up_of": "",
       "evidence_level": "報道",
       "primary_url": "",
@@ -111,19 +87,108 @@
       "takeaway_type": "watch_point",
       "jargon_note": "",
       "guide": {
-        "audience": "業務の自動化を進める方",
-        "point": "Googleが広告PFへのAI無断操作を禁止　人が判断を引き取る場面を考える"
-      }
+        "audience": "情報管理の担当者",
+        "point": "Gemini 4のモデルコードが認証悪用で流出　対象の範囲と発表元の説明を確認"
+      },
+      "decision": {
+        "label": "注意が必要",
+        "reason": "対象の製品や契約と、発表元が案内する対応を照らし合わせましょう。"
+      },
+      "unknown": "盗まれたコードにモデルの重みや顧客データが含まれていたか？"
     },
     {
-      "title": "Mistral AI、一部のVibeクラウド環境への不正アクセスを公表",
+      "title": "Moonshot AI、「Kimi K3.2 Flash」APIを公開：出力100万トークン1.20ドル",
+      "category": "中国AI",
+      "summary": "中国Moonshot AIは、高速モデル「Kimi K3.2 Flash」のAPI提供を開始した。料金は入力が100万トークンあたり0.30ドル、出力が1.20ドル、キャッシュ済み入力が0.006ドルに設定されている。",
+      "one_liner": "Kimi K3.2 FlashのAPIが出力1.20ドルで公開",
+      "why_important": "キャッシュ済み入力の単価が極めて低く、同じコンテキストを繰り返し参照するエージェント用途でのコスト比較対象になる。",
+      "action_item": "",
+      "source": "TechNode",
+      "url": "https://technode.com/2026/12/29/moonshot-ai-opens-kimi-k3-2-flash-api-with-output-pricing-of-1-20-per-million-tokens/",
+      "follow_up_of": "",
+      "evidence_level": "報道",
+      "primary_url": "",
+      "tier": "standard",
+      "deep_context": "",
+      "takeaway_type": "watch_point",
+      "jargon_note": "",
+      "service": "Kimi K3.2 Flash",
+      "access": {
+        "日本": "未確認",
+        "言語": "未確認",
+        "料金": "未確認",
+        "端末": "未確認",
+        "対象": "未確認",
+        "提供時期": "未確認"
+      },
+      "mini_lesson": {
+        "label": "月額と従量制を比べる",
+        "prompt": "架空のプランAは月額2,000円、Bは1回30円です。月20回、60回、100回の料金を表にし、何回目からAのほうが安いか計算式も添えてください。",
+        "check": "Bは順に600円、1,800円、3,000円です。67回目からAが安くなります。"
+      },
+      "decision": {
+        "label": "続報を待つ",
+        "reason": "日本での提供状況、時期、料金のうち未確認の条件があります。"
+      },
+      "unknown": "掲載時点の資料で確認できない項目は「日本・言語・料金・端末・対象・提供時期」です。"
+    },
+    {
+      "title": "無料AI枠の可用性実測：Geminiは37回中29回が429制限エラーで返らず",
+      "category": "対話型AI",
+      "summary": "無料API枠のGemini（gemini-3.5-flash）とGroq（gpt-oss-120b）に同一課題10件を計74回呼び出して比較した実測記録。回答が返った分の正答率は両者ともほぼ100%だったが、Geminiは37回中29回がHTTP 429エラーで失敗し、可用性（89%対22%）で差がついた。",
+      "one_liner": "",
+      "why_important": "モデルの賢さだけでなく、レート制限による可用性の違いが開発時のストレスや自動化パイプラインの安定性を左右することがわかる。",
+      "action_item": "無料API枠を自動化に使う際は、HTTP 429エラーを前提としたリトライ処理やフォールバック先を実装する。",
+      "source": "Zenn LLM",
+      "url": "https://zenn.dev/shiikiroku/articles/3c7d28950a4443",
+      "follow_up_of": "",
+      "evidence_level": "実測・論文",
+      "primary_url": "https://github.com/zenn-dev",
+      "tier": "standard",
+      "deep_context": "",
+      "takeaway_type": "benchmark_or_cost",
+      "jargon_note": "HTTP 429エラー: 短時間にリクエストを送りすぎた際にサーバーが返す「リクエスト過多（レート制限）」のエラー。"
+    },
+    {
+      "title": "iPhoneのSiri AIはなぜ微妙なのか：日本で急成長するMeta「Muse」が突いた弱点",
+      "category": "日本市場",
+      "summary": "2026年10月に日本で提供開始されたMetaの個人向けAIエージェント「Muse」がアプリストアで上位に入っている。Gmailやカレンダーと連携して自律動作する利便性と親しみやすいキャラクター性が支持され、OS標準のSiri AIなどが伸び悩む背景を分析している。",
+      "one_liner": "日本でMeta「Muse」急成長、標準AIの弱点突く",
+      "why_important": "機能面だけでなく、外部サービス連携の手軽さと親しみやすいUI設計が日本の個人ユーザーへの普及を左右することが読み取れる。",
+      "action_item": "",
+      "source": "PC Watch",
+      "url": "https://pc.watch.impress.co.jp/docs/topic/feature/2168735.html",
+      "follow_up_of": "",
+      "evidence_level": "報道",
+      "primary_url": "",
+      "tier": "standard",
+      "deep_context": "",
+      "takeaway_type": "watch_point",
+      "jargon_note": "",
+      "service": "Muse",
+      "access": {
+        "日本": "対象地域に含む",
+        "言語": "未確認",
+        "料金": "未確認",
+        "端末": "未確認",
+        "対象": "未確認",
+        "提供時期": "未確認"
+      },
+      "decision": {
+        "label": "続報を待つ",
+        "reason": "日本での提供状況、時期、料金のうち未確認の条件があります。"
+      },
+      "unknown": "掲載時点の資料で確認できない項目は「言語・料金・端末・対象・提供時期」です。"
+    },
+    {
+      "title": "Sony、PlayStationのプライバシーポリシーをAI学習向けに更新（オプトアウト不可）",
       "category": "リスク・規制",
-      "summary": "Mistral AIの顧客通知によると、11月3〜4日に作られ、侵入時に動いていた一部のVibeクラウド環境が対象です。同社は影響を受けた顧客への通知を12月24日から開始しました。どのデータが実際に持ち出されたかは確認されていません。",
-      "one_liner": "Mistralの一部Vibeクラウド環境に不正アクセス",
-      "why_important": "対象環境に保管していた認証情報は、不正に使われるおそれがあります。Vibe利用者全員に鍵の交換を求めたわけではありません。",
-      "action_item": "対象との通知を受けた場合は、その環境に置いた可能性のあるAPIキーや認証情報を発行元で無効化・再発行し、不審な利用がないか確認する。",
+      "summary": "ソニー・インタラクティブエンタテインメントはPlayStationのプライバシーポリシーを改定し、プレイヤーの個人情報をAIや機械学習モデルの学習に利用可能とした。2026年9月末に発効していたが通知は12月下旬に行われ、オプトアウト手段は明記されていない。",
+      "one_liner": "SonyがPS規約をAI学習向けに改定、拒否不可",
+      "why_important": "日常的に利用するコンシューマー機器のデータが事後通知でAI学習に組み込まれる事例として、各サービスの規約確認の重要性を示している。",
+      "action_item": "",
       "source": "Hacker News AI",
-      "url": "https://www.bleepingcomputer.com/news/security/mistral-ai-urges-vibe-sandbox-users-to-rotate-creds-after-breach/",
+      "url": "https://www.notebookcheck.net/New-PlayStation-Privacy-Policy-lets-Sony-train-AI-on-personal-data-with-no-opt-out.1488073.0.html",
       "follow_up_of": "",
       "evidence_level": "報道",
       "primary_url": "",
@@ -134,89 +199,95 @@
       "community_signal": {
         "source": "HN",
         "label": "HNでも話題",
-        "url": "https://note.com/fujikawa/n/n036efd0a1dea"
+        "url": "https://note.com/fujikawa/n/n7c1c9b00e542"
       },
+      "service": "PlayStation",
+      "access": {
+        "日本": "未確認",
+        "言語": "未確認",
+        "料金": "未確認",
+        "端末": "未確認",
+        "対象": "未確認",
+        "提供時期": "未確認"
+      },
+      "reaction": {
+        "source": "HN",
+        "url": "https://news.ycombinator.com/item?id=51102704",
+        "topic": "費用"
+      },
+      "decision": {
+        "label": "続報を待つ",
+        "reason": "日本での提供状況、時期、料金のうち未確認の条件があります。"
+      },
+      "unknown": "掲載時点の資料で確認できない項目は「日本・言語・料金・端末・対象・提供時期」です。"
+    },
+    {
+      "title": "Microsoftの実験：AIコーディングエージェントは「上司なし」の方が安く高性能",
+      "category": "研究・技術",
+      "summary": "Microsoftの研究チームが、中央の監督エージェント（上司）を置かずにAIエージェント同士が自律的に仲間を募って協調する手法「SMAT」を検証した。階層型管理を廃することで、コーディングタスクの成功率向上とコスト削減を同時に達成できると報告している。",
+      "one_liner": "上司なしAIエージェントが低コスト高性能",
+      "why_important": "マルチエージェントシステムを設計する際、複雑なオーケストレーターを置く従来の発想を見直す材料になります。",
+      "action_item": "現在構築中のマルチエージェント構成で、階層管理を減らした自律協調パターンの適用余地を検討してください。",
+      "source": "The Decoder",
+      "url": "https://the-decoder.com/ai-coding-agents-work-better-and-cheaper-when-you-fire-their-boss-microsoft-tests-suggest/",
+      "follow_up_of": "",
+      "evidence_level": "",
+      "primary_url": "",
+      "tier": "",
+      "deep_context": "",
+      "takeaway_type": "",
+      "jargon_note": "",
       "guide": {
-        "audience": "情報管理の担当者",
-        "point": "対象通知の有無と、該当環境に置いた認証情報を確認"
+        "audience": "開発者",
+        "point": "上司なしAIエージェントが低コスト高性能　開発環境と費用への影響を確認"
       }
     },
     {
-      "title": "曖昧なプロンプトがAIコーディングエージェントの性能を阻害、新ベンチマークで判明",
-      "category": "研究・技術",
-      "summary": "12月21日にarXivで公開された「Senior SWE-bench」の研究では、30課題・5モデルを対象に、問題の診断や機能設計の助言を追加する効果を比較しました。機能が要件どおりに動くかのスコアは平均24.6ポイント、論文独自のコード品質指標（Taste）は平均2.3ポイント上がりました。",
-      "one_liner": "曖昧な指示はAIコーディング性能を低下",
-      "why_important": "何を調べ、どんな設計を目指すかを伝えると、要求どおりに動く実装に近づく場合があります。品質の改善幅は小さく、別の課題でも同じ効果が出るとは限りません。",
-      "action_item": "",
-      "source": "The Decoder",
-      "url": "https://the-decoder.com/vague-prompts-are-holding-your-ai-coding-agent-back-new-benchmark-shows/",
+      "title": "AWS：AIエンジニアが去った後に組織へ知見を蓄積する「Reuse Layer」の構築法",
+      "category": "ビジネス活用",
+      "summary": "AWSは、顧客先でAIシステムを構築するエンジニアが離任した後に知見が失われ、毎回認証やAPI層などから作り直す問題を指摘。23個のOSS構成要素カタログと、意図ベースで再利用資産を検索・活用できる「Reuse Layer」のアーキテクチャを解説している。",
+      "one_liner": "AWS、AI開発の属人化防ぐReuse Layer解説",
+      "why_important": "PoCから本番運用へ進む際、認証やセキュリティレビューを毎回やり直さないための共通基盤づくりの参考になる。",
+      "action_item": "GitHubのfullstack-solution-template-for-agentcoreを確認し、自社のAI案件で共通化できる認証・API層を洗い出す。",
+      "source": "AWS Machine Learning",
+      "url": "https://aws.amazon.com/blogs/machine-learning/reuse-layer-what-compounds-when-ai-engineers-leave-the-room/",
       "follow_up_of": "",
-      "evidence_level": "実測・論文",
-      "primary_url": "https://arxiv.org/html/2612.35119v1",
+      "evidence_level": "公式発表",
+      "primary_url": "https://github.com/awslabs/fullstack-solution-template-for-agentcore",
       "tier": "standard",
-      "deep_context": "",
-      "takeaway_type": "watch_point",
-      "jargon_note": "",
-      "mini_lesson": {
-        "label": "コードを書く前にテストを考える",
-        "prompt": "会員は税込3,000円以上で送料無料、一般客は税込5,000円以上で無料です。各条件の境界で誤りを見つけるテストを入力と期待結果の表にしてください。仕様にない点は最後に質問としてまとめてください。",
-        "check": "会員は2,999円と3,000円、一般客は4,999円と5,000円で送料の扱いが変わりますか。"
-      },
-      "guide": {
-        "audience": "開発者",
-        "point": "曖昧な指示はAIコーディング性能を低下　開発環境と費用への影響を確認"
-      },
-      "decision": {
-        "label": "知っておけば十分",
-        "reason": "評価課題と実際に任せる仕事の違いを確かめてから比較しましょう。"
-      },
-      "unknown": "この試験の結果だけでは、人の確認や手戻りを含む実務の総費用は分かりません。"
-    },
-    {
-      "title": "2026年7月改定版の「MCP」解説　ステートレス化とトークン消費・セキュリティの注意点",
-      "category": "研究・技術",
-      "summary": "AIアプリと外部ツールを接続する標準規格MCP（Model Context Protocol）の最新仕様（2026-07-28版）の解説記事が公開されました。同改定でセッションや初期ハンドシェイクが廃止され完全ステートレス化された点や、ツール定義がトークンを消費するため必要なツールのみ読み込むべき点、権限管理は開発者側の責任である点が整理されています。",
-      "one_liner": "MCP最新仕様は完全ステートレス化へ",
-      "why_important": "古い解説記事のまま実装すると現行仕様と噛み合わないため、ステートレス前提の設計とツール定義のトークン削減を徹底する必要があります。",
-      "action_item": "利用中のMCPサーバー設定を見直し、使っていないツール定義の読み込みを外して入力トークン消費を抑える。",
-      "source": "MarkTechPost",
-      "url": "https://www.marktechpost.com/2026/12/28/what-is-mcp/",
-      "follow_up_of": "",
-      "evidence_level": "報道",
-      "primary_url": "https://www.anthropic.com/news/model-context-protocol",
-      "tier": "standard",
-      "deep_context": "",
-      "takeaway_type": "watch_point",
-      "jargon_note": "ステートレスとは、サーバー側が過去の通信状態を保持せず、リクエストごとに完結して処理する設計のことです。"
-    },
-    {
-      "title": "中国テック大手4社、独立型AIエージェントプラットフォームを相次ぎ縮小・終了",
-      "category": "中国AI",
-      "summary": "Baidu、Tencent、Alibaba、ByteDanceの中国大手4社が、独立型のAIエージェントプラットフォームを相次ぎ終了または統合しています。BaiduのAgentBuilderは12月31日に停止し、TencentのQClawも12月24日に終了しました。第1世代の独立型プラットフォームが収益化できず、オフィスソフトやクラウド製品への組み込みへ転換しています。",
-      "one_liner": "中国大手4社が独立型エージェントPF縮小",
-      "why_important": "汎用的なエージェント作成基盤単体ではマネタイズが難しく、既存の業務アプリやクラウド基盤への組み込みが主流になる市場の変化を示しています。",
-      "action_item": "エージェント導入時は独立型ツールの単体契約を避け、既存のオフィスソフトやクラウド基盤に統合された機能から優先して評価する。",
-      "source": "Pandaily",
-      "url": "https://pandaily.com/baidu-tencent-alibaba-bytedance-pull-back-standalone-ai-agent-platforms",
-      "follow_up_of": "",
-      "evidence_level": "報道",
-      "primary_url": "",
-      "tier": "quick",
       "deep_context": "",
       "takeaway_type": "watch_point",
       "jargon_note": ""
+    },
+    {
+      "title": "LLMのツール利用失敗を診断：形式が正しくても「引数の値」の誤りが83%を占める",
+      "category": "研究・技術",
+      "summary": "25のLLMを対象にツール呼び出しの失敗原因を分析した研究。スキーマ強制により形式エラーはほぼ解消するものの、残る失敗の83%は「引数の値が間違っている」ことが原因だった。Llama-3.1-8Bでの検証では、アクティベーション操作でも値の誤りは改善しなかった。",
+      "one_liner": "LLMツール失敗の83%は「引数の値」の誤り",
+      "why_important": "JSONスキーマを強制してもエージェントの誤動作は防げないため、実行前の値バリデーションや確認ステップの設計が不可欠になる。",
+      "action_item": "ツール呼び出しを実装する際、形式チェックだけでなく引数の値の範囲や整合性を検証するバリデーション層を追加する。",
+      "source": "ArXiv AI",
+      "url": "https://arxiv.org/abs/2612.41743",
+      "follow_up_of": "",
+      "evidence_level": "実測・論文",
+      "primary_url": "https://arxiv.org/abs/2612.41743v1",
+      "tier": "quick",
+      "deep_context": "",
+      "takeaway_type": "watch_point",
+      "jargon_note": "スキーマ強制: LLMの出力を決められたJSON形式などに厳密に従わせる技術。",
+      "unknown": "引数の値の誤りをプロンプトや再試行でどこまで減らせるか？"
     }
   ],
   "sister_links": [
     {
       "name": "Hacker News日本語解説",
-      "title": "Hacker News日本語解説 2026/12/29｜今日の目玉はClaudeアプリにトロイの木馬が発覚",
-      "url": "https://note.com/fujikawa/n/n036efd0a1dea"
+      "title": "Hacker News日本語解説 2026/12/30｜今日の目玉はHNで1302ptのテスト環境流出",
+      "url": "https://note.com/fujikawa/n/n7c1c9b00e542"
     },
     {
       "name": "Reddit日本語解説",
-      "title": "Reddit日本語解説 2026/12/28｜今日の目玉はAI短編動画の制作工夫とComfyUI安定運用、Gemini利用制限の話題",
-      "url": "https://note.com/fujikawa/n/n7ac0f6da6143"
+      "title": "Reddit日本語解説 2026/12/29｜今日の目玉は画面割れスマホ2台で35Bモデル動作、3Dや数学の難問挑戦も",
+      "url": "https://note.com/fujikawa/n/n776dda0a69c3"
     }
   ]
 }
