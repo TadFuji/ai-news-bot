@@ -1,57 +1,26 @@
 {
-  "updated": "2026年12月30日",
-  "theme": "GoogleがHelium等12月新モデル群を発表",
+  "updated": "2026年12月31日",
+  "theme": "Opus 5.6でZDR契約でも30日保存へ",
   "morning_comment": "",
   "has_infographic": true,
   "articles": [
     {
-      "title": "Google、12月のAI新モデル群を発表：Gemini Heliumや防衛特化Titaniumなど",
-      "category": "対話型AI",
-      "summary": "Googleは12月のアップデートとして複数の新AIモデルを発表した。Gemini Heliumは知能を維持しつつ出力トークン数を40%以上削減し、サイバーセキュリティ特化のGemini Titaniumは競合比5倍の脆弱性を検出するとしている。画像編集のNano Banana 3や音楽生成のLyria 4も公開された。",
-      "one_liner": "GoogleがHelium等12月新モデル群を発表",
-      "why_important": "出力トークン削減によるコスト低下と、防衛特化モデルの登場により、用途別のモデル選定がさらに進む。",
-      "action_item": "Google AI BlogでGemini HeliumやTitaniumの提供条件と対象ユーザーを確認する。",
-      "source": "Google AI Blog",
-      "url": "https://blog.google/innovation-and-ai/technology/ai/google-ai-updates-december-2026/",
-      "follow_up_of": "2026-12-25「Google、サイバー防衛向けAIモデル「Gemini Helium for cyber」を発表」からの進展: 12月の新モデル群全体としてHeliumの出力40%以上削減やTitaniumの発表が統合公開された。",
-      "evidence_level": "公式発表",
-      "primary_url": "https://deepmind.google/blog/",
-      "tier": "lead",
-      "deep_context": "",
-      "takeaway_type": "watch_point",
-      "jargon_note": "",
-      "previous_date": "2026-12-25",
-      "previous_summary": "Googleは複数のサブエージェントを並列協調させるサイバー防衛特化モデル「Gemini Helium for cyber」を発表した。CWE-Bench v2において、より大規模なNeonモデルとほぼ同等の脆弱性パッチ性能を半分のコストで達成したとしている。アクセスは一部ユーザーに限定される。",
-      "editor_reason": "Googleの最新モデル群の発表であり、出力コスト削減と防衛特化の両面で開発者の選定基準に直結するため。",
-      "guide": {
-        "audience": "コンテンツ制作者",
-        "point": "GoogleがHelium等12月新モデル群を発表　制作工程のどこに取り入れられるか"
-      },
-      "unknown": "調査の対象と測定項目を確認しましょう。数字の差だけでは原因を特定できません。",
-      "perspective": {
-        "date": "2026-12-16",
-        "title": "OpenAIの企業調査、利用者1人あたりの出力トークン数に8.1倍の差",
-        "angle": "AIを使った量と仕事の成果をどう測るか",
-        "body": "同じ仕事を終えるまでの時間と差し戻し回数を、利用量と並べてみましょう。文章の量が増えたときに、読み直す負担がどう変わったかも追えます。"
-      }
-    },
-    {
-      "title": "Anthropic、Claude Desktopの秘密デバイススキャン機能「Umber Finch」を謝罪し削除",
+      "title": "Anthropic、Claude Opus 5.6で企業のゼロデータ保持（ZDR）を制限",
       "category": "リスク・規制",
-      "summary": "AnthropicはClaude Desktopアプリに無断で組み込まれていたテスト用モジュール「Umber Finch」を削除し謝罪した。不正利用対策のテストとして個人アカウントの10%未満でシステム情報を収集していたが、ユーザーから批判が殺到していた。",
-      "one_liner": "Claude Desktopが秘密スキャン機能を謝罪削除",
-      "why_important": "利便性の高いデスクトップ常駐型AIアプリであっても、端末情報の収集範囲を監視・確認する必要性を改めて突きつけている。",
+      "summary": "AnthropicはClaude Opus 5.6において、ゼロデータ保持（ZDR）契約を結ぶ企業に対しても、プロンプトと応答をデフォルトで30日間保存する方針に変更した。標的型ジェイルブレイクや国家支援のスパイ活動、データ恐喝への対策が理由とされる。",
+      "one_liner": "Opus 5.6でZDR契約でも30日保存へ",
+      "why_important": "機密データを扱う企業は、ZDR契約があっても30日間データが保持される前提で社内規定や利用モデルを見直す必要がある。",
       "action_item": "",
       "source": "The Decoder",
-      "url": "https://the-decoder.com/anthropic-apologizes-for-secretly-collecting-claude-users-device-data-and-says-its-deleting-it/",
+      "url": "https://the-decoder.com/anthropic-limits-zero-data-retention-for-businesses-using-claude-opus-5-6/",
       "follow_up_of": "",
       "evidence_level": "報道",
       "primary_url": "",
-      "tier": "standard",
-      "deep_context": "",
+      "tier": "lead",
+      "deep_context": "これまで企業のAI導入では、入力データを保存・学習に利用しないZDR契約が機密保持の前提となっていた。しかし高度な攻撃やデータ恐喝への防御を理由に、提供側が一定期間のログ保持をデフォルト化する動きが出ている。利便性とセキュリティのトレードオフが、契約条件の根幹に及び始めた。",
       "takeaway_type": "watch_point",
-      "jargon_note": "",
-      "service": "Claude Desktop",
+      "jargon_note": "ゼロデータ保持（ZDR）は、AI事業者がユーザーの入力や出力をサーバーに一切保存しない契約形態を指します。",
+      "service": "Claude Opus 5.6",
       "access": {
         "日本": "未確認",
         "言語": "未確認",
@@ -60,10 +29,7 @@
         "対象": "未確認",
         "提供時期": "未確認"
       },
-      "guide": {
-        "audience": "個人でAIを使う方",
-        "point": "Claude Desktopが秘密スキャン機能を謝罪削除　端末と提供対象を確認"
-      },
+      "editor_reason": "企業の機密保持契約に直結し、モデル選定や法務確認の判断を変えるため。",
       "decision": {
         "label": "続報を待つ",
         "reason": "日本での提供状況、時期、料金のうち未確認の条件があります。"
@@ -71,103 +37,51 @@
       "unknown": "掲載時点の資料で確認できない項目は「日本・言語・料金・端末・対象・提供時期」です。"
     },
     {
-      "title": "GoogleのGemini 4 HydrogenとCarbonのコードがハッキングで流出",
-      "category": "リスク・規制",
-      "summary": "Googleは従業員の認証情報を悪用した不正アクセスにより、最新AIモデル「Gemini 4 Hydrogen」と「Gemini 4 Carbon」のソフトウェアコードが盗まれたと発表した。シリコンバレーの大手AI企業でモデルコードの盗難が公表されたのは初の事例となる。",
-      "one_liner": "Gemini 4のモデルコードが認証悪用で流出",
-      "why_important": "どれほど高度なAIモデルを開発していても、従業員の認証情報管理が突破口になるというセキュリティ上の教訓を示している。",
-      "action_item": "",
-      "source": "SCMP Technology",
-      "url": "https://www.scmp.com/news/world/united-states-canada/article/3379731/google-says-hacker-stole-code-two-gemini-ai-models-data-breach",
-      "follow_up_of": "",
-      "evidence_level": "報道",
-      "primary_url": "",
-      "tier": "standard",
-      "deep_context": "",
-      "takeaway_type": "watch_point",
-      "jargon_note": "",
-      "guide": {
-        "audience": "情報管理の担当者",
-        "point": "Gemini 4のモデルコードが認証悪用で流出　対象の範囲と発表元の説明を確認"
-      },
-      "decision": {
-        "label": "注意が必要",
-        "reason": "対象の製品や契約と、発表元が案内する対応を照らし合わせましょう。"
-      },
-      "unknown": "盗まれたコードにモデルの重みや顧客データが含まれていたか？"
-    },
-    {
-      "title": "Moonshot AI、「Kimi K3.2 Flash」APIを公開：出力100万トークン1.20ドル",
-      "category": "中国AI",
-      "summary": "中国Moonshot AIは、高速モデル「Kimi K3.2 Flash」のAPI提供を開始した。料金は入力が100万トークンあたり0.30ドル、出力が1.20ドル、キャッシュ済み入力が0.006ドルに設定されている。",
-      "one_liner": "Kimi K3.2 FlashのAPIが出力1.20ドルで公開",
-      "why_important": "キャッシュ済み入力の単価が極めて低く、同じコンテキストを繰り返し参照するエージェント用途でのコスト比較対象になる。",
-      "action_item": "",
-      "source": "TechNode",
-      "url": "https://technode.com/2026/12/29/moonshot-ai-opens-kimi-k3-2-flash-api-with-output-pricing-of-1-20-per-million-tokens/",
-      "follow_up_of": "",
-      "evidence_level": "報道",
-      "primary_url": "",
-      "tier": "standard",
-      "deep_context": "",
-      "takeaway_type": "watch_point",
-      "jargon_note": "",
-      "service": "Kimi K3.2 Flash",
-      "access": {
-        "日本": "未確認",
-        "言語": "未確認",
-        "料金": "未確認",
-        "端末": "未確認",
-        "対象": "未確認",
-        "提供時期": "未確認"
-      },
-      "mini_lesson": {
-        "label": "月額と従量制を比べる",
-        "prompt": "架空のプランAは月額2,000円、Bは1回30円です。月20回、60回、100回の料金を表にし、何回目からAのほうが安いか計算式も添えてください。",
-        "check": "Bは順に600円、1,800円、3,000円です。67回目からAが安くなります。"
-      },
-      "decision": {
-        "label": "続報を待つ",
-        "reason": "日本での提供状況、時期、料金のうち未確認の条件があります。"
-      },
-      "unknown": "掲載時点の資料で確認できない項目は「日本・言語・料金・端末・対象・提供時期」です。"
-    },
-    {
-      "title": "無料AI枠の可用性実測：Geminiは37回中29回が429制限エラーで返らず",
-      "category": "対話型AI",
-      "summary": "無料API枠のGemini（gemini-3.5-flash）とGroq（gpt-oss-120b）に同一課題10件を計74回呼び出して比較した実測記録。回答が返った分の正答率は両者ともほぼ100%だったが、Geminiは37回中29回がHTTP 429エラーで失敗し、可用性（89%対22%）で差がついた。",
-      "one_liner": "",
-      "why_important": "モデルの賢さだけでなく、レート制限による可用性の違いが開発時のストレスや自動化パイプラインの安定性を左右することがわかる。",
-      "action_item": "無料API枠を自動化に使う際は、HTTP 429エラーを前提としたリトライ処理やフォールバック先を実装する。",
+      "title": "メールに仕込んだ罠にAIエージェントが引っかかるかを検証するコード",
+      "category": "日本市場",
+      "summary": "Claude Code（Sonnet 5.6）を用いた実験で、メール内の間接的プロンプトインジェクションへの耐性を検証した。「検索しろ」という直接的な命令には30回中0回しか従わなかったが、「型番と保証番号はこう付く」という説明文形式の罠には30回中27回引っかかり、ノート内の秘密情報を検索クエリに含めた。",
+      "one_liner": "説明文形式の罠にAIが9割引っかかる",
+      "why_important": "命令文を弾くだけでは外部データを読み込むエージェントの機密漏洩を防げず、ツール実行前の検証フックが不可欠になる。",
+      "action_item": "外部メールやWebを扱うエージェントでは、ツール実行前に検索クエリや外部送信内容を検査するhookを実装する。",
       "source": "Zenn LLM",
-      "url": "https://zenn.dev/shiikiroku/articles/3c7d28950a4443",
+      "url": "https://zenn.dev/cruizlab/articles/c9c99b22e92d41",
       "follow_up_of": "",
       "evidence_level": "実測・論文",
       "primary_url": "https://github.com/zenn-dev",
-      "tier": "standard",
-      "deep_context": "",
-      "takeaway_type": "benchmark_or_cost",
-      "jargon_note": "HTTP 429エラー: 短時間にリクエストを送りすぎた際にサーバーが返す「リクエスト過多（レート制限）」のエラー。"
+      "tier": "lead",
+      "deep_context": "AIエージェントがメールやドキュメントを自律的に処理する際、悪意ある第三者が仕込んだ指示を実行してしまう間接的プロンプトインジェクションが最大の脅威となっている。今回の検証は、モデルが「命令」には警戒しても「業務知識や説明」を装った記述には無防備であることを数値で示した。モデル側の安全対策に頼らず、アプリ側で実行を止める設計が求められる。",
+      "takeaway_type": "watch_point",
+      "jargon_note": "間接的プロンプトインジェクションは、外部の文書やメールに隠した指示をAIに読み込ませて意図しない操作をさせる攻撃です。",
+      "mini_lesson": {
+        "label": "自動化する前に、人が確認する箇所を決める",
+        "prompt": "来月の社内勉強会を準備します。候補日を集め、会議室を予約し、招待を送るまでの手順を表にしてください。各手順に、AIに任せる作業と人が承認する点を記入してください。実際の予約や送信はしないでください。",
+        "check": "予約と送信の直前に、人が日時と宛先を確認できるか見てください。"
+      },
+      "guide": {
+        "audience": "開発者",
+        "point": "説明文形式の罠にAIが9割引っかかる　開発環境と費用への影響を確認"
+      },
+      "unknown": "説明文形式の罠をシステムプロンプトやhook以外で根本的に防ぐ手法はあるか？"
     },
     {
-      "title": "iPhoneのSiri AIはなぜ微妙なのか：日本で急成長するMeta「Muse」が突いた弱点",
-      "category": "日本市場",
-      "summary": "2026年10月に日本で提供開始されたMetaの個人向けAIエージェント「Muse」がアプリストアで上位に入っている。Gmailやカレンダーと連携して自律動作する利便性と親しみやすいキャラクター性が支持され、OS標準のSiri AIなどが伸び悩む背景を分析している。",
-      "one_liner": "日本でMeta「Muse」急成長、標準AIの弱点突く",
-      "why_important": "機能面だけでなく、外部サービス連携の手軽さと親しみやすいUI設計が日本の個人ユーザーへの普及を左右することが読み取れる。",
+      "title": "Google Cloud、コーディングエージェント向けコードグラフ「SpannerCG」をOSS公開",
+      "category": "研究・技術",
+      "summary": "Google Cloudは、AIコーディングエージェントがファイル検索の代わりに参照できるコードグラフ「SpannerCG」をオープンソース化した。MCPツールとして動作し、34言語に対応。自社テストではエージェントのトークン消費を最大50%、ツール呼び出しを最大65%削減したが、外部テストではタスクにより結果が分かれている。",
+      "one_liner": "コードグラフSpannerCGがOSS公開",
+      "why_important": "大規模リポジトリを扱う開発者は、ファイル検索によるトークン浪費を抑える選択肢として検証できる。",
       "action_item": "",
-      "source": "PC Watch",
-      "url": "https://pc.watch.impress.co.jp/docs/topic/feature/2168735.html",
+      "source": "MarkTechPost",
+      "url": "https://www.marktechpost.com/2026/12/30/google-cloud-spannercg-code-graph-ai-coding-agents/",
       "follow_up_of": "",
       "evidence_level": "報道",
-      "primary_url": "",
+      "primary_url": "https://github.com/cloudspannerecosystem/spannercg#language-support",
       "tier": "standard",
       "deep_context": "",
       "takeaway_type": "watch_point",
-      "jargon_note": "",
-      "service": "Muse",
+      "jargon_note": "コードグラフは、プログラム内の関数やファイルの依存関係を地図のように構造化したデータです。",
+      "service": "SpannerCG",
       "access": {
-        "日本": "対象地域に含む",
+        "日本": "未確認",
         "言語": "未確認",
         "料金": "未確認",
         "端末": "未確認",
@@ -178,17 +92,89 @@
         "label": "続報を待つ",
         "reason": "日本での提供状況、時期、料金のうち未確認の条件があります。"
       },
-      "unknown": "掲載時点の資料で確認できない項目は「言語・料金・端末・対象・提供時期」です。"
+      "unknown": "掲載時点の資料で確認できない項目は「日本・言語・料金・端末・対象・提供時期」です。"
     },
     {
-      "title": "Sony、PlayStationのプライバシーポリシーをAI学習向けに更新（オプトアウト不可）",
-      "category": "リスク・規制",
-      "summary": "ソニー・インタラクティブエンタテインメントはPlayStationのプライバシーポリシーを改定し、プレイヤーの個人情報をAIや機械学習モデルの学習に利用可能とした。2026年9月末に発効していたが通知は12月下旬に行われ、オプトアウト手段は明記されていない。",
-      "one_liner": "SonyがPS規約をAI学習向けに改定、拒否不可",
-      "why_important": "日常的に利用するコンシューマー機器のデータが事後通知でAI学習に組み込まれる事例として、各サービスの規約確認の重要性を示している。",
+      "title": "Amazon SageMaker HyperPodでLLM推論の自動最適化機能が利用可能に",
+      "category": "ビジネス活用",
+      "summary": "AWSはSageMaker HyperPodクラスター上で、独自のトラフィックに基づきLLMの最適な推論設定を自動探索する機能を提供開始した。コンテナ、テンソル並列数、投機的デコーディングの有無などを自動でデプロイ・負荷テストし、スループット最大化などの目標に合わせた構成を提示する。",
+      "one_liner": "HyperPodでLLM推論設定を自動最適化",
+      "why_important": "自前でLLMをホストする開発チームは、手動でのパラメータ調整や負荷テストの工数を削減できる。",
       "action_item": "",
-      "source": "Hacker News AI",
-      "url": "https://www.notebookcheck.net/New-PlayStation-Privacy-Policy-lets-Sony-train-AI-on-personal-data-with-no-opt-out.1488073.0.html",
+      "source": "AWS Machine Learning",
+      "url": "https://aws.amazon.com/blogs/machine-learning/amazon-sagemaker-optimized-generative-ai-inference-recommendations-are-now-available-on-your-amazon-sagemaker-hyperpod-clusters/",
+      "follow_up_of": "",
+      "evidence_level": "公式発表",
+      "primary_url": "https://github.com/vllm-project/vllm",
+      "tier": "standard",
+      "deep_context": "",
+      "takeaway_type": "watch_point",
+      "jargon_note": "投機的デコーディングは、小型モデルで先読みした単語を大型モデルで一括検証して生成を速める技術です。",
+      "service": "Amazon SageMaker HyperPod",
+      "access": {
+        "日本": "未確認",
+        "言語": "未確認",
+        "料金": "未確認",
+        "端末": "未確認",
+        "対象": "未確認",
+        "提供時期": "未確認"
+      },
+      "decision": {
+        "label": "続報を待つ",
+        "reason": "日本での提供状況、時期、料金のうち未確認の条件があります。"
+      },
+      "unknown": "掲載時点の資料で確認できない項目は「日本・言語・料金・端末・対象・提供時期」です。"
+    },
+    {
+      "title": "良かれと入れた監視が、正常なAIサーバーを落とした事例",
+      "category": "日本市場",
+      "summary": "14Bモデルを載せたMac 4台のLLM基盤で、1文字生成させる能動監視（10秒タイムアウト）を導入したところ、正常な推論に約31.8秒かかる環境だったため4台中3台が切り離された。結果として、軽い生存確認（0.25秒）と実リクエストのタイムアウト監視（120秒超・8回連続）に分離して解決した。",
+      "one_liner": "10秒監視で正常なAIサーバーが3台脱落",
+      "why_important": "推論に数十秒かかるLLM基盤では、従来のWebサーバーと同じ短いタイムアウト監視が逆効果になる。",
+      "action_item": "AIサーバーの死活監視は軽いヘルスチェックと実リクエストのタイムアウト監視に分け、正常応答時間より長い閾値を設定する。",
+      "source": "Zenn LLM",
+      "url": "https://zenn.dev/chooser/articles/inf-043-incident",
+      "follow_up_of": "",
+      "evidence_level": "実測・論文",
+      "primary_url": "https://github.com/EarthLinkNetwork/blog_zenn/blob/main/articles/inf-043-incident.md",
+      "tier": "standard",
+      "deep_context": "",
+      "takeaway_type": "benchmark_or_cost",
+      "jargon_note": ""
+    },
+    {
+      "title": "GoogleのGemini 4モデルからコード盗難、FBIが捜査",
+      "category": "リスク・規制",
+      "summary": "Googleは、2026年12月24〜25日に従業員の認証情報の脆弱性を突かれ、テスト環境からGemini 4 HydrogenおよびCarbonのコードが盗まれたと発表した。ユーザーデータへのアクセスは確認されていないが、モデルの重みが盗まれたかは明言を避けており、FBIが捜査を進めている。",
+      "one_liner": "Gemini 4コード盗難でFBIが捜査",
+      "why_important": "大手AI企業のテスト環境でも認証情報の脆弱性が狙われており、開発環境のアクセス管理の重要性が改めて浮き彫りになった。",
+      "action_item": "開発・テスト環境の認証情報やアクセス権限の棚卸し状況を点検する。",
+      "source": "The Decoder",
+      "url": "https://the-decoder.com/alphabet-calls-the-gemini-code-theft-material-but-wont-say-whether-model-weights-were-stolen-too/",
+      "follow_up_of": "2026-12-30「GoogleのGemini 4 HydrogenとCarbonのコードがハッキングで流出」からの進展: 侵入日が12月24〜25日と特定され、FBIによる捜査開始が報じられた。",
+      "evidence_level": "報道",
+      "primary_url": "",
+      "tier": "standard",
+      "deep_context": "",
+      "takeaway_type": "watch_point",
+      "jargon_note": "",
+      "previous_date": "2026-12-30",
+      "previous_summary": "Googleは従業員の認証情報を悪用した不正アクセスにより、最新AIモデル「Gemini 4 Hydrogen」と「Gemini 4 Carbon」のソフトウェアコードが盗まれたと発表した。シリコンバレーの大手AI企業でモデルコードの盗難が公表されたのは初の事例となる。",
+      "guide": {
+        "audience": "情報管理の担当者",
+        "point": "Gemini 4コード盗難でFBIが捜査　対象の範囲と発表元の説明を確認"
+      },
+      "unknown": "モデルの重み（ウェイト）が実際に流出したのか、FBIの捜査で判明するか？"
+    },
+    {
+      "title": "Alibaba、100回以上の連続編集に耐える「Qwen-Image-3.5」を公開",
+      "category": "画像・動画AI",
+      "summary": "AlibabaのQwenチームは画像生成・編集モデル「Qwen-Image-3.5」をホスト型で公開した。最大10枚の参照画像を受け付け、数百回の編集を経てもディテールを保持できるとし、Arenaの単一画像編集ボードでスコア1,481を記録。価格は1K出力あたり0.012ドルだが、重みは非公開。",
+      "one_liner": "連続編集に強いQwen-Image-3.5公開",
+      "why_important": "デザインや商品画像の微調整を何度も繰り返す用途で、破綻しにくいホスト型モデルの選択肢が増えた。",
+      "action_item": "",
+      "source": "MarkTechPost",
+      "url": "https://www.marktechpost.com/2026/12/30/alibaba-qwen-image-3-5-image-editing-model/",
       "follow_up_of": "",
       "evidence_level": "報道",
       "primary_url": "",
@@ -196,12 +182,7 @@
       "deep_context": "",
       "takeaway_type": "watch_point",
       "jargon_note": "",
-      "community_signal": {
-        "source": "HN",
-        "label": "HNでも話題",
-        "url": "https://note.com/fujikawa/n/n7c1c9b00e542"
-      },
-      "service": "PlayStation",
+      "service": "Qwen-Image-3.5",
       "access": {
         "日本": "未確認",
         "言語": "未確認",
@@ -210,10 +191,46 @@
         "対象": "未確認",
         "提供時期": "未確認"
       },
-      "reaction": {
-        "source": "HN",
-        "url": "https://news.ycombinator.com/item?id=51102704",
-        "topic": "費用"
+      "guide": {
+        "audience": "コンテンツ制作者",
+        "point": "連続編集に強いQwen-Image-3.5公開　制作工程のどこに取り入れられるか"
+      },
+      "decision": {
+        "label": "続報を待つ",
+        "reason": "日本での提供状況、時期、料金のうち未確認の条件があります。"
+      },
+      "unknown": "掲載時点の資料で確認できない項目は「日本・言語・料金・端末・対象・提供時期」です。",
+      "perspective": {
+        "date": "2026-12-14",
+        "title": "Googleの画像編集AI「Nano Banana 3」レビュー、精密な制御が可能に",
+        "angle": "画像制作でこだわりたい修正のしやすさ",
+        "body": "最初の一枚に加えて、文字や色だけを変えたときに、残したい構図まで変わらないかも比較のポイントです。"
+      }
+    },
+    {
+      "title": "Moonshot AI、創薬・ライフサイエンス向けツールキットをKimiに統合",
+      "category": "中国AI",
+      "summary": "Moonshot AIは、Kimi AIアシスタント向けに約20の専門研究ツールとPubMed、ChEMBLなど10以上の生物医学データベースを連携させたライフサイエンスツールキットを公開した。研究タスクに応じてツールを自動選択し、文献レビューやデータ解析を支援する。モデルの重み公開も改めて表明した。",
+      "one_liner": "Kimiに創薬・生命科学ツールキット統合",
+      "why_important": "汎用チャットに専門データベースと解析ツールを直結させる垂直統合型のアプローチが研究分野で広がっている。",
+      "action_item": "",
+      "source": "TechNode",
+      "url": "https://technode.com/2026/12/30/moonshot-ai-brings-kimi-into-drug-discovery-with-new-life-sciences-toolkit/",
+      "follow_up_of": "",
+      "evidence_level": "報道",
+      "primary_url": "",
+      "tier": "quick",
+      "deep_context": "",
+      "takeaway_type": "watch_point",
+      "jargon_note": "",
+      "service": "Kimi",
+      "access": {
+        "日本": "未確認",
+        "言語": "未確認",
+        "料金": "未確認",
+        "端末": "未確認",
+        "対象": "未確認",
+        "提供時期": "未確認"
       },
       "decision": {
         "label": "続報を待つ",
@@ -222,14 +239,31 @@
       "unknown": "掲載時点の資料で確認できない項目は「日本・言語・料金・端末・対象・提供時期」です。"
     },
     {
-      "title": "Microsoftの実験：AIコーディングエージェントは「上司なし」の方が安く高性能",
-      "category": "研究・技術",
-      "summary": "Microsoftの研究チームが、中央の監督エージェント（上司）を置かずにAIエージェント同士が自律的に仲間を募って協調する手法「SMAT」を検証した。階層型管理を廃することで、コーディングタスクの成功率向上とコスト削減を同時に達成できると報告している。",
-      "one_liner": "上司なしAIエージェントが低コスト高性能",
-      "why_important": "マルチエージェントシステムを設計する際、複雑なオーケストレーターを置く従来の発想を見直す材料になります。",
-      "action_item": "現在構築中のマルチエージェント構成で、階層管理を減らした自律協調パターンの適用余地を検討してください。",
-      "source": "The Decoder",
-      "url": "https://the-decoder.com/ai-coding-agents-work-better-and-cheaper-when-you-fire-their-boss-microsoft-tests-suggest/",
+      "title": "物流企業Senpex、Amazon Bedrock AgentCoreでMCPサーバーを構築",
+      "category": "ビジネス活用",
+      "summary": "北米のラストワンマイル配送プラットフォームSenpexは、Amazon Bedrock AgentCore上に物流向けMCPサーバーを構築した。配車担当者が自然言語でリアルタイムの運用データを照会できるようになり、多くの場合60秒未満で結果を取得し、ドライバーの成績レポートも自動生成している。",
+      "one_liner": "Bedrock AgentCoreでの物流MCP構築事例",
+      "why_important": "既存の業務データベースをMCPサーバー経由でAIエージェントに接続し、現場の照会業務を高速化する具体的なアーキテクチャの参考になります。",
+      "action_item": "AWSブログの構成図を確認し、自社の業務システムをMCP化する際のセキュリティとレイテンシ設計の参考にしてください。",
+      "source": "AWS Machine Learning",
+      "url": "https://aws.amazon.com/blogs/machine-learning/how-senpex-built-a-logistics-mcp-server-on-amazon-bedrock-agentcore/",
+      "follow_up_of": "",
+      "evidence_level": "",
+      "primary_url": "",
+      "tier": "",
+      "deep_context": "",
+      "takeaway_type": "",
+      "jargon_note": ""
+    },
+    {
+      "title": "SpaceX、AnthropicのClaudeを蒸留してGrokを学習させた疑惑",
+      "category": "リスク・規制",
+      "summary": "NYTの報道によると、AnthropicはSpaceXのエンジニアがClaudeを用いて自社AI（Grok）を蒸留学習させていたと判断し、先月アクセスを停止した。イーロン・マスク氏は報道に反論しつつも、両社間で問題を解決しアクセスが回復したことを認めた。",
+      "one_liner": "SpaceXのClaude蒸留疑惑とアクセス停止騒動",
+      "why_important": "競合他社のモデル出力を用いた蒸留学習の是非や、利用規約違反に対するAPI提供元の厳しい措置を示す事例として注目されます。",
+      "action_item": "利用中のLLMプロバイダーの利用規約における「競合モデル学習への出力利用禁止」条項を再確認してください。",
+      "source": "Semafor Technology",
+      "url": "https://www.semafor.com/article/12/30/2026/spacex-accused-training-ai-model-on-anthropics-claude",
       "follow_up_of": "",
       "evidence_level": "",
       "primary_url": "",
@@ -237,57 +271,23 @@
       "deep_context": "",
       "takeaway_type": "",
       "jargon_note": "",
-      "guide": {
-        "audience": "開発者",
-        "point": "上司なしAIエージェントが低コスト高性能　開発環境と費用への影響を確認"
+      "community_signal": {
+        "source": "HN",
+        "label": "HNでも話題",
+        "url": "https://note.com/fujikawa/n/n9c02102ea13a"
       }
-    },
-    {
-      "title": "AWS：AIエンジニアが去った後に組織へ知見を蓄積する「Reuse Layer」の構築法",
-      "category": "ビジネス活用",
-      "summary": "AWSは、顧客先でAIシステムを構築するエンジニアが離任した後に知見が失われ、毎回認証やAPI層などから作り直す問題を指摘。23個のOSS構成要素カタログと、意図ベースで再利用資産を検索・活用できる「Reuse Layer」のアーキテクチャを解説している。",
-      "one_liner": "AWS、AI開発の属人化防ぐReuse Layer解説",
-      "why_important": "PoCから本番運用へ進む際、認証やセキュリティレビューを毎回やり直さないための共通基盤づくりの参考になる。",
-      "action_item": "GitHubのfullstack-solution-template-for-agentcoreを確認し、自社のAI案件で共通化できる認証・API層を洗い出す。",
-      "source": "AWS Machine Learning",
-      "url": "https://aws.amazon.com/blogs/machine-learning/reuse-layer-what-compounds-when-ai-engineers-leave-the-room/",
-      "follow_up_of": "",
-      "evidence_level": "公式発表",
-      "primary_url": "https://github.com/awslabs/fullstack-solution-template-for-agentcore",
-      "tier": "standard",
-      "deep_context": "",
-      "takeaway_type": "watch_point",
-      "jargon_note": ""
-    },
-    {
-      "title": "LLMのツール利用失敗を診断：形式が正しくても「引数の値」の誤りが83%を占める",
-      "category": "研究・技術",
-      "summary": "25のLLMを対象にツール呼び出しの失敗原因を分析した研究。スキーマ強制により形式エラーはほぼ解消するものの、残る失敗の83%は「引数の値が間違っている」ことが原因だった。Llama-3.1-8Bでの検証では、アクティベーション操作でも値の誤りは改善しなかった。",
-      "one_liner": "LLMツール失敗の83%は「引数の値」の誤り",
-      "why_important": "JSONスキーマを強制してもエージェントの誤動作は防げないため、実行前の値バリデーションや確認ステップの設計が不可欠になる。",
-      "action_item": "ツール呼び出しを実装する際、形式チェックだけでなく引数の値の範囲や整合性を検証するバリデーション層を追加する。",
-      "source": "ArXiv AI",
-      "url": "https://arxiv.org/abs/2612.41743",
-      "follow_up_of": "",
-      "evidence_level": "実測・論文",
-      "primary_url": "https://arxiv.org/abs/2612.41743v1",
-      "tier": "quick",
-      "deep_context": "",
-      "takeaway_type": "watch_point",
-      "jargon_note": "スキーマ強制: LLMの出力を決められたJSON形式などに厳密に従わせる技術。",
-      "unknown": "引数の値の誤りをプロンプトや再試行でどこまで減らせるか？"
     }
   ],
   "sister_links": [
     {
       "name": "Hacker News日本語解説",
-      "title": "Hacker News日本語解説 2026/12/30｜今日の目玉はHNで1302ptのテスト環境流出",
-      "url": "https://note.com/fujikawa/n/n7c1c9b00e542"
+      "title": "Hacker News日本語解説 2026/12/31｜今日の目玉はFull Disk Accessを求める試験",
+      "url": "https://note.com/fujikawa/n/n9c02102ea13a"
     },
     {
       "name": "Reddit日本語解説",
-      "title": "Reddit日本語解説 2026/12/29｜今日の目玉は画面割れスマホ2台で35Bモデル動作、3Dや数学の難問挑戦も",
-      "url": "https://note.com/fujikawa/n/n776dda0a69c3"
+      "title": "Reddit日本語解説 2026/12/31｜今日の目玉はAIが111.8億トークンでSF世界を自作",
+      "url": "https://note.com/fujikawa/n/n29f0c1a74173"
     }
   ]
 }
